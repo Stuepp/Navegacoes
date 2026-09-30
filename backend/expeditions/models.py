@@ -1,0 +1,39 @@
+from db import Base
+from sqlalchemy import Integer, Column, String, ForeignKey, Table
+from sqlalchemy.orm import relationship
+
+expedition_stops_association = Table(
+  "expedition_stops",
+  Base.metadata,
+  Column("expedition_id", Integer, ForeignKey("Expeditions.id")),
+  Column("stop_id", Integer, ForeignKey("Stops.id")),
+)
+
+expedition_vessels_association = Table(
+  "expedition_vessels",
+  Base.metadata,
+  Column("expedition_id", Integer, ForeignKey("Expeditions.id")),
+  Column("vessel_id", Integer, ForeignKey("Vessels.id")),
+)
+
+class ExpeditionCharacter(Base):
+  __tablename__ = "expedition_characters"
+  expedition_id = Column(Integer, ForeignKey("Expeditions.id"), primary_key=True)
+  character_id = Column(Integer, ForeignKey("Characters.id"), primary_key=True)
+  role = Column(String)
+  
+  character = relationship("Character")
+  
+class Expedition(Base):
+  __tablename__ = "Expeditions"
+  id = Column(Integer, primary_key=True, index=True)
+  name = Column(String, index=True)
+  description = Column(String, index=True)
+  start_stop_id = Column(Integer, ForeignKey("Stops.id"))
+  end_stop_id = Column(Integer, ForeignKey("Stops.id"))
+  
+  start = relationship("Stop", foreign_keys=[start_stop_id])
+  stops = relationship("Stop", secondary=expedition_stops_association)
+  end = relationship("Stop", foreign_keys=[end_stop_id])
+  vessels = relationship("Vessel", secondary=expedition_vessels_association)
+  character_links = relationship("ExpeditionCharacter")
