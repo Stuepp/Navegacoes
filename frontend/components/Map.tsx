@@ -1,8 +1,13 @@
 'use client';
 
 import Map, { NavigationControl } from 'react-map-gl/mapbox';
+import { FilterState } from '@/components/FilterPanel';
 
-export default function ExpeditionMap() {
+interface ExpeditionMapProps {
+  filters?: FilterState;
+}
+
+export default function ExpeditionMap({ filters }: ExpeditionMapProps) {
   return(
     <div className='w-full h-150 rounded-lg overflow-hidden border border-gray-700 shadow-xl'>
       <Map
