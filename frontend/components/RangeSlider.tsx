@@ -47,7 +47,7 @@ export default function RangeSlider({ minVal = 1497, maxVal = 1550 }: RangeSlide
   `;
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-5 flex flex-col gap-3 bg-slate-900/80 backdrop-blur-md rounded-2xl border border-slate-700 shadow-2xl">
+    <div className="w-full max-w-2xl mx-auto my-4 p-5 flex flex-col gap-3 bg-slate-900/80 backdrop-blur-md rounded-2xl border border-slate-700 shadow-2xl">
       
       {/* Optional Top Label */}
       <div className="flex justify-between w-full px-1">
@@ -57,7 +57,7 @@ export default function RangeSlider({ minVal = 1497, maxVal = 1550 }: RangeSlide
 
       <div className="flex items-center gap-4 w-full">
         {/* Min Label */}
-        <p className="text-sm font-semibold text-slate-300 min-w-[2.5rem] text-right">{minYear}</p>
+        <p className="text-sm font-semibold text-slate-300 min-w-10 text-right">{minYear}</p>
         
         {/* The Track Container */}
         <div className="w-full h-2 bg-slate-800 rounded-full relative flex items-center shadow-inner">
@@ -90,7 +90,7 @@ export default function RangeSlider({ minVal = 1497, maxVal = 1550 }: RangeSlide
         </div>
 
         {/* Max Label */}
-        <p className="text-sm font-semibold text-slate-300 min-w-[2.5rem] text-left">{maxYear}</p>
+        <p className="text-sm font-semibold text-slate-300 min-w-10 text-left">{maxYear}</p>
       </div>
     </div>
   );
