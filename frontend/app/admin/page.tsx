@@ -20,48 +20,13 @@ import StopsManager from '@/components/admin/StopsManager';
 import CharactersManager from '@/components/admin/CharactersManager';
 import VesselsManager from '@/components/admin/VesselsManager';
 import ExpeditionsManager from '@/components/admin/ExpeditionsManager';
-
-// Initial sample seed data as graceful fallback if backend is offline/empty
-const INITIAL_STOPS: Stop[] = [
-  { id: 1, location: 'Lisbon, Portugal', data: '1497-07-08', description: 'Departure from the Restelo beach.' },
-  { id: 2, location: 'Cape of Good Hope, South Africa', data: '1497-11-22', description: 'Rounded the southern tip of Africa after enduring stormy seas.' },
-  { id: 3, location: 'Calicut, India', data: '1498-05-20', description: 'Arrival at the Malabar Coast, establishing sea route to India.' },
-];
-
-const INITIAL_CLASSES: VesselClass[] = [
-  { id: 1, name: 'Nau (Carrack)', size: 'Large (100–120 tons)', description: 'Sturdy oceanic cargo and flag vessels.', model_3d: '/models/nau.glb' },
-  { id: 2, name: 'Caravela Redonda', size: 'Medium (50–70 tons)', description: 'Fast, agile exploration vessels with lateen sails.', model_3d: '/models/caravel.glb' },
-];
-
-const INITIAL_VESSELS: Vessel[] = [
-  { id: 1, name: 'São Gabriel', vessel_class_id: 1, vessel_class: INITIAL_CLASSES[0] },
-  { id: 2, name: 'São Rafael', vessel_class_id: 1, vessel_class: INITIAL_CLASSES[0] },
-  { id: 3, name: 'Bérrio', vessel_class_id: 2, vessel_class: INITIAL_CLASSES[1] },
-];
-
-const INITIAL_CHARACTERS: Character[] = [
-  { id: 1, name: 'Vasco da Gama', age: 38, gender: 'Male', patron: 'King Manuel I', char_class: 'Navigator & Explorer', description: 'Commander of the first fleet to reach India by sea.' },
-  { id: 2, name: 'Paulo da Gama', age: 40, gender: 'Male', patron: 'King Manuel I', char_class: 'Captain', description: 'Older brother of Vasco da Gama, captained the São Rafael.' },
-  { id: 3, name: 'Nicolau Coelho', age: 35, gender: 'Male', patron: 'King Manuel I', char_class: 'Pilot & Captain', description: 'Captained the caravel Bérrio, was the first to return to Lisbon.' },
-];
-
-const INITIAL_EXPEDITIONS: Expedition[] = [
-  {
-    id: 1,
-    name: 'First Voyage to India',
-    description: 'Pioneering Portuguese sea journey connecting Europe to India via the Cape Route.',
-    start_stop_id: 1,
-    end_stop_id: 3,
-    crew_size: 170,
-    stops: [INITIAL_STOPS[0], INITIAL_STOPS[1], INITIAL_STOPS[2]],
-    vessels: [INITIAL_VESSELS[0], INITIAL_VESSELS[1], INITIAL_VESSELS[2]],
-    character_links: [
-      { role: 'Captain-Major', character: INITIAL_CHARACTERS[0] },
-      { role: 'Captain', character: INITIAL_CHARACTERS[1] },
-      { role: 'Captain', character: INITIAL_CHARACTERS[2] },
-    ],
-  },
-];
+import {
+  INITIAL_STOPS,
+  INITIAL_CLASSES,
+  INITIAL_VESSELS,
+  INITIAL_CHARACTERS,
+  INITIAL_EXPEDITIONS,
+} from '@/lib/mockData';
 
 type TabType = 'expeditions' | 'characters' | 'vessels' | 'stops';
 

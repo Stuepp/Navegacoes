@@ -5,9 +5,10 @@ import { useState } from "react";
 interface RangeSliderProps {
   minVal?: number;
   maxVal?: number;
+  onChange?: (min: number, max: number) => void;
 }
 
-export default function RangeSlider({ minVal = 1497, maxVal = 1550 }: RangeSliderProps) {
+export default function RangeSlider({ minVal = 1497, maxVal = 1550, onChange }: RangeSliderProps) {
   // Using lowercase 'number' is the standard TypeScript way for primitives.
   const [minYear, setMinYear] = useState<number>(minVal);
   const [maxYear, setMaxYear] = useState<number>(maxVal);
@@ -74,7 +75,11 @@ export default function RangeSlider({ minVal = 1497, maxVal = 1550 }: RangeSlide
             min={minVal}
             max={maxVal}
             value={minYear}
-            onChange={(e) => setMinYear(Math.min(Number(e.target.value), maxYear - 1))} 
+            onChange={(e) => {
+              const newMin = Math.min(Number(e.target.value), maxYear - 1);
+              setMinYear(newMin);
+              onChange?.(newMin, maxYear);
+            }} 
             className={`w-full absolute appearance-none bg-transparent pointer-events-none focus:outline-none z-10 ${thumbClasses}`} 
           />
 
@@ -84,7 +89,11 @@ export default function RangeSlider({ minVal = 1497, maxVal = 1550 }: RangeSlide
             min={minVal}
             max={maxVal}
             value={maxYear}
-            onChange={(e) => setMaxYear(Math.max(Number(e.target.value), minYear + 1))} 
+            onChange={(e) => {
+              const newMax = Math.max(Number(e.target.value), minYear + 1);
+              setMaxYear(newMax);
+              onChange?.(minYear, newMax);
+            }} 
             className={`w-full absolute appearance-none bg-transparent pointer-events-none focus:outline-none z-20 ${thumbClasses}`} 
           />
         </div>

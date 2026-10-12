@@ -3,6 +3,8 @@ export interface Stop {
   data: string; // e.g. "1498-05-20"
   description: string;
   location: string;
+  latitude: number;
+  longitude: number;
 }
 
 export type StopCreate = Omit<Stop, 'id'>;

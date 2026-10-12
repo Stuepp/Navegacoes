@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/mapbox';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import { Stop, StopCreate } from '@/types/api';
 
 interface StopsManagerProps {
@@ -8,6 +10,12 @@ interface StopsManagerProps {
   onAddStop: (stop: StopCreate) => Promise<void> | void;
   onUpdateStop: (id: number, stop: StopCreate) => Promise<void> | void;
   onDeleteStop: (id: number) => Promise<void> | void;
+}
+
+interface GeocodeFeature {
+  id: string;
+  place_name: string;
+  center: [number, number]; // [longitude, latitude]
 }
 
 export default function StopsManager({
@@ -20,15 +28,34 @@ export default function StopsManager({
   const [editingStop, setEditingStop] = useState<Stop | null>(null);
   const [search, setSearch] = useState('');
 
+  // Form State
   const [formData, setFormData] = useState<StopCreate>({
     location: '',
     data: '',
     description: '',
+    latitude: 38.7223,
+    longitude: -9.1393,
   });
+
+  // Geocoding Search State
+  const [geoQuery, setGeoQuery] = useState('');
+  const [geoSuggestions, setGeoSuggestions] = useState<GeocodeFeature[]>([]);
+  const [isSearchingCity, setIsSearchingCity] = useState(false);
+
+  const miniMapRef = useRef<MapRef>(null);
+  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   const handleOpenAdd = () => {
     setEditingStop(null);
-    setFormData({ location: '', data: '', description: '' });
+    setFormData({
+      location: '',
+      data: '',
+      description: '',
+      latitude: 38.7223,
+      longitude: -9.1393,
+    });
+    setGeoQuery('');
+    setGeoSuggestions([]);
     setIsModalOpen(true);
   };
 
@@ -38,8 +65,64 @@ export default function StopsManager({
       location: stop.location,
       data: stop.data,
       description: stop.description,
+      latitude: stop.latitude ?? 38.7223,
+      longitude: stop.longitude ?? -9.1393,
     });
+    setGeoQuery(stop.location);
+    setGeoSuggestions([]);
     setIsModalOpen(true);
+  };
+
+  // Mapbox Geocoding search (Way A)
+  const handleSearchCity = async (queryText: string) => {
+    setGeoQuery(queryText);
+    if (!queryText.trim() || !mapboxToken) {
+      setGeoSuggestions([]);
+      return;
+    }
+
+    try {
+      setIsSearchingCity(true);
+      const res = await fetch(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+          queryText
+        )}.json?access_token=${mapboxToken}&limit=5`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        setGeoSuggestions(data.features || []);
+      }
+    } catch (err) {
+      console.error('Error fetching geocoding suggestions:', err);
+    } finally {
+      setIsSearchingCity(false);
+    }
+  };
+
+  const handleSelectSuggestion = (feature: GeocodeFeature) => {
+    const [lng, lat] = feature.center;
+    setFormData((prev) => ({
+      ...prev,
+      location: feature.place_name,
+      longitude: parseFloat(lng.toFixed(5)),
+      latitude: parseFloat(lat.toFixed(5)),
+    }));
+    setGeoSuggestions([]);
+    setGeoQuery(feature.place_name);
+
+    // Pan mini map to location
+    miniMapRef.current?.flyTo({ center: [lng, lat], zoom: 4 });
+  };
+
+  // Map click handler (Way B)
+  const handleMapClick = (e: { lngLat: { lng: number; lat: number } }) => {
+    const lng = parseFloat(e.lngLat.lng.toFixed(5));
+    const lat = parseFloat(e.lngLat.lat.toFixed(5));
+    setFormData((prev) => ({
+      ...prev,
+      longitude: lng,
+      latitude: lat,
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,7 +173,7 @@ export default function StopsManager({
             <thead className="bg-slate-900/60 text-xs uppercase text-gray-400 border-b border-slate-700">
               <tr>
                 <th className="px-6 py-3">ID</th>
-                <th className="px-6 py-3">Location</th>
+                <th className="px-6 py-3">Location & Coordinates</th>
                 <th className="px-6 py-3">Date / Era</th>
                 <th className="px-6 py-3">Description</th>
                 <th className="px-6 py-3 text-right">Actions</th>
@@ -107,7 +190,17 @@ export default function StopsManager({
                 filteredStops.map((stop) => (
                   <tr key={stop.id} className="hover:bg-slate-700/30 transition">
                     <td className="px-6 py-4 font-mono text-xs text-gray-400">#{stop.id}</td>
-                    <td className="px-6 py-4 font-semibold text-white">{stop.location}</td>
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-white">{stop.location}</div>
+                      <div className="text-[11px] font-mono text-amber-400/90 mt-0.5 flex items-center gap-1">
+                        <span>📍</span>
+                        <span>
+                          {stop.latitude !== undefined && stop.longitude !== undefined
+                            ? `${stop.latitude.toFixed(3)}°, ${stop.longitude.toFixed(3)}°`
+                            : 'No coords'}
+                        </span>
+                      </div>
+                    </td>
                     <td className="px-6 py-4">
                       <span className="px-2.5 py-1 rounded bg-slate-900 text-xs font-mono text-amber-300 border border-slate-700">
                         {stop.data}
@@ -138,14 +231,19 @@ export default function StopsManager({
         </div>
       </div>
 
-      {/* Modal for Create/Edit */}
+      {/* Modal for Create/Edit with Both Ways to Pick Coordinates */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-2xl shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-slate-700">
-              <h3 className="text-lg font-bold text-white">
-                {editingStop ? `Edit Stop #${editingStop.id}` : 'Create New Stop'}
-              </h3>
+              <div>
+                <h3 className="text-lg font-bold text-white">
+                  {editingStop ? `Edit Stop #${editingStop.id}` : 'Create New Historical Stop'}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  Search a place or click anywhere on the globe to set exact coordinates
+                </p>
+              </div>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-gray-400 hover:text-white text-lg"
@@ -155,9 +253,144 @@ export default function StopsManager({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Way A: Search City or Place */}
+              <div className="relative">
+                <label className="block text-xs font-medium text-amber-400 mb-1 flex items-center justify-between">
+                  <span>Method 1: Search City / Place Name (Mapbox Geocoding)</span>
+                  {isSearchingCity && <span className="text-[11px] text-gray-400 animate-pulse">Searching places...</span>}
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Type city name (e.g. Lisbon, Calicut, Cape of Good Hope)..."
+                    value={geoQuery}
+                    onChange={(e) => handleSearchCity(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                {/* Autocomplete Suggestions Dropdown */}
+                {geoSuggestions.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl overflow-hidden divide-y divide-slate-800">
+                    {geoSuggestions.map((feat) => (
+                      <button
+                        key={feat.id}
+                        type="button"
+                        onClick={() => handleSelectSuggestion(feat)}
+                        className="w-full text-left px-3 py-2 text-xs text-gray-200 hover:bg-slate-800 transition flex items-center justify-between"
+                      >
+                        <span className="truncate">{feat.place_name}</span>
+                        <span className="font-mono text-amber-400 text-[10px] ml-2 shrink-0">
+                          [{feat.center[1].toFixed(2)}°, {feat.center[0].toFixed(2)}°]
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Way B: Click directly on the Mini-Map */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+                    <span>📍</span>
+                    <span>Method 2: Click on Map to Drop Pin</span>
+                  </label>
+                  <span className="text-[11px] text-gray-400">
+                    Click anywhere on the map to reposition the waypoint
+                  </span>
+                </div>
+
+                {/* Mini Map Canvas */}
+                <div className="w-full h-52 rounded-xl overflow-hidden border border-slate-700 relative">
+                  <Map
+                    ref={miniMapRef}
+                    mapboxAccessToken={mapboxToken}
+                    initialViewState={{
+                      longitude: formData.longitude || -9.1393,
+                      latitude: formData.latitude || 38.7223,
+                      zoom: 3,
+                    }}
+                    style={{ width: '100%', height: '100%' }}
+                    mapStyle="mapbox://styles/mapbox/dark-v11"
+                    onClick={handleMapClick}
+                  >
+                    <NavigationControl position="top-right" />
+                    {formData.latitude !== undefined && formData.longitude !== undefined && (
+                      <Marker
+                        longitude={formData.longitude}
+                        latitude={formData.latitude}
+                        anchor="bottom"
+                        draggable
+                        onDragEnd={(e) => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            longitude: parseFloat(e.lngLat.lng.toFixed(5)),
+                            latitude: parseFloat(e.lngLat.lat.toFixed(5)),
+                          }));
+                        }}
+                      >
+                        <div className="cursor-grab active:cursor-grabbing text-2xl select-none filter drop-shadow">
+                          📍
+                        </div>
+                      </Marker>
+                    )}
+                  </Map>
+                </div>
+              </div>
+
+              {/* Coordinates & Location Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                <div className="sm:col-span-1">
+                  <label className="block text-[11px] font-medium text-gray-400 mb-1">
+                    Latitude (Lat) *
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    required
+                    value={formData.latitude}
+                    onChange={(e) =>
+                      setFormData({ ...formData, latitude: parseFloat(e.target.value) || 0 })
+                    }
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <div className="sm:col-span-1">
+                  <label className="block text-[11px] font-medium text-gray-400 mb-1">
+                    Longitude (Lng) *
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    required
+                    value={formData.longitude}
+                    onChange={(e) =>
+                      setFormData({ ...formData, longitude: parseFloat(e.target.value) || 0 })
+                    }
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <div className="sm:col-span-1">
+                  <label className="block text-[11px] font-medium text-gray-400 mb-1">
+                    Date / Era (Data) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 1497-07-08"
+                    value={formData.data}
+                    onChange={(e) => setFormData({ ...formData, data: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Location (Name / Coords / City) *
+                  Location Display Name *
                 </label>
                 <input
                   type="text"
@@ -171,25 +404,11 @@ export default function StopsManager({
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Date / Era (Data) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. 1497-07-08 or 1498"
-                  value={formData.data}
-                  onChange={(e) => setFormData({ ...formData, data: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Description
+                  Historical Context / Description
                 </label>
                 <textarea
-                  rows={3}
-                  placeholder="Historical context or significance of this stop..."
+                  rows={2}
+                  placeholder="Significance of this stop or port in the voyage..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
