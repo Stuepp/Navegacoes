@@ -1,0 +1,67 @@
+export interface Stop {
+  id: number;
+  data: string; // e.g. "1498-05-20"
+  description: string;
+  location: string;
+}
+
+export type StopCreate = Omit<Stop, 'id'>;
+
+export interface Character {
+  id: number;
+  name: string;
+  age: number;
+  gender: string;
+  patron: string;
+  char_class: string;
+  description: string;
+}
+
+export type CharacterCreate = Omit<Character, 'id'>;
+
+export interface VesselClass {
+  id: number;
+  name: string;
+  size: string;
+  description: string;
+  model_3d: string;
+}
+
+export type VesselClassCreate = Omit<VesselClass, 'id'>;
+
+export interface Vessel {
+  id: number;
+  name: string;
+  vessel_class_id: number;
+  vessel_class?: VesselClass;
+}
+
+export type VesselCreate = Omit<Vessel, 'id' | 'vessel_class'>;
+
+export interface ExpeditionCharacterLink {
+  role: string;
+  character: Character;
+}
+
+export interface Expedition {
+  id: number;
+  name: string;
+  description: string;
+  start_stop_id: number;
+  end_stop_id: number;
+  crew_size?: number;
+  start?: Stop;
+  end?: Stop;
+  stops?: Stop[];
+  vessels?: Vessel[];
+  character_links?: ExpeditionCharacterLink[];
+}
+
+export interface ExpeditionCreate {
+  name: string;
+  description: string;
+  start_stop_id: number;
+  end_stop_id: number;
+  crew_size?: number;
+  intermediate_stop_ids?: number[];
+}

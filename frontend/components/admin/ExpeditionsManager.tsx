@@ -1,0 +1,703 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Expedition,
+  ExpeditionCreate,
+  Stop,
+  Vessel,
+  Character,
+} from '@/types/api';
+
+interface ExpeditionsManagerProps {
+  expeditions: Expedition[];
+  stops: Stop[];
+  vessels: Vessel[];
+  characters: Character[];
+  onAddExpedition: (exp: ExpeditionCreate, intermediateStopIds?: number[]) => Promise<void> | void;
+  onUpdateExpedition: (id: number, exp: ExpeditionCreate, intermediateStopIds?: number[]) => Promise<void> | void;
+  onDeleteExpedition: (id: number) => Promise<void> | void;
+  onAddStopToExpedition?: (expId: number, stopId: number) => Promise<void> | void;
+  onRemoveStopFromExpedition?: (expId: number, stopId: number) => Promise<void> | void;
+  onAddVesselToExpedition?: (expId: number, vesselId: number) => Promise<void> | void;
+  onRemoveVesselFromExpedition?: (expId: number, vesselId: number) => Promise<void> | void;
+  onAddCharacterToExpedition?: (expId: number, charId: number, role: string) => Promise<void> | void;
+  onRemoveCharacterFromExpedition?: (expId: number, charId: number) => Promise<void> | void;
+}
+
+export default function ExpeditionsManager({
+  expeditions,
+  stops,
+  vessels,
+  characters,
+  onAddExpedition,
+  onUpdateExpedition,
+  onDeleteExpedition,
+  onAddStopToExpedition,
+  onRemoveStopFromExpedition,
+  onAddVesselToExpedition,
+  onRemoveVesselFromExpedition,
+  onAddCharacterToExpedition,
+  onRemoveCharacterFromExpedition,
+}: ExpeditionsManagerProps) {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingExpedition, setEditingExpedition] = useState<Expedition | null>(null);
+  const [managingExpedition, setManagingExpedition] = useState<Expedition | null>(null);
+  const [search, setSearch] = useState('');
+
+  // Form base state
+  const [formData, setFormData] = useState<ExpeditionCreate>({
+    name: '',
+    description: '',
+    start_stop_id: stops[0]?.id || 1,
+    end_stop_id: stops[1]?.id || stops[0]?.id || 1,
+    crew_size: 170,
+  });
+
+  // Intermediate stops selected for this expedition
+  const [intermediateStopIds, setIntermediateStopIds] = useState<number[]>([]);
+  const [selectedIntermediateCandidate, setSelectedIntermediateCandidate] = useState<number>(
+    stops[0]?.id || 0
+  );
+
+  // Manifest modal states
+  const [selectedManifestStopId, setSelectedManifestStopId] = useState<number>(stops[0]?.id || 0);
+  const [selectedVesselId, setSelectedVesselId] = useState<number>(vessels[0]?.id || 0);
+  const [selectedCharId, setSelectedCharId] = useState<number>(characters[0]?.id || 0);
+  const [charRole, setCharRole] = useState('Captain-Major');
+
+  const handleOpenCreate = () => {
+    setEditingExpedition(null);
+    setFormData({
+      name: '',
+      description: '',
+      start_stop_id: stops[0]?.id || 1,
+      end_stop_id: stops[1]?.id || stops[0]?.id || 1,
+      crew_size: 170,
+    });
+    setIntermediateStopIds([]);
+    setSelectedIntermediateCandidate(stops[0]?.id || 0);
+    setIsCreateModalOpen(true);
+  };
+
+  const handleOpenEdit = (exp: Expedition) => {
+    setEditingExpedition(exp);
+    setFormData({
+      name: exp.name,
+      description: exp.description,
+      start_stop_id: exp.start_stop_id,
+      end_stop_id: exp.end_stop_id,
+      crew_size: exp.crew_size ?? 0,
+    });
+    // Extract stops that are neither start nor end
+    const betweenStops = (exp.stops || [])
+      .map((s) => s.id)
+      .filter((id) => id !== exp.start_stop_id && id !== exp.end_stop_id);
+    setIntermediateStopIds(betweenStops);
+    setIsCreateModalOpen(true);
+  };
+
+  const handleAddIntermediateStop = () => {
+    if (!selectedIntermediateCandidate) return;
+    if (intermediateStopIds.includes(selectedIntermediateCandidate)) return;
+    setIntermediateStopIds([...intermediateStopIds, selectedIntermediateCandidate]);
+  };
+
+  const handleRemoveIntermediateStop = (id: number) => {
+    setIntermediateStopIds(intermediateStopIds.filter((stopId) => stopId !== id));
+  };
+
+  const handleMoveIntermediateStop = (index: number, direction: 'up' | 'down') => {
+    const newArr = [...intermediateStopIds];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= newArr.length) return;
+    const temp = newArr[index];
+    newArr[index] = newArr[targetIndex];
+    newArr[targetIndex] = temp;
+    setIntermediateStopIds(newArr);
+  };
+
+  const handleSaveExpedition = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name) return;
+
+    const payload: ExpeditionCreate = {
+      ...formData,
+      intermediate_stop_ids: intermediateStopIds,
+    };
+
+    if (editingExpedition) {
+      await onUpdateExpedition(editingExpedition.id, payload, intermediateStopIds);
+    } else {
+      await onAddExpedition(payload, intermediateStopIds);
+    }
+    setIsCreateModalOpen(false);
+  };
+
+  const filteredExpeditions = expeditions.filter(
+    (e) =>
+      e.name.toLowerCase().includes(search.toLowerCase()) ||
+      e.description.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Top action row */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+        <div className="w-full sm:w-72">
+          <input
+            type="text"
+            placeholder="Search expeditions..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-500"
+          />
+        </div>
+        <button
+          onClick={handleOpenCreate}
+          className="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2"
+        >
+          <span>+</span>
+          <span>New Expedition</span>
+        </button>
+      </div>
+
+      {/* Table list */}
+      <div className="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-gray-300">
+            <thead className="bg-slate-900/60 text-xs uppercase text-gray-400 border-b border-slate-700">
+              <tr>
+                <th className="px-6 py-3">ID</th>
+                <th className="px-6 py-3">Expedition Name</th>
+                <th className="px-6 py-3">Route (Start ➔ Stops ➔ End)</th>
+                <th className="px-6 py-3">Manifest Summary</th>
+                <th className="px-6 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-700/60">
+              {filteredExpeditions.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                    No expeditions found. Click "New Expedition" to create one.
+                  </td>
+                </tr>
+              ) : (
+                filteredExpeditions.map((exp) => {
+                  const startStop = stops.find((s) => s.id === exp.start_stop_id);
+                  const endStop = stops.find((s) => s.id === exp.end_stop_id);
+                  const stopsCount = exp.stops?.length || 0;
+                  const vesselsCount = exp.vessels?.length || 0;
+                  const crewCount = exp.character_links?.length || 0;
+
+                  // Intermediate stops
+                  const middleStops = (exp.stops || []).filter(
+                    (s) => s.id !== exp.start_stop_id && s.id !== exp.end_stop_id
+                  );
+
+                  return (
+                    <tr key={exp.id} className="hover:bg-slate-700/30 transition">
+                      <td className="px-6 py-4 font-mono text-xs text-gray-400">#{exp.id}</td>
+                      <td className="px-6 py-4">
+                        <div className="font-semibold text-white">{exp.name}</div>
+                        <div className="text-xs text-gray-400 max-w-xs truncate" title={exp.description}>
+                          {exp.description}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-xs">
+                        <div className="flex flex-col gap-1">
+                          <div className="text-amber-300 flex items-center gap-1.5 font-medium">
+                            <span>🚩</span>
+                            <span>{startStop?.location || `Stop #${exp.start_stop_id}`}</span>
+                          </div>
+                          {middleStops.length > 0 && (
+                            <div className="text-gray-400 text-[11px] pl-4 border-l border-slate-700 space-y-0.5">
+                              {middleStops.map((ms, idx) => (
+                                <div key={ms.id} className="text-slate-300">
+                                  ↓ {ms.location} ({ms.data})
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <div className="text-emerald-300 flex items-center gap-1.5 font-medium">
+                            <span>🏁</span>
+                            <span>{endStop?.location || `Stop #${exp.end_stop_id}`}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-blue-300" title="Assigned Vessels">
+                            ⛵ {vesselsCount} Ships
+                          </span>
+                          <span className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-purple-300" title="Recorded Total Historical Crew">
+                            👥 {exp.crew_size ?? 0} Crew
+                          </span>
+                          <span className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-indigo-300" title="Historical Named Figures / Officers">
+                            📜 {crewCount} Officers
+                          </span>
+                          <span className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-amber-300" title="Waypoints & Stops">
+                            📍 {stopsCount} Stops
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                        <button
+                          onClick={() => setManagingExpedition(exp)}
+                          className="px-3 py-1 bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-500/40 text-xs font-medium rounded transition"
+                        >
+                          Manage Manifest
+                        </button>
+                        <button
+                          onClick={() => handleOpenEdit(exp)}
+                          className="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-xs font-medium rounded text-slate-200 transition"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => onDeleteExpedition(exp.id)}
+                          className="px-3 py-1 bg-red-900/40 hover:bg-red-800/60 text-red-300 text-xs font-medium rounded border border-red-700/50 transition"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Modal for Create/Edit Expedition (Includes Start, End, and Intermediate Stops!) */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-2xl shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-700">
+              <div>
+                <h3 className="text-lg font-bold text-white">
+                  {editingExpedition ? `Edit Expedition #${editingExpedition.id}` : 'Create New Expedition'}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  Define expedition details, departure, destination, and all intermediate stops.
+                </p>
+              </div>
+              <button onClick={() => setIsCreateModalOpen(false)} className="text-gray-400 hover:text-white text-lg">
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveExpedition} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-300 mb-1">Expedition Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Primeira Viagem à Índia"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-300 mb-1">Historical Description</label>
+                <textarea
+                  rows={2}
+                  placeholder="Historical scope, mission, significance..."
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              {/* Start & End Stops */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-amber-400 mb-1 flex items-center gap-1.5">
+                    <span>🚩</span> Start Stop (Departure) *
+                  </label>
+                  {stops.length === 0 ? (
+                    <p className="text-xs text-amber-400">Add stops first in the Stops tab.</p>
+                  ) : (
+                    <select
+                      value={formData.start_stop_id}
+                      onChange={(e) => setFormData({ ...formData, start_stop_id: parseInt(e.target.value) })}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                    >
+                      {stops.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          #{s.id} {s.location} ({s.data})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-emerald-400 mb-1 flex items-center gap-1.5">
+                    <span>🏁</span> End Stop (Destination) *
+                  </label>
+                  {stops.length === 0 ? (
+                    <p className="text-xs text-amber-400">Add stops first in the Stops tab.</p>
+                  ) : (
+                    <select
+                      value={formData.end_stop_id}
+                      onChange={(e) => setFormData({ ...formData, end_stop_id: parseInt(e.target.value) })}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                    >
+                      {stops.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          #{s.id} {s.location} ({s.data})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              {/* Recorded Historical Crew Complement */}
+              <div>
+                <label className="block text-xs font-medium text-gray-300 mb-1 flex items-center justify-between">
+                  <span>Recorded Crew Size (Historical Complement) *</span>
+                  <span className="text-[11px] text-gray-400">Total recorded number of sailors, soldiers, and travelers</span>
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  placeholder="e.g. 170"
+                  value={formData.crew_size ?? 0}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value);
+                    setFormData({ ...formData, crew_size: isNaN(val) ? 0 : Math.max(0, val) });
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              {/* STOPS BETWEEN START AND END (INTERMEDIATE WAYPOINTS) */}
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/80 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
+                      <span>📍</span> Route Stops Between Start and End
+                    </h4>
+                    <p className="text-xs text-gray-400">
+                      Add and order the waypoints visited along this voyage route.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-gray-300">
+                    {intermediateStopIds.length} Intermediate Stop(s)
+                  </span>
+                </div>
+
+                {/* Candidate Dropdown + Add button */}
+                <div className="flex gap-2">
+                  <select
+                    value={selectedIntermediateCandidate}
+                    onChange={(e) => setSelectedIntermediateCandidate(parseInt(e.target.value))}
+                    className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                  >
+                    {stops
+                      .filter(
+                        (s) =>
+                          s.id !== formData.start_stop_id &&
+                          s.id !== formData.end_stop_id &&
+                          !intermediateStopIds.includes(s.id)
+                      )
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          #{s.id} {s.location} ({s.data})
+                        </option>
+                      ))}
+                    {stops.filter(
+                      (s) =>
+                        s.id !== formData.start_stop_id &&
+                        s.id !== formData.end_stop_id &&
+                        !intermediateStopIds.includes(s.id)
+                    ).length === 0 && (
+                      <option disabled value={0}>
+                        No other stops available
+                      </option>
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleAddIntermediateStop}
+                    disabled={
+                      stops.filter(
+                        (s) =>
+                          s.id !== formData.start_stop_id &&
+                          s.id !== formData.end_stop_id &&
+                          !intermediateStopIds.includes(s.id)
+                      ).length === 0
+                    }
+                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-xs font-semibold text-white rounded-lg transition"
+                  >
+                    + Add Stop
+                  </button>
+                </div>
+
+                {/* Ordered List of Intermediate Stops */}
+                {intermediateStopIds.length === 0 ? (
+                  <p className="text-xs text-gray-500 italic py-2">
+                    No intermediate stops added yet. (Voyage goes directly from departure to destination).
+                  </p>
+                ) : (
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    {intermediateStopIds.map((id, index) => {
+                      const stop = stops.find((s) => s.id === id);
+                      return (
+                        <div
+                          key={id}
+                          className="flex items-center justify-between gap-3 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 text-xs text-slate-200"
+                        >
+                          <div className="flex items-center gap-2 truncate">
+                            <span className="font-mono text-amber-400 font-bold">
+                              #{index + 1}
+                            </span>
+                            <span className="font-medium text-white">{stop?.location}</span>
+                            <span className="text-gray-400 font-mono">({stop?.data})</span>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleMoveIntermediateStop(index, 'up')}
+                              disabled={index === 0}
+                              className="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-[11px]"
+                              title="Move stop earlier"
+                            >
+                              ▲
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveIntermediateStop(index, 'down')}
+                              disabled={index === intermediateStopIds.length - 1}
+                              className="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-[11px]"
+                              title="Move stop later"
+                            >
+                              ▼
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveIntermediateStop(id)}
+                              className="px-2 py-0.5 rounded bg-red-900/40 hover:bg-red-800 text-red-300 text-xs font-bold transition ml-1"
+                              title="Remove stop"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm text-gray-200 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={stops.length === 0}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 rounded-lg text-sm font-semibold text-white transition shadow"
+                >
+                  {editingExpedition ? 'Save Changes' : 'Create Expedition'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal for Managing Manifest (Fleet, Crew, and Stops) */}
+      {managingExpedition && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-700">
+              <div>
+                <h3 className="text-lg font-bold text-white">Manifest: {managingExpedition.name}</h3>
+                <p className="text-xs text-gray-400">Connect vessels, waypoints, and crew members</p>
+              </div>
+              <button onClick={() => setManagingExpedition(null)} className="text-gray-400 hover:text-white text-lg">
+                ✕
+              </button>
+            </div>
+
+            {/* 1. Fleet */}
+            <div className="bg-slate-900/60 p-4 rounded-lg border border-slate-700/80 space-y-3">
+              <h4 className="text-sm font-bold text-amber-400 flex items-center gap-2">
+                <span>⛵</span> Fleet (Vessels Assigned)
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {(managingExpedition.vessels || []).length === 0 ? (
+                  <p className="text-xs text-gray-400">No vessels attached to this voyage yet.</p>
+                ) : (
+                  managingExpedition.vessels?.map((v) => (
+                    <div
+                      key={v.id}
+                      className="inline-flex items-center gap-2 px-3 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-200"
+                    >
+                      <span>{v.name}</span>
+                      <button
+                        onClick={() => onRemoveVesselFromExpedition?.(managingExpedition.id, v.id)}
+                        className="text-red-400 hover:text-red-300 font-bold"
+                        title="Remove vessel"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="flex gap-2 pt-2">
+                <select
+                  value={selectedVesselId}
+                  onChange={(e) => setSelectedVesselId(parseInt(e.target.value))}
+                  className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                >
+                  {vessels.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => onAddVesselToExpedition?.(managingExpedition.id, selectedVesselId)}
+                  disabled={vessels.length === 0}
+                  className="px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded text-xs font-semibold text-white transition"
+                >
+                  + Add to Fleet
+                </button>
+              </div>
+            </div>
+
+            {/* 2. Crew */}
+            <div className="bg-slate-900/60 p-4 rounded-lg border border-slate-700/80 space-y-3">
+              <h4 className="text-sm font-bold text-amber-400 flex items-center gap-2">
+                <span>👥</span> Expedition Crew & Historical Figures
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {(managingExpedition.character_links || []).length === 0 ? (
+                  <p className="text-xs text-gray-400">No crew registered for this expedition.</p>
+                ) : (
+                  managingExpedition.character_links?.map((link) => (
+                    <div
+                      key={link.character.id}
+                      className="inline-flex items-center gap-2 px-3 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-200"
+                    >
+                      <span className="font-semibold text-white">{link.character.name}</span>
+                      <span className="text-amber-300">({link.role})</span>
+                      <button
+                        onClick={() => onRemoveCharacterFromExpedition?.(managingExpedition.id, link.character.id)}
+                        className="text-red-400 hover:text-red-300 font-bold"
+                        title="Remove character"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                <select
+                  value={selectedCharId}
+                  onChange={(e) => setSelectedCharId(parseInt(e.target.value))}
+                  className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                >
+                  {characters.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.char_class})
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Role (e.g. Captain, Pilot)"
+                  value={charRole}
+                  onChange={(e) => setCharRole(e.target.value)}
+                  className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => onAddCharacterToExpedition?.(managingExpedition.id, selectedCharId, charRole)}
+                  disabled={characters.length === 0}
+                  className="px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded text-xs font-semibold text-white transition whitespace-nowrap"
+                >
+                  + Add to Crew
+                </button>
+              </div>
+            </div>
+
+            {/* 3. Stops Waypoints */}
+            <div className="bg-slate-900/60 p-4 rounded-lg border border-slate-700/80 space-y-3">
+              <h4 className="text-sm font-bold text-amber-400 flex items-center gap-2">
+                <span>📍</span> Route Stops / Intermediate Waypoints
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {(managingExpedition.stops || []).length === 0 ? (
+                  <p className="text-xs text-gray-400">No waypoints added yet.</p>
+                ) : (
+                  managingExpedition.stops?.map((s) => (
+                    <div
+                      key={s.id}
+                      className="inline-flex items-center gap-2 px-3 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-200"
+                    >
+                      <span>{s.location} ({s.data})</span>
+                      <button
+                        onClick={() => onRemoveStopFromExpedition?.(managingExpedition.id, s.id)}
+                        className="text-red-400 hover:text-red-300 font-bold"
+                        title="Remove stop"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="flex gap-2 pt-2">
+                <select
+                  value={selectedManifestStopId}
+                  onChange={(e) => setSelectedManifestStopId(parseInt(e.target.value))}
+                  className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                >
+                  {stops.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.location} ({s.data})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => onAddStopToExpedition?.(managingExpedition.id, selectedManifestStopId)}
+                  disabled={stops.length === 0}
+                  className="px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded text-xs font-semibold text-white transition"
+                >
+                  + Add Waypoint
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-slate-700">
+              <button
+                type="button"
+                onClick={() => setManagingExpedition(null)}
+                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm text-gray-200 transition"
+              >
+                Close Manifest
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
