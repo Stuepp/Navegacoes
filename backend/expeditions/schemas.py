@@ -15,6 +15,7 @@ class ExpeditionBase(BaseModel):
   description: str
   start_stop_id: int
   end_stop_id: int
+  crew_size: int = 0
 
 
 class ExpeditionCreate(ExpeditionBase):

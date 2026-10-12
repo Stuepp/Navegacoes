@@ -29,6 +29,7 @@ class Expedition(Base):
   id = Column(Integer, primary_key=True, index=True)
   name = Column(String, index=True)
   description = Column(String, index=True)
+  crew_size = Column(Integer, default=0, nullable=True)
   start_stop_id = Column(Integer, ForeignKey("Stops.id"))
   end_stop_id = Column(Integer, ForeignKey("Stops.id"))
   
