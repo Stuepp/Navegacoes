@@ -1,5 +1,5 @@
-﻿from db import Base
-from sqlalchemy import Integer, Column, String
+from db import Base
+from sqlalchemy import Integer, Column, String, Float
 
 class Stop(Base):
   __tablename__ = "Stops"
@@ -7,3 +7,5 @@ class Stop(Base):
   data = Column(String, index=True)
   description = Column(String, index=True)
   location = Column(String, index=True)
+  latitude = Column(Float, nullable=True, default=0.0)
+  longitude = Column(Float, nullable=True, default=0.0)

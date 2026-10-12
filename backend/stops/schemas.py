@@ -4,6 +4,8 @@ class StopBase(BaseModel):
   data: str
   description: str
   location: str
+  latitude: float = 0.0
+  longitude: float = 0.0
 
 class StopCreate(StopBase):
   pass
