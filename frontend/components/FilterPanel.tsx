@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 
@@ -35,7 +35,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
   };
 
   return (
-    <div className="w-80 flex-shrink-0 bg-white text-slate-800 shadow-xl rounded-xl border border-slate-200 p-6 flex flex-col gap-6 overflow-y-auto">
+    <div className="w-80 shrink-0 bg-white text-slate-800 shadow-xl rounded-xl border border-slate-200 p-6 flex flex-col gap-6 overflow-y-auto">
       <div>
         <h2 className="text-2xl font-bold text-slate-800">Filters</h2>
         <p className="text-sm text-slate-500 mt-1">Refine expeditions and routes</p>
