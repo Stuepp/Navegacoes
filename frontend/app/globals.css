@@ -24,3 +24,22 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Enlarge Mapbox popup close button */
+.mapboxgl-popup-close-button {
+  font-size: 20px !important;
+  width: 28px !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #334155 !important;
+  padding: 4px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+}
+
+.mapboxgl-popup-close-button:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}

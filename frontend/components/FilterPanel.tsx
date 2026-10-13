@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 
 export interface FilterState {
+  expeditionName: string;
   character: string;
   characterClass: string;
   vessel: string;
@@ -15,6 +16,7 @@ interface FilterPanelProps {
 
 export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
   const [filters, setFilters] = useState<FilterState>({
+    expeditionName: '',
     character: '',
     characterClass: '',
     vessel: '',
@@ -39,6 +41,23 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
       <div>
         <h2 className="text-2xl font-bold text-slate-800">Filters</h2>
         <p className="text-sm text-slate-500 mt-1">Refine expeditions and routes</p>
+      </div>
+
+      {/* Expedition Name Search */}
+      <div className="flex flex-col gap-2">
+        <label htmlFor="expeditionName" className="text-sm font-semibold text-slate-700">
+          Expedition Name
+        </label>
+        <input
+          type="text"
+          id="expeditionName"
+          name="expeditionName"
+          value={filters.expeditionName}
+          onChange={handleChange}
+          placeholder="e.g. First Voyage to India"
+          className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+        <span className="text-xs text-slate-400">Search by expedition title</span>
       </div>
 
       {/* Character Search */}

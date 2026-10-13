@@ -5,6 +5,7 @@ export interface Stop {
   location: string;
   latitude: number;
   longitude: number;
+  image_url?: string;
 }
 
 export type StopCreate = Omit<Stop, 'id'>;
@@ -17,6 +18,7 @@ export interface Character {
   patron: string;
   char_class: string;
   description: string;
+  image_url?: string;
 }
 
 export type CharacterCreate = Omit<Character, 'id'>;
@@ -52,6 +54,7 @@ export interface Expedition {
   start_stop_id: number;
   end_stop_id: number;
   crew_size?: number;
+  route_geometry?: number[][];
   start?: Stop;
   end?: Stop;
   stops?: Stop[];
@@ -65,5 +68,6 @@ export interface ExpeditionCreate {
   start_stop_id: number;
   end_stop_id: number;
   crew_size?: number;
+  route_geometry?:  number[][];
   intermediate_stop_ids?: number[];
 }
