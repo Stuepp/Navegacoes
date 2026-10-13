@@ -1,5 +1,5 @@
 from db import Base
-from sqlalchemy import Integer, Column, String, ForeignKey, Table
+from sqlalchemy import Integer, Column, String, ForeignKey, Table, JSON
 from sqlalchemy.orm import relationship
 
 expedition_stops_association = Table(
@@ -32,6 +32,8 @@ class Expedition(Base):
   crew_size = Column(Integer, default=0, nullable=True)
   start_stop_id = Column(Integer, ForeignKey("Stops.id"))
   end_stop_id = Column(Integer, ForeignKey("Stops.id"))
+
+  route_geometry = Column(JSON, nullable=True)
   
   start = relationship("Stop", foreign_keys=[start_stop_id])
   stops = relationship("Stop", secondary=expedition_stops_association)

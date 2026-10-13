@@ -5,17 +5,30 @@ from expeditions.router import router as expeditions_router
 from vessels.router import router as vessels_router
 from characters.router import router as characters_router
 
+import stops.models
+import vessels.models
+import characters.models
+import expeditions.models
+from db import create_table
+from seed import seed
+
 app = FastAPI(title="Navegacoes API")
+
+@app.on_event("startup")
+def on_startup():
+    create_table()
+    seed()
 
 origens = [
   "http://localhost:3000",
+  "http://127.0.0.1:3000",
 ]
 
 app.add_middleware(
   CORSMiddleware,
   allow_origins=origens,
   allow_credentials=True,
-  allow_methods=["*"], # Allow all methdos (GET, POST, PUT, DELETE)
+  allow_methods=["*"], # Allow all methods (GET, POST, PUT, DELETE)
   allow_headers=["*"] # Allows all headers
 )
 

@@ -16,6 +16,7 @@ class ExpeditionBase(BaseModel):
   start_stop_id: int
   end_stop_id: int
   crew_size: int = 0
+  route_geometry: list[list[float]] = []
 
 
 class ExpeditionCreate(ExpeditionBase):
