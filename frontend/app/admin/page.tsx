@@ -53,6 +53,17 @@ export default function AdminPage() {
   // INITIAL DATA LOAD FROM FASTAPI BACKEND
   // ==========================================
   const loadAllData = useCallback(async () => {
+    // 1. Check localStorage first for instant offline fallback
+    try {
+      const cached = localStorage.getItem('navegacoes_expeditions');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setExpeditions(parsed);
+        }
+      }
+    } catch {}
+
     try {
       setIsLoading(true);
       const [stopsData, charsData, classesData, vesselsData, expsData] = await Promise.all([
@@ -68,7 +79,12 @@ export default function AdminPage() {
       setCharacters(charsData.length > 0 ? charsData : INITIAL_CHARACTERS);
       setVesselClasses(classesData.length > 0 ? classesData : INITIAL_CLASSES);
       setVessels(vesselsData.length > 0 ? vesselsData : INITIAL_VESSELS);
-      setExpeditions(expsData.length > 0 ? expsData : INITIAL_EXPEDITIONS);
+      if (expsData.length > 0) {
+        setExpeditions(expsData);
+        try {
+          localStorage.setItem('navegacoes_expeditions', JSON.stringify(expsData));
+        } catch {}
+      }
 
       setConnectionStatus('connected');
     } catch (err: unknown) {
@@ -227,12 +243,17 @@ export default function AdminPage() {
       const refreshed = await api.fetchExpeditions();
       if (refreshed.length > 0) {
         setExpeditions(refreshed);
+        try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(refreshed)); } catch {}
       } else {
-        setExpeditions((prev) => [...prev, createdExp]);
+        setExpeditions((prev) => {
+          const updated = [...prev, createdExp];
+          try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
+          return updated;
+        });
       }
       showToast(`Expedition "${createdExp.name}" created!`);
     } catch (err: unknown) {
-      console.error('Error creating expedition:', err);
+      console.warn('Backend unavailable, creating expedition locally:', err);
       // Fallback local addition
       const startStop = stops.find((s) => s.id === expData.start_stop_id);
       const endStop = stops.find((s) => s.id === expData.end_stop_id);
@@ -252,8 +273,12 @@ export default function AdminPage() {
         vessels: [],
         character_links: [],
       };
-      setExpeditions((prev) => [...prev, fallbackExp]);
-      showToast(`Expedition created locally.`);
+      setExpeditions((prev) => {
+        const updated = [...prev, fallbackExp];
+        try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
+        return updated;
+      });
+      showToast(`Expedition created locally (saved to browser storage).`);
     }
   };
 
@@ -263,25 +288,60 @@ export default function AdminPage() {
       const refreshed = await api.fetchExpeditions();
       if (refreshed.length > 0) {
         setExpeditions(refreshed);
+        try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(refreshed)); } catch {}
       } else {
-        setExpeditions((prev) => prev.map((e) => (e.id === id ? { ...e, ...expData } : e)));
+        setExpeditions((prev) => {
+          const updated = prev.map((e) => (e.id === id ? { ...e, ...expData } : e));
+          try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
+          return updated;
+        });
       }
       showToast(`Expedition #${id} updated!`);
     } catch (err: unknown) {
-      console.error('Error updating expedition:', err);
-      setExpeditions((prev) => prev.map((e) => (e.id === id ? { ...e, ...expData } : e)));
-      showToast(`Expedition #${id} updated locally.`);
+      console.warn('Backend unavailable, updating expedition locally:', err);
+      const startStop = stops.find((s) => s.id === expData.start_stop_id);
+      const endStop = stops.find((s) => s.id === expData.end_stop_id);
+      const middleStops = (intermediateStopIds || [])
+        .map((sid) => stops.find((s) => s.id === sid))
+        .filter(Boolean) as Stop[];
+      const routeStops: Stop[] = [];
+      if (startStop) routeStops.push(startStop);
+      routeStops.push(...middleStops);
+      if (endStop && endStop.id !== startStop?.id) routeStops.push(endStop);
+
+      setExpeditions((prev) => {
+        const updated = prev.map((e) =>
+          e.id === id
+            ? {
+                ...e,
+                ...expData,
+                stops: routeStops.length > 0 ? routeStops : e.stops,
+              }
+            : e
+        );
+        try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
+        return updated;
+      });
+      showToast(`Expedition #${id} updated locally (saved to browser storage).`);
     }
   };
 
   const handleDeleteExpedition = async (id: number) => {
     try {
       await api.deleteExpedition(id);
-      setExpeditions((prev) => prev.filter((e) => e.id !== id));
+      setExpeditions((prev) => {
+        const updated = prev.filter((e) => e.id !== id);
+        try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
+        return updated;
+      });
       showToast(`Expedition #${id} deleted.`);
     } catch (err: unknown) {
-      console.error('Error deleting expedition:', err);
-      setExpeditions((prev) => prev.filter((e) => e.id !== id));
+      console.warn('Backend unavailable, deleting expedition locally:', err);
+      setExpeditions((prev) => {
+        const updated = prev.filter((e) => e.id !== id);
+        try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
+        return updated;
+      });
       showToast(`Expedition #${id} deleted locally.`);
     }
   };

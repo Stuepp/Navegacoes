@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import Map, { NavigationControl, Source, Layer, Marker } from 'react-map-gl/mapbox';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import {
   Expedition,
   ExpeditionCreate,
@@ -44,6 +46,15 @@ export default function ExpeditionsManager({
   const [editingExpedition, setEditingExpedition] = useState<Expedition | null>(null);
   const [managingExpedition, setManagingExpedition] = useState<Expedition | null>(null);
   const [search, setSearch] = useState('');
+  const [routeGeometry, setRouteGeometry] = useState<number[][]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isSteeringMode, setIsSteeringMode] = useState(false);
+
+  const [canvasViewState, setCanvasViewState] = useState({
+    longitude: -20,
+    latitude: 15,
+    zoom: 2,
+  })
 
   // Form base state
   const [formData, setFormData] = useState<ExpeditionCreate>({
@@ -78,6 +89,8 @@ export default function ExpeditionsManager({
     setIntermediateStopIds([]);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
     setIsCreateModalOpen(true);
+    setRouteGeometry([]);
+    setIsSteeringMode(false);
   };
 
   const handleOpenEdit = (exp: Expedition) => {
@@ -95,6 +108,8 @@ export default function ExpeditionsManager({
       .filter((id) => id !== exp.start_stop_id && id !== exp.end_stop_id);
     setIntermediateStopIds(betweenStops);
     setIsCreateModalOpen(true);
+    setRouteGeometry(exp.route_geometry || []);
+    setIsSteeringMode(false);
   };
 
   const handleAddIntermediateStop = () => {
@@ -123,6 +138,7 @@ export default function ExpeditionsManager({
 
     const payload: ExpeditionCreate = {
       ...formData,
+      route_geometry: routeGeometry,
       intermediate_stop_ids: intermediateStopIds,
     };
 
@@ -139,6 +155,80 @@ export default function ExpeditionsManager({
       e.name.toLowerCase().includes(search.toLowerCase()) ||
       e.description.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleImportTrackFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try{
+        const json = JSON.parse(event.target?.result as string);
+        let coords: number[][] = [];
+
+        if (json.type === 'FeatureCollection' && json.features?.length > 0) {
+          coords = json.features[0].geometry.coordinates;
+        } else if (json.type === 'Feature' && json.geometry?.coordinates) {
+          coords = json.geometry.coordinates;
+        } else if (json.type === 'LineString' && Array.isArray(json.coordinates)) {
+          coords = json.coordinates;
+        } else if (Array.isArray(json)) {
+          coords = json; // Direct array of [lng, lat]
+        }
+
+        if (coords.length > 0) {
+          setRouteGeometry(coords);
+        } else {
+          alert('Could not find LineString coordinates in this file.');
+        }
+      } catch (err) {
+        alert('Invalid JSON/GeoJSON file format.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleAutoConnectStops = () => {
+    const startStop = stops.find((s) => s.id === formData.start_stop_id);
+    const endStop = stops.find((s) => s.id === formData.end_stop_id);
+    const middleStops = intermediateStopIds
+      .map((id) => stops.find((s) => s.id === id))
+      .filter(Boolean) as Stop[];
+  
+    const fullStops = [startStop, ...middleStops, endStop].filter(
+      (s): s is Stop => Boolean(s && s.longitude !== 0 && s.latitude !== 0)
+    );
+    const baselineCoords = fullStops.map((s) => [s.longitude, s.latitude]);
+    setRouteGeometry(baselineCoords);
+  };
+
+  const handleCanvasMapClick = (e: {lngLat: {lng: number; lat: number} }) => {
+    if(!isSteeringMode) return;
+
+    const newCoord: [number, number] = [
+      parseFloat(e.lngLat.lng.toFixed(4)),
+      parseFloat(e.lngLat.lat.toFixed(4)),
+    ];
+
+    setRouteGeometry((prev) => [...prev, newCoord]);
+  };
+
+  const handleDragControlPoint = (index: number, lng: number, lat: number) => {
+    setRouteGeometry((prev) => {
+      const updated = [...prev];
+      updated[index] = [parseFloat(lng.toFixed(4)), parseFloat(lat.toFixed(4))];
+      return updated;
+    });
+  };
+
+  const handleUndoLastPoint = () => {
+    setRouteGeometry((prev) => prev.slice(0, -1));
+  };
+
+  const handleDeletePoint = (index: number) => {
+    setRouteGeometry((prev) => prev.filter((_, i) => i !== index));
+  };
 
   return (
     <div className="space-y-6">
@@ -494,6 +584,222 @@ export default function ExpeditionsManager({
                     })}
                   </div>
                 )}
+              </div>
+
+              {/* Oceanic Route Track & Visual Steering Canvas */}
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/80 space-y-3">
+                {/* Header & Controls Toolbar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
+                      <span>🌊</span> Oceanic Route Track & Visual Steering Canvas
+                    </h4>
+                    <p className="text-xs text-gray-400">
+                      Trace or steer the nautical path across the ocean to curve around landmasses.
+                    </p>
+                  </div>
+
+                  {/* Canvas Toolbar Buttons */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAutoConnectStops}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-amber-300 font-medium transition cursor-pointer"
+                      title="Connect start, waypoints, and end stops as a starting baseline"
+                    >
+                      ⚡ Auto-Connect
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsSteeringMode(!isSteeringMode)}
+                      className={`px-2.5 py-1 rounded text-xs font-semibold transition border cursor-pointer ${
+                        isSteeringMode
+                          ? 'bg-amber-600 text-white border-amber-500 shadow-md'
+                          : 'bg-slate-800 hover:bg-slate-700 text-gray-300 border-slate-600'
+                      }`}
+                    >
+                      {isSteeringMode ? '✏️ Adding Points (Click Map)' : '+ Click to Steer'}
+                    </button>
+
+                    {routeGeometry.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleUndoLastPoint}
+                          className="px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-gray-300 transition cursor-pointer"
+                          title="Remove last point"
+                        >
+                          ↺ Undo
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRouteGeometry([])}
+                          className="px-2 py-1 bg-red-900/40 hover:bg-red-800/60 border border-red-700/40 rounded text-xs text-red-300 transition cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      </>
+                    )}
+
+                    {/* Upload .geojson file button */}
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-gray-200 transition cursor-pointer"
+                    >
+                      📁 Upload .geojson
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".geojson,.json"
+                      onChange={handleImportTrackFile}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* Embedded Interactive Steering Canvas */}
+                <div className="w-full h-80 rounded-xl overflow-hidden border border-slate-700 relative shadow-inner">
+                  <Map
+                    mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+                    initialViewState={canvasViewState}
+                    style={{ width: '100%', height: '100%' }}
+                    mapStyle="mapbox://styles/mapbox/dark-v11"
+                    onClick={handleCanvasMapClick}
+                    cursor={isSteeringMode ? 'crosshair' : 'grab'}
+                  >
+                    <NavigationControl position="top-right" />
+
+                    {/* 1. Stop Reference Pins (Departure 🚩, Waypoints ⚓, Destination 🏁) */}
+                    {(() => {
+                      const startStop = stops.find((s) => s.id === formData.start_stop_id);
+                      const endStop = stops.find((s) => s.id === formData.end_stop_id);
+                      return (
+                        <>
+                          {startStop && startStop.longitude !== 0 && (
+                            <Marker
+                              longitude={startStop.longitude}
+                              latitude={startStop.latitude}
+                              anchor="bottom"
+                            >
+                              <div className="pointer-events-none select-none flex flex-col items-center filter drop-shadow">
+                                <span className="text-sm">🚩</span>
+                                <span className="text-[10px] font-medium bg-slate-900/80 px-1 rounded text-amber-300 border border-slate-700">
+                                  {startStop.location}
+                                </span>
+                              </div>
+                            </Marker>
+                          )}
+                          {intermediateStopIds.map((id) => {
+                            const stp = stops.find((s) => s.id === id);
+                            if (!stp || stp.longitude === 0) return null;
+                            return (
+                              <Marker
+                                key={`canvas-mid-${stp.id}`}
+                                longitude={stp.longitude}
+                                latitude={stp.latitude}
+                                anchor="bottom"
+                              >
+                                <div className="pointer-events-none select-none flex flex-col items-center filter drop-shadow">
+                                  <span className="text-sm">⚓</span>
+                                  <span className="text-[10px] font-medium bg-slate-900/80 px-1 rounded text-sky-300 border border-slate-700">
+                                    {stp.location}
+                                  </span>
+                                </div>
+                              </Marker>
+                            );
+                          })}
+                          {endStop && endStop.id !== startStop?.id && endStop.longitude !== 0 && (
+                            <Marker
+                              longitude={endStop.longitude}
+                              latitude={endStop.latitude}
+                              anchor="bottom"
+                            >
+                              <div className="pointer-events-none select-none flex flex-col items-center filter drop-shadow">
+                                <span className="text-sm">🏁</span>
+                                <span className="text-[10px] font-medium bg-slate-900/80 px-1 rounded text-emerald-300 border border-slate-700">
+                                  {endStop.location}
+                                </span>
+                              </div>
+                            </Marker>
+                          )}
+                        </>
+                      );
+                    })()}
+
+                    {/* 2. Render Current Route Line */}
+                    {routeGeometry.length >= 2 && (
+                      <Source
+                        id="canvas-route-source"
+                        type="geojson"
+                        data={{
+                          type: 'Feature',
+                          geometry: {
+                            type: 'LineString',
+                            coordinates: routeGeometry,
+                          },
+                          properties: {},
+                        }}
+                      >
+                        <Layer
+                          id="canvas-route-line"
+                          type="line"
+                          paint={{
+                            'line-color': '#fbbf24',
+                            'line-width': 3,
+                            'line-dasharray': [2, 1.5],
+                          }}
+                        />
+                      </Source>
+                    )}
+
+                    {/* 3. Render Draggable Control Handles on the Line */}
+                    {routeGeometry.map((coord, index) => (
+                      <Marker
+                        key={`ctrl-${index}`}
+                        longitude={coord[0]}
+                        latitude={coord[1]}
+                        anchor="center"
+                        draggable
+                        onDragEnd={(e) => handleDragControlPoint(index, e.lngLat.lng, e.lngLat.lat)}
+                      >
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleDeletePoint(index);
+                          }}
+                          className="w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-slate-900 shadow-md hover:scale-150 transition-transform cursor-move"
+                          title={`Point #${index + 1}: [${coord[0]}, ${coord[1]}] (Drag to bend, right-click to delete)`}
+                        />
+                      </Marker>
+                    ))}
+                  </Map>
+
+                  {/* Hint pill at the bottom of the canvas */}
+                  <div className="absolute bottom-2 left-3 bg-slate-900/80 px-2 py-0.5 rounded text-[11px] text-gray-400 border border-slate-700 pointer-events-none">
+                    {isSteeringMode
+                      ? '🎯 Click anywhere in the ocean to drop a steering point'
+                      : '✋ Drag amber circles to bend the line around landmasses | Right-click point to delete'}
+                  </div>
+                </div>
+
+                {/* Track points count badge & status */}
+                <div className="text-xs text-gray-400 flex items-center justify-between">
+                  <span>
+                    Current track: <strong className="text-amber-400">{routeGeometry.length}</strong> points
+                  </span>
+                  {routeGeometry.length > 0 ? (
+                    <span className="text-emerald-400 text-[11px]">✓ Ready to save with expedition</span>
+                  ) : (
+                    <span className="text-gray-500 italic text-[11px]">
+                      No custom path (route defaults to straight stop-to-stop links)
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">

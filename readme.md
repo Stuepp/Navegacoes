@@ -101,5 +101,63 @@ npm run dev
 
 ---
 
+## 🏛️ Professor & Curator Guide: Admin Portal (`/admin`)
+
+The **Admin Portal** allows professors, historians, and researchers to curate voyages, configure navigational waypoints, inspect 3D ship models, and assign crews without editing code or running manual database scripts.
+
+To access the portal, click **"Manage Expeditions"** in the top-right header on the home page, or navigate directly to `http://localhost:3000/admin`.
+
+### 1. Managing Waypoints & Stops (`/admin` ➔ Waypoints & Stops)
+Historical routes rely on geographic coordinates to render correctly on the globe. When creating or editing a stop:
+* **Method 1 (City Search via Mapbox):** Type the city or landmark name (e.g., *Lisbon*, *Cape of Good Hope*, *Calicut*). Suggestions will appear automatically with precise decimal coordinates.
+* **Method 2 (Click to Pin on Mini-Map):** Click anywhere on the embedded map canvas or drag the pin (`📍`) along coastlines and archipelagos to set coordinates interactively.
+* **Date & Context:** Enter the historical arrival or departure date (`YYYY-MM-DD` or year) along with historical context notes.
+
+### 2. Managing Vessels & 3D Blueprints (`/admin` ➔ Vessels & Classes)
+* **Vessel Classes:** Define ship classifications (e.g., *Caravela Redonda*, *Nau / Carrack*, *Galleon*).
+  * Select tonnage and size specifications from preset options or type a custom size.
+  * Upload `.glb`, `.gltf`, or `.obj` 3D ship assets via the drag-and-drop dropzone.
+  * Use the **Interactive 3D Inspection Viewer** to rotate (left-click & drag), zoom (scroll), or auto-spin models before saving.
+* **Individual Vessels:** Register unique, named ships that sailed (e.g., *São Gabriel*, *Bérrio*) and link them to their ship class.
+
+### 3. Managing Characters & Roles (`/admin` ➔ Characters)
+* Register historical figures (e.g., *Vasco da Gama*, *Paulo da Gama*, *Nicolau Coelho*).
+* Set their age (restricted to $\ge 0$), gender, social/naval class, monarch or patron (e.g., *King Manuel I*), and detailed biography.
+
+### 4. Curating Expeditions & The Ship Manifest (`/admin` ➔ Expeditions)
+* **Basic Details:** Set the voyage name, historical description, and total **Recorded Crew Size** (e.g., 170 sailors).
+* **Route Structure:** Select the **Departure Port (Start)**, **Destination Port (End)**, and add intermediate waypoints visited in chronological order (use `▲` and `▼` to reorder).
+* **Oceanic Route Tracks (Import GeoJSON):** To prevent ships from cutting across land in straight lines and accurately depict oceanic maneuvers like the *Volta do Mar*, upload a `.geojson` file containing coordinates along the sea.
+* **Manage Manifest Drawer:** Once created, click **"Manage Manifest"** on any expedition to:
+  * Add or remove vessels assigned to the fleet.
+  * Assign crew members with specific expedition titles (e.g., *Captain-Major*, *Chief Pilot*, *Chronicler*).
+
+---
+
+## 🌐 Where to Find More Historical Routes Online
+
+To import authentic oceanic curves for new voyages (e.g., Pedro Álvares Cabral 1500, Ferdinand Magellan 1519, Christopher Columbus 1492):
+
+### 1. Pre-built Sample in the Repository
+A complete historical GeoJSON track for Vasco da Gama's 1497 voyage—including the wide South Atlantic *Volta do Mar* arc—is provided in:
+```
+frontend/public/samples/vasco_da_gama_1497.geojson
+```
+You can upload this file directly in the Expedition modal to test the track rendering immediately.
+
+### 2. Create Custom Sea Routes with GeoJSON.io (Recommended)
+1. Visit [geojson.io](https://geojson.io/).
+2. Select the **Draw Line** tool on the right toolbar.
+3. Click through the ocean along coastlines and trade winds to trace the historical route.
+4. Click **Save ➔ GeoJSON** from the top menu to download the `.geojson` file.
+5. In Navegações Admin, click **"Upload .geojson"** and select your downloaded file.
+
+### 3. Open Historical GIS Archives & Wikimedia
+* **Wikimedia Commons / Wikipedia:** Search for articles on historical voyages (e.g., *"Voyage of Pedro Álvares Cabral"*). Look under the map's file information for open vector or GeoJSON data layers.
+* **David Rumsey Historical Map Collection:** High-resolution digital cartography archives offering historical maritime routes and charts.
+* **Harvard WorldMap / OpenHistoricalMap:** Free crowdsourced historical geographic projects with exportable GeoJSON features for early modern oceanic routes.
+
+---
+
 ## 🤝 Contributing
 Contributions are welcome! Please ensure that you follow the established Domain-Driven folder structure in the backend, and use atomic commits for any new features.
