@@ -30,6 +30,11 @@ body {
 }
 
 /* Subtle nautical scrollbars for floating drawers */
+.atlas-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 158, 11, 0.35) rgba(15, 23, 42, 0.4);
+}
+
 .atlas-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -46,6 +51,29 @@ body {
 
 .atlas-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(245, 158, 11, 0.55);
+}
+
+/* Hide native horizontal scrollbar on inspector tab strips */
+.nautical-tabs-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.nautical-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Position MapLibre NavigationControl below the floating map toolbar without panel overlap */
+.map-ctrl-dock .maplibregl-ctrl-top-right {
+  top: 7.75rem;
+  right: 0.75rem;
+  transition: right 200ms ease;
+}
+
+@media (min-width: 640px) {
+  .map-ctrl-dock--inspector-open .maplibregl-ctrl-top-right {
+    right: 27.75rem;
+  }
 }
 
 /* Enlarge MapLibre popup close button */

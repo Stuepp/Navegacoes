@@ -24,6 +24,7 @@ interface ExpeditionMapProps {
   playbackCoord?: [number, number] | null;
   flyToTarget?: { longitude: number; latitude: number; zoom?: number; key: number } | null;
   compareIds?: [number | null, number | null] | null;
+  isInspectorOpen?: boolean;
 }
 
 interface ActiveStopItem {
@@ -65,6 +66,7 @@ export default function ExpeditionMap({
   playbackCoord = null,
   flyToTarget = null,
   compareIds = null,
+  isInspectorOpen = false,
 }: ExpeditionMapProps) {
   const mapRef = useRef<MapRef | null>(null);
 
@@ -303,7 +305,9 @@ export default function ExpeditionMap({
 
   return (
     <div
-      className="w-full h-full relative bg-[#030712]"
+      className={`w-full h-full relative bg-[#030712] map-ctrl-dock ${
+        isInspectorOpen ? 'map-ctrl-dock--inspector-open' : ''
+      }`}
       style={{
         backgroundImage: `
           radial-gradient(1.2px 1.2px at 30px 40px, rgba(255, 255, 255, 0.95) 100%, transparent),
@@ -317,8 +321,12 @@ export default function ExpeditionMap({
         backgroundSize: '360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 100% 100%',
       }}
     >
-      {/* Bottom-center Controls: 3D Globe / 2D Flat + Recenter + Style Switcher */}
-      <div className="hidden md:flex absolute bottom-4 right-14 z-10 flex-wrap items-center gap-2">
+      {/* Top-right Map Controls: safely offset from TopBar, Inspector, and TimelineBar */}
+      <div
+        className={`hidden md:flex absolute top-20 z-10 flex-wrap items-center gap-2 transition-all duration-200 ${
+          isInspectorOpen ? 'right-3 sm:right-[444px]' : 'right-3'
+        }`}
+      >
         {/* Projection Mode Switcher */}
         <div className="bg-slate-900/90 backdrop-blur-md p-1 rounded-lg border border-slate-700 shadow-lg flex items-center gap-1">
           <button
@@ -412,7 +420,7 @@ export default function ExpeditionMap({
         onLoad={(e) => applySky(e.target)}
         onStyleData={(e) => applySky(e.target)}
       >
-        <NavigationControl position="bottom-right" />
+        <NavigationControl position="top-right" />
 
         {/* Historical Map Overlays: Empires & Spheres of Influence (15th-16th c.) */}
         {historicalLayers.empires && (

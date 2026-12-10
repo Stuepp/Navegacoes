@@ -213,6 +213,7 @@ export default function Home() {
           playbackCoord={playbackCoord}
           flyToTarget={flyToTarget}
           compareIds={compareOpen ? compareIds : null}
+          isInspectorOpen={Boolean(selectedExpedition && !classroomMode)}
         />
       </div>
 
