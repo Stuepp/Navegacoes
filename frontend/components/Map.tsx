@@ -21,6 +21,7 @@ interface ExpeditionMapProps {
   projection?: 'globe' | 'mercator';
   onProjectionChange?: (projection: 'globe' | 'mercator') => void;
   playbackCoord?: [number, number] | null;
+  flyToTarget?: { longitude: number; latitude: number; zoom?: number; key: number } | null;
 }
 
 interface ActiveStopItem {
@@ -60,6 +61,7 @@ export default function ExpeditionMap({
   projection: controlledProjection,
   onProjectionChange,
   playbackCoord = null,
+  flyToTarget = null,
 }: ExpeditionMapProps) {
   const mapRef = useRef<any>(null);
 
@@ -117,6 +119,19 @@ export default function ExpeditionMap({
       }
     }
   }, [selectedExpeditionId, focusRequestKey, expeditions]);
+
+  useEffect(() => {
+    if (!flyToTarget || !mapRef.current) return;
+    try {
+      mapRef.current.flyTo({
+        center: [flyToTarget.longitude, flyToTarget.latitude],
+        zoom: flyToTarget.zoom ?? 4.5,
+        duration: 1100,
+      });
+    } catch {
+      // Ignore if map not ready
+    }
+  }, [flyToTarget]);
 
   const applySky = useCallback((mapInstance: any) => {
     if (mapInstance && typeof mapInstance.setSky === 'function') {

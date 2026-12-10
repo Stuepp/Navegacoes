@@ -122,7 +122,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 ## Phase 2 — Geospatial Engine, Animated Timeline & Classroom Mode
 *Goal: deliver high-impact classroom and interactive map capabilities.*
 
-### [ ] Task 2.1 — Dynamic Floating Timeline + Play/Pause Route Animation
+### [x] Task 2.1 — Dynamic Floating Timeline + Play/Pause Route Animation
 - **Branch:** `feat/timeline-route-playback`
 - **Target files:** `frontend/components/explorer/TimelineBar.tsx`, `frontend/lib/geoUtils.ts`, `frontend/components/Map.tsx`
 - **Scope:**
@@ -131,7 +131,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Interpolate `[lng, lat]` along `route_geometry` via `requestAnimationFrame` to animate a ship marker on MapLibre and highlight active stops.
 - **Verification:** `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 2.2 — Historical Map Layers (Treaty of Tordesillas & Winds/Currents)
+### [x] Task 2.2 — Historical Map Layers (Treaty of Tordesillas & Winds/Currents)
 - **Branch:** `feat/historical-map-layers`
 - **Target files:** `frontend/public/geo/tordesillas-1494.geojson`, `frontend/public/geo/atlantic-winds-currents.geojson`, `frontend/components/Map.tsx`, `frontend/components/explorer/LayerControl.tsx`
 - **Scope:**
@@ -139,7 +139,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   2. Add a floating `LayerControl` toggle on the map for each historical layer.
 - **Verification:** `Push-Location frontend; npm run build; Pop-Location`.
 
-### [ ] Task 2.3 — Classroom Presentation Mode ("Modo Aula")
+### [x] Task 2.3 — Classroom Presentation Mode ("Modo Aula")
 - **Branch:** `feat/classroom-presentation-mode`
 - **Target files:** `frontend/components/explorer/PresentationOverlay.tsx`, `frontend/app/page.tsx`
 - **Scope:**
