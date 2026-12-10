@@ -4,3 +4,4 @@ SQLAlchemy
 psycopg[binary]
 pydantic
 python-dotenv
+alembic
