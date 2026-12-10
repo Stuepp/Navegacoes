@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+import math
+from pydantic import BaseModel, field_validator
+
 
 class StopBase(BaseModel):
   data: str
@@ -6,6 +8,20 @@ class StopBase(BaseModel):
   location: str
   latitude: float = 0.0
   longitude: float = 0.0
+
+  @field_validator("latitude")
+  @classmethod
+  def validate_latitude(cls, v: float) -> float:
+    if not math.isfinite(v) or not (-90.0 <= v <= 90.0):
+      raise ValueError("latitude must be a finite number between -90 and 90")
+    return v
+
+  @field_validator("longitude")
+  @classmethod
+  def validate_longitude(cls, v: float) -> float:
+    if not math.isfinite(v) or not (-180.0 <= v <= 180.0):
+      raise ValueError("longitude must be a finite number between -180 and 180")
+    return v
 
 class StopCreate(StopBase):
   pass
