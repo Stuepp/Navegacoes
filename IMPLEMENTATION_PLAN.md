@@ -186,7 +186,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 ## Phase 4 — Interactive 3D, Student Engagement & Route Formats
 *Goal: make 3D ships educational, add quizzes, and complete Roadmap Phases 2 & 3 for route import/export.*
 
-### [ ] Task 4.1 — Educational 3D Hotspots & Scale Indicator in `ModelViewer3D`
+### [x] Task 4.1 — Educational 3D Hotspots & Scale Indicator in `ModelViewer3D`
 - **Branch:** `feat/3d-vessel-hotspots`
 - **Target files:** `frontend/lib/vesselHotspots.ts`, `frontend/components/admin/ModelViewer3D.tsx`
 - **Scope:**
@@ -195,7 +195,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Add `<Suspense>` loading skeleton and graceful fallback when WebGL is unavailable.
 - **Verification:** `Push-Location frontend; npm run build; Pop-Location`.
 
-### [ ] Task 4.2 — Interactive Expedition Quizzes
+### [x] Task 4.2 — Interactive Expedition Quizzes
 - **Branch:** `feat/expedition-quizzes`
 - **Target files:** `shared/seed-data.json`, `frontend/types/api.ts`, `frontend/components/explorer/QuizPanel.tsx`, `frontend/components/explorer/ExpeditionInspector.tsx`
 - **Scope:**
@@ -203,7 +203,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   2. Build `QuizPanel.tsx` with immediate explanatory feedback and score saved in `localStorage`.
 - **Verification:** `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 4.3 — KML/GPX Route Import & GeoJSON/Bundle Export
+### [x] Task 4.3 — KML/GPX Route Import & GeoJSON/Bundle Export
 - **Branch:** `feat/route-kml-gpx-and-export`
 - **Target files:** `frontend/lib/routeFormats.ts`, `frontend/lib/__tests__/routeFormats.test.ts`, `frontend/components/admin/ExpeditionsManager.tsx`
 - **Scope:**
