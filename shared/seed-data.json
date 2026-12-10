@@ -1,0 +1,117 @@
+{
+  "stops": [
+    {
+      "id": 1,
+      "location": "Lisbon, Portugal",
+      "data": "1497-07-08",
+      "description": "Departure from Restelo beach along the Tagus river.",
+      "latitude": 38.7223,
+      "longitude": -9.1393,
+      "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 2,
+      "location": "Cape of Good Hope, South Africa",
+      "data": "1497-11-22",
+      "description": "Rounded the southern tip of Africa after enduring stormy ocean currents.",
+      "latitude": -34.3568,
+      "longitude": 18.474,
+      "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 3,
+      "location": "Calicut, India",
+      "data": "1498-05-20",
+      "description": "Arrival at the Malabar Coast, pioneering the direct sea route from Europe to India.",
+      "latitude": 11.2588,
+      "longitude": 75.7804,
+      "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "vessel_classes": [
+    {
+      "id": 1,
+      "name": "Nau (Carrack)",
+      "size": "Large (100–120 tons)",
+      "description": "Sturdy oceanic cargo and flag vessels designed for high-seas navigation.",
+      "model_3d": "/models/nau.glb"
+    },
+    {
+      "id": 2,
+      "name": "Caravela Redonda",
+      "size": "Medium (50–70 tons)",
+      "description": "Fast, agile exploration vessels with lateen sails capable of sailing close to the wind.",
+      "model_3d": "/models/berrio.glb"
+    }
+  ],
+  "vessels": [
+    { "id": 1, "name": "São Gabriel", "vessel_class_id": 1 },
+    { "id": 2, "name": "São Rafael", "vessel_class_id": 1 },
+    { "id": 3, "name": "Bérrio", "vessel_class_id": 2 }
+  ],
+  "characters": [
+    {
+      "id": 1,
+      "name": "Vasco da Gama",
+      "age": 38,
+      "gender": "Male",
+      "patron": "King Manuel I",
+      "char_class": "Navigator & Explorer",
+      "description": "Commander of the pioneering Portuguese armada to India. Born in Sines, he was appointed by King Manuel I to discover the maritime route to the spices of the East.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Vasco_da_Gama_-_1838.png/480px-Vasco_da_Gama_-_1838.png"
+    },
+    {
+      "id": 2,
+      "name": "Paulo da Gama",
+      "age": 40,
+      "gender": "Male",
+      "patron": "King Manuel I",
+      "char_class": "Captain",
+      "description": "Older brother of Vasco da Gama, captained the São Rafael. Beloved by the sailors for his gentle leadership, he fell ill on the return journey.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vasco_da_Gama_dictating_his_will.jpg/480px-Vasco_da_Gama_dictating_his_will.jpg"
+    },
+    {
+      "id": 3,
+      "name": "Nicolau Coelho",
+      "age": 35,
+      "gender": "Male",
+      "patron": "King Manuel I",
+      "char_class": "Pilot & Captain",
+      "description": "Experienced navigator, captained the caravel Bérrio and was the first to return to Lisbon with news of India.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pedro_%C3%81lvares_Cabral_-_1903.png/480px-Pedro_%C3%81lvares_Cabral_-_1903.png"
+    }
+  ],
+  "expeditions": [
+    {
+      "id": 1,
+      "name": "First Voyage to India",
+      "description": "Pioneering Portuguese sea journey connecting Europe to India via the Cape Route.",
+      "start_stop_id": 1,
+      "end_stop_id": 3,
+      "crew_size": 170,
+      "route_geometry": [
+        [-9.1393, 38.7223],
+        [-14.5, 29.0],
+        [-23.6, 15.1],
+        [-32.0, -2.0],
+        [-35.0, -18.0],
+        [-28.0, -32.0],
+        [0.0, -36.5],
+        [18.474, -34.3568],
+        [32.5, -28.0],
+        [40.1, -12.5],
+        [39.8, -4.0],
+        [52.0, 5.0],
+        [75.7804, 11.2588]
+      ],
+      "intermediate_stop_ids": [2],
+      "stop_ids": [1, 2, 3],
+      "vessel_ids": [1, 2, 3],
+      "character_links": [
+        { "character_id": 1, "role": "Armada Commander" },
+        { "character_id": 2, "role": "Captain (São Rafael)" },
+        { "character_id": 3, "role": "Captain (Bérrio)" }
+      ]
+    }
+  ]
+}
