@@ -25,8 +25,9 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Enlarge Mapbox popup close button */
-.mapboxgl-popup-close-button {
+/* Enlarge Mapbox & MapLibre popup close button */
+.mapboxgl-popup-close-button,
+.maplibregl-popup-close-button {
   font-size: 20px !important;
   width: 28px !important;
   height: 28px !important;
@@ -39,7 +40,8 @@ body {
   cursor: pointer !important;
 }
 
-.mapboxgl-popup-close-button:hover {
+.mapboxgl-popup-close-button:hover,
+.maplibregl-popup-close-button:hover {
   background-color: #f1f5f9 !important;
   color: #0f172a !important;
 }

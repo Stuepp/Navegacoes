@@ -43,7 +43,7 @@ export const INITIAL_CLASSES: VesselClass[] = [
     name: 'Caravela Redonda',
     size: 'Medium (50–70 tons)',
     description: 'Fast, agile exploration vessels with lateen sails capable of sailing close to the wind.',
-    model_3d: '/models/caravel.glb',
+    model_3d: '/models/berrio.glb',
   },
 ];
 

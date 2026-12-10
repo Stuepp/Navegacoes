@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import Map, { NavigationControl, Source, Layer, Marker, Popup } from 'react-map-gl/mapbox';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import React, { useMemo, useState, useRef, useCallback } from 'react';
+import '@/lib/maplibre';
+import Map, { NavigationControl, Source, Layer, Marker, Popup } from 'react-map-gl/maplibre';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
 import { Expedition, Stop } from '@/types/api';
 
@@ -18,7 +19,29 @@ interface ActiveStopItem {
   isEnd: boolean;
 }
 
+const MAP_STYLES = {
+  voyager: {
+    name: 'Colored (Voyager)',
+    url: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+    icon: '🎨',
+  },
+  liberty: {
+    name: 'Vibrant (Liberty)',
+    url: 'https://tiles.openfreemap.org/styles/liberty',
+    icon: '🌿',
+  },
+  dark: {
+    name: 'Dark Matter',
+    url: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+    icon: '🌑',
+  },
+} as const;
+
+type MapStyleKey = keyof typeof MAP_STYLES;
+
 export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapProps) {
+  const mapRef = useRef<any>(null);
+
   const [selectedStop, setSelectedStop] = useState<{
     stop: Stop;
     expeditionName?: string;
@@ -26,6 +49,63 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
 
   // Globe vs Flat map projection state
   const [projection, setProjection] = useState<'globe' | 'mercator'>('globe');
+
+  // Colored map style state (Default to CARTO Voyager)
+  const [activeStyleKey, setActiveStyleKey] = useState<MapStyleKey>('voyager');
+
+  const applySky = useCallback((mapInstance: any) => {
+    if (mapInstance && typeof mapInstance.setSky === 'function') {
+      try {
+        mapInstance.setSky({
+          'sky-color': '#030712',
+          'horizon-color': '#38bdf8',
+          'fog-color': '#0f172a',
+          'fog-ground-blend': 0.5,
+          'atmosphere-blend': 0.85,
+        });
+      } catch (err) {
+        console.warn('MapLibre setSky not applicable to current style:', err);
+      }
+    }
+  }, []);
+
+  const handleSwitchToGlobe = () => {
+    setProjection('globe');
+    mapRef.current?.flyTo({
+      center: [-20, 5],
+      zoom: 1.35,
+      pitch: 0,
+      duration: 1000,
+    });
+  };
+
+  const handleSwitchToFlat = () => {
+    setProjection('mercator');
+    mapRef.current?.flyTo({
+      center: [-20, 15],
+      zoom: 2.2,
+      pitch: 0,
+      duration: 1000,
+    });
+  };
+
+  const handleRecenter = () => {
+    if (projection === 'globe') {
+      mapRef.current?.flyTo({
+        center: [-20, 5],
+        zoom: 1.35,
+        pitch: 0,
+        duration: 800,
+      });
+    } else {
+      mapRef.current?.flyTo({
+        center: [-20, 15],
+        zoom: 2.2,
+        pitch: 0,
+        duration: 800,
+      });
+    }
+  };
 
   // 1. Transform active expeditions into GeoJSON LineStrings
   const routesGeoJSON = useMemo(() => {
@@ -129,48 +209,100 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
   }, [expeditions]);
 
   return (
-    <div className="w-full h-150 rounded-lg overflow-hidden border border-gray-700 shadow-xl relative">
-      {/* Projection Mode Switcher: 3D Globe vs Flat Map */}
-      <div className="absolute top-4 left-4 z-10 bg-slate-900/85 backdrop-blur-md p-1 rounded-lg border border-slate-700 shadow-lg flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => setProjection('globe')}
-          className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-            projection === 'globe'
-              ? 'bg-amber-600 text-white shadow'
-              : 'text-gray-300 hover:text-white hover:bg-slate-800'
-          }`}
-          title="Switch to 3D Globe View"
-        >
-          <span>🌍</span>
-          <span>3D Globe</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setProjection('mercator')}
-          className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-            projection === 'mercator'
-              ? 'bg-amber-600 text-white shadow'
-              : 'text-gray-300 hover:text-white hover:bg-slate-800'
-          }`}
-          title="Switch to Flat 2D Map View"
-        >
-          <span>🗺️</span>
-          <span>Flat Map</span>
-        </button>
+    <div
+      className="w-full h-150 rounded-lg overflow-hidden border border-slate-700 shadow-2xl relative bg-[#030712]"
+      style={{
+        backgroundImage: `
+          radial-gradient(1.2px 1.2px at 30px 40px, rgba(255, 255, 255, 0.95) 100%, transparent),
+          radial-gradient(1.5px 1.5px at 140px 190px, rgba(255, 255, 255, 0.75) 100%, transparent),
+          radial-gradient(1px 1px at 260px 80px, rgba(255, 255, 255, 0.6) 100%, transparent),
+          radial-gradient(2px 2px at 350px 320px, rgba(255, 255, 255, 0.9) 100%, transparent),
+          radial-gradient(1px 1px at 480px 180px, rgba(255, 255, 255, 0.7) 100%, transparent),
+          radial-gradient(1.5px 1.5px at 620px 420px, rgba(255, 255, 255, 0.85) 100%, transparent),
+          radial-gradient(circle at 50% 50%, #0e2244 0%, #060e1d 55%, #020617 100%)
+        `,
+        backgroundSize: '360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 100% 100%',
+      }}
+    >
+      {/* Top Controls: 3D Globe / 2D Flat + Recenter + Style Switcher */}
+      <div className="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
+        {/* Projection Mode Switcher */}
+        <div className="bg-slate-900/90 backdrop-blur-md p-1 rounded-lg border border-slate-700 shadow-lg flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleSwitchToGlobe}
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+              projection === 'globe'
+                ? 'bg-amber-600 text-white shadow'
+                : 'text-gray-300 hover:text-white hover:bg-slate-800'
+            }`}
+            title="Switch to 3D Globe View"
+          >
+            <span>🌍</span>
+            <span>3D Globe</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSwitchToFlat}
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+              projection === 'mercator'
+                ? 'bg-amber-600 text-white shadow'
+                : 'text-gray-300 hover:text-white hover:bg-slate-800'
+            }`}
+            title="Switch to Flat 2D Map View"
+          >
+            <span>🗺️</span>
+            <span>Flat Map</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleRecenter}
+            className="px-2.5 py-1.5 rounded-md text-xs font-semibold text-gray-300 hover:text-white hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 border-l border-slate-700 ml-0.5"
+            title="Center Globe in Viewport"
+          >
+            <span>🎯</span>
+            <span className="hidden sm:inline">Center</span>
+          </button>
+        </div>
+
+        {/* Style Selector (Colored vs Vibrant vs Dark) */}
+        <div className="bg-slate-900/90 backdrop-blur-md p-1 rounded-lg border border-slate-700 shadow-lg flex items-center gap-1">
+          {(Object.keys(MAP_STYLES) as MapStyleKey[]).map((key) => {
+            const st = MAP_STYLES[key];
+            const isSelected = activeStyleKey === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveStyleKey(key)}
+                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-amber-600/90 text-white shadow'
+                    : 'text-gray-300 hover:text-white hover:bg-slate-800'
+                }`}
+                title={`Switch style to ${st.name}`}
+              >
+                <span>{st.icon}</span>
+                <span className="hidden md:inline">{st.name}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <Map
-        mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+        ref={mapRef}
         initialViewState={{
-          longitude: -20, // Centered between Europe, Africa, and Atlantic
-          latitude: 10,
-          zoom: 2.5,
-          pitch: 35,
+          longitude: -20, // Centered on Atlantic / Africa / Europe / Americas
+          latitude: 5,
+          zoom: 1.35,     // Perfectly centralizes the 3D globe within view
+          pitch: 0,
         }}
-        projection={projection}
-        mapStyle="mapbox://styles/stuepp/cmuoefubq007j01rzad8k0oc0"
+        projection={projection === 'globe' ? { type: 'globe' } as any : { type: 'mercator' } as any}
+        mapStyle={MAP_STYLES[activeStyleKey].url}
         style={{ width: '100%', height: '100%' }}
+        onLoad={(e) => applySky(e.target)}
+        onStyleData={(e) => applySky(e.target)}
       >
         <NavigationControl position="top-right" />
 
@@ -181,10 +313,10 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
             id="routes-glow"
             type="line"
             paint={{
-              'line-color': '#f59e0b',
-              'line-width': 6,
-              'line-opacity': 0.25,
-              'line-blur': 4,
+              'line-color': '#d97706',
+              'line-width': 7,
+              'line-opacity': 0.35,
+              'line-blur': 3,
             }}
           />
 
@@ -193,9 +325,9 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
             id="routes-line"
             type="line"
             paint={{
-              'line-color': '#fbbf24',
-              'line-width': 3,
-              'line-opacity': 0.9,
+              'line-color': activeStyleKey === 'dark' ? '#fbbf24' : '#b45309',
+              'line-width': 3.5,
+              'line-opacity': 0.95,
               'line-dasharray': [2, 1.5],
             }}
           />

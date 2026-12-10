@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Vessel, VesselCreate, VesselClass, VesselClassCreate } from '@/types/api';
 import ModelViewer3D from './ModelViewer3D';
+import FleetViewer3D from '@/components/FleetViewer3D';
+import { resolveVesselModelUrl } from '@/lib/vesselModels';
 
 interface VesselsManagerProps {
   vessels: Vessel[];
@@ -32,6 +34,16 @@ export default function VesselsManager({
 
   // 3D inspection modal for existing classes in the table
   const [inspectingClass, setInspectingClass] = useState<VesselClass | null>(null);
+  const [isFleetModalOpen, setIsFleetModalOpen] = useState(false);
+
+  const enrichedVessels = useMemo(
+    () =>
+      vessels.map((v) => ({
+        ...v,
+        vessel_class: v.vessel_class || vesselClasses.find((c) => c.id === v.vessel_class_id),
+      })),
+    [vessels, vesselClasses]
+  );
 
   // Size specification state
   const [sizeOptions, setSizeOptions] = useState<string[]>(DEFAULT_SIZE_OPTIONS);
@@ -54,7 +66,7 @@ export default function VesselsManager({
     name: '',
     size: DEFAULT_SIZE_OPTIONS[1],
     description: '',
-    model_3d: '/models/caravel.glb',
+    model_3d: '/models/berrio.glb',
   });
 
   const handleOpenAddVessel = () => {
@@ -70,7 +82,7 @@ export default function VesselsManager({
       name: '',
       size: sizeOptions[1] || sizeOptions[0] || 'Medium (50–100 tons)',
       description: '',
-      model_3d: '/models/caravel.glb',
+      model_3d: '/models/berrio.glb',
     });
     setUploadedPreviewUrl(null);
     setIsAddingCustomSize(false);
@@ -186,23 +198,35 @@ export default function VesselsManager({
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-500"
           />
         </div>
-        {activeSubTab === 'vessels' ? (
-          <button
-            onClick={handleOpenAddVessel}
-            className="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2"
-          >
-            <span>+</span>
-            <span>Add Vessel</span>
-          </button>
-        ) : (
-          <button
-            onClick={handleOpenAddClass}
-            className="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2"
-          >
-            <span>+</span>
-            <span>Add Vessel Class</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          {vessels.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsFleetModalOpen(true)}
+              className="flex-1 sm:flex-none px-4 py-2 bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>⚓</span>
+              <span>View Fleet in 3D ({vessels.length})</span>
+            </button>
+          )}
+          {activeSubTab === 'vessels' ? (
+            <button
+              onClick={handleOpenAddVessel}
+              className="flex-1 sm:flex-none px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>+</span>
+              <span>Add Vessel</span>
+            </button>
+          ) : (
+            <button
+              onClick={handleOpenAddClass}
+              className="flex-1 sm:flex-none px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>+</span>
+              <span>Add Vessel Class</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Content depending on subtab */}
@@ -296,7 +320,7 @@ export default function VesselsManager({
                         {cls.description}
                       </td>
                       <td className="px-6 py-4 font-mono text-xs text-slate-300">
-                        {cls.model_3d}
+                        {resolveVesselModelUrl(cls)}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <button
@@ -519,6 +543,29 @@ export default function VesselsManager({
                       Left click & drag to rotate • Scroll to zoom
                     </span>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] text-gray-400">Built-in presets:</span>
+                    {[
+                      { label: 'Nau (São Gabriel)', path: '/models/nau.glb' },
+                      { label: 'Caravela (Bérrio)', path: '/models/berrio.glb' },
+                    ].map((preset) => (
+                      <button
+                        key={preset.path}
+                        type="button"
+                        onClick={() => {
+                          setUploadedPreviewUrl(null);
+                          setClassForm((prev) => ({ ...prev, model_3d: preset.path }));
+                        }}
+                        className={`px-2.5 py-1 rounded text-[11px] font-medium border transition cursor-pointer ${
+                          classForm.model_3d === preset.path && !uploadedPreviewUrl
+                            ? 'bg-amber-600/30 border-amber-400 text-amber-200'
+                            : 'bg-slate-800 border-slate-700 text-gray-300 hover:border-slate-500'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
                   <ModelViewer3D
                     modelUrl={uploadedPreviewUrl || classForm.model_3d}
                     className="h-60"
@@ -567,7 +614,7 @@ export default function VesselsManager({
                   <span>⛵</span> 3D Inspection: {inspectingClass.name}
                 </h3>
                 <p className="text-xs text-gray-400">
-                  {inspectingClass.size} • {inspectingClass.model_3d}
+                  {inspectingClass.size} • {resolveVesselModelUrl(inspectingClass)}
                 </p>
               </div>
               <button
@@ -578,7 +625,7 @@ export default function VesselsManager({
               </button>
             </div>
 
-            <ModelViewer3D modelUrl={inspectingClass.model_3d} className="h-80" />
+            <ModelViewer3D modelUrl={resolveVesselModelUrl(inspectingClass)} className="h-80" />
 
             <p className="text-xs text-gray-300 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
               {inspectingClass.description || 'No description provided.'}
@@ -590,6 +637,45 @@ export default function VesselsManager({
                 className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-semibold text-white transition"
               >
                 Close Viewer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full Registered Fleet 3D Viewer Modal */}
+      {isFleetModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-5xl shadow-2xl space-y-4 max-h-[94vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-700">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <span>⚓</span> Registered Armada Fleet in 3D ({enrichedVessels.length} Vessels)
+                </h3>
+                <p className="text-xs text-gray-400">
+                  Interactive formation and relative scale comparison across registered vessels
+                </p>
+              </div>
+              <button
+                onClick={() => setIsFleetModalOpen(false)}
+                className="text-gray-400 hover:text-white text-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <FleetViewer3D
+              vessels={enrichedVessels}
+              expeditionName="Registered Fleet"
+              className="h-[480px]"
+            />
+
+            <div className="flex justify-end pt-2">
+              <button
+                onClick={() => setIsFleetModalOpen(false)}
+                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-semibold text-white transition cursor-pointer"
+              >
+                Close Fleet Viewer
               </button>
             </div>
           </div>

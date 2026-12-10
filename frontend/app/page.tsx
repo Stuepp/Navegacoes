@@ -6,9 +6,11 @@ import FilterPanel, { FilterState } from '@/components/FilterPanel';
 import ExpeditionMap from '@/components/Map';
 import RangeSlider from '@/components/RangeSlider';
 import ModelViewer3D from '@/components/admin/ModelViewer3D';
+import FleetViewer3D from '@/components/FleetViewer3D';
 import * as api from '@/services/api';
 import { Expedition, Stop, Character, Vessel } from '@/types/api';
 import { INITIAL_EXPEDITIONS } from '@/lib/mockData';
+import { resolveVesselModelUrl } from '@/lib/vesselModels';
 
 export default function Home() {
   // Start with INITIAL_EXPEDITIONS so routes & markers are immediately visible even offline!
@@ -22,6 +24,10 @@ export default function Home() {
   } | null>(null);
   const [selectedVesselModal, setSelectedVesselModal] = useState<Vessel | null>(null);
   const [selectedStopModal, setSelectedStopModal] = useState<Stop | null>(null);
+  const [selectedFleetModal, setSelectedFleetModal] = useState<{
+    expeditionName: string;
+    vessels: Vessel[];
+  } | null>(null);
 
   // State to hold the current filters selected in the FilterPanel
   const [activeFilters, setActiveFilters] = useState<FilterState>({
@@ -246,13 +252,28 @@ export default function Home() {
                                 <div className="font-bold text-amber-400 text-sm">{exp.crew_size || 0} sailors</div>
                               </div>
                             </div>
-                            <div className="bg-slate-800/90 border border-slate-700 px-3.5 py-2 rounded-lg text-xs flex items-center gap-2.5 shadow-sm">
+                            <button
+                              type="button"
+                              disabled={!exp.vessels || exp.vessels.length === 0}
+                              onClick={() =>
+                                exp.vessels &&
+                                exp.vessels.length > 0 &&
+                                setSelectedFleetModal({
+                                  expeditionName: exp.name,
+                                  vessels: exp.vessels,
+                                })
+                              }
+                              className="bg-slate-800/90 hover:bg-slate-700/90 disabled:opacity-60 border border-slate-700 hover:border-sky-500/60 px-3.5 py-2 rounded-lg text-xs flex items-center gap-2.5 shadow-sm transition cursor-pointer text-left"
+                              title="View full fleet together in 3D"
+                            >
                               <span className="text-lg">⛵</span>
                               <div>
                                 <div className="text-gray-400 text-[10px] uppercase font-semibold">Armada Fleet</div>
-                                <div className="font-bold text-sky-400 text-sm">{exp.vessels?.length || 0} ships</div>
+                                <div className="font-bold text-sky-400 text-sm">
+                                  {exp.vessels?.length || 0} ships {exp.vessels && exp.vessels.length > 0 ? '• View 3D' : ''}
+                                </div>
                               </div>
-                            </div>
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -337,6 +358,19 @@ export default function Home() {
                           </h5>
                           {exp.vessels && exp.vessels.length > 0 ? (
                             <div className="space-y-2.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedFleetModal({
+                                    expeditionName: exp.name,
+                                    vessels: exp.vessels || [],
+                                  })
+                                }
+                                className="w-full py-2 px-3 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+                              >
+                                <span>⚓</span>
+                                <span>View Full Fleet in 3D ({exp.vessels.length} ships)</span>
+                              </button>
                               {exp.vessels.map((vessel) => (
                                 <div
                                   key={vessel.id}
@@ -583,7 +617,7 @@ export default function Home() {
                   </div>
                   <div className="h-72 w-full rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
                     <ModelViewer3D
-                      modelUrl={selectedVesselModal.vessel_class?.model_3d}
+                      modelUrl={resolveVesselModelUrl(selectedVesselModal)}
                       className="h-full w-full"
                     />
                   </div>
@@ -608,7 +642,7 @@ export default function Home() {
                   <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/60 sm:col-span-2">
                     <span className="text-gray-400 block text-[10px] uppercase font-semibold">3D Model Asset Source</span>
                     <span className="font-mono text-gray-300 text-xs">
-                      {selectedVesselModal.vessel_class?.model_3d || '/models/nau.glb'}
+                      {resolveVesselModelUrl(selectedVesselModal)}
                     </span>
                   </div>
                 </div>
@@ -701,6 +735,71 @@ export default function Home() {
                     {selectedStopModal.description ||
                       'A strategic maritime harbor vital for provisioning fresh water, repairing sails, and trading spices during the Age of Discovery.'}
                   </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* DETAIL MODAL 4: FULL ARMADA FLEET 3D VISUALIZATION       */}
+        {/* ======================================================== */}
+        {selectedFleetModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in">
+            <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+              <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/90">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400">
+                    3D Armada Formation & Scale Comparison
+                  </span>
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <span>⚓</span> {selectedFleetModal.expeditionName} ({selectedFleetModal.vessels.length} Vessels)
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedFleetModal(null)}
+                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-gray-400 hover:text-white flex items-center justify-center text-lg transition cursor-pointer"
+                  title="Close"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="p-5 overflow-y-auto space-y-4">
+                <FleetViewer3D
+                  vessels={selectedFleetModal.vessels}
+                  expeditionName={selectedFleetModal.expeditionName}
+                  className="h-[500px]"
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  {selectedFleetModal.vessels.map((v) => (
+                    <div
+                      key={v.id}
+                      className="bg-slate-800/75 p-3 rounded-xl border border-slate-700/70 flex items-center justify-between gap-2"
+                    >
+                      <div>
+                        <div className="font-bold text-white">{v.name}</div>
+                        <div className="text-[11px] text-sky-300">
+                          {v.vessel_class?.name || 'Armada Vessel'}
+                        </div>
+                        <div className="text-[10px] font-mono text-gray-400 mt-0.5">
+                          {resolveVesselModelUrl(v)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedFleetModal(null);
+                          setSelectedVesselModal(v);
+                        }}
+                        className="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-amber-300 transition cursor-pointer shrink-0"
+                      >
+                        Inspect
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

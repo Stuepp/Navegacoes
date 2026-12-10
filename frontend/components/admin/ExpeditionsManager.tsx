@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import Map, { NavigationControl, Source, Layer, Marker } from 'react-map-gl/mapbox';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import '@/lib/maplibre';
+import Map, { NavigationControl, Source, Layer, Marker } from 'react-map-gl/maplibre';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   Expedition,
   ExpeditionCreate,
@@ -54,7 +55,9 @@ export default function ExpeditionsManager({
     longitude: -20,
     latitude: 15,
     zoom: 2,
-  })
+  });
+
+  const [editorTab, setEditorTab] = useState<'editor' | 'coords'>('editor');
 
   // Form base state
   const [formData, setFormData] = useState<ExpeditionCreate>({
@@ -663,10 +666,9 @@ export default function ExpeditionsManager({
                 {/* Embedded Interactive Steering Canvas */}
                 <div className="w-full h-80 rounded-xl overflow-hidden border border-slate-700 relative shadow-inner">
                   <Map
-                    mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
                     initialViewState={canvasViewState}
                     style={{ width: '100%', height: '100%' }}
-                    mapStyle="mapbox://styles/mapbox/dark-v11"
+                    mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
                     onClick={handleCanvasMapClick}
                     cursor={isSteeringMode ? 'crosshair' : 'grab'}
                   >

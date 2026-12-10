@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/mapbox';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import '@/lib/maplibre';
+import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/maplibre';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { Stop, StopCreate } from '@/types/api';
 
 interface StopsManagerProps {
@@ -43,7 +44,6 @@ export default function StopsManager({
   const [isSearchingCity, setIsSearchingCity] = useState(false);
 
   const miniMapRef = useRef<MapRef>(null);
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   const handleOpenAdd = () => {
     setEditingStop(null);
@@ -73,10 +73,10 @@ export default function StopsManager({
     setIsModalOpen(true);
   };
 
-  // Mapbox Geocoding search (Way A)
+  // OpenStreetMap Nominatim Geocoding search (Way A - Free)
   const handleSearchCity = async (queryText: string) => {
     setGeoQuery(queryText);
-    if (!queryText.trim() || !mapboxToken) {
+    if (!queryText.trim()) {
       setGeoSuggestions([]);
       return;
     }
@@ -84,13 +84,18 @@ export default function StopsManager({
     try {
       setIsSearchingCity(true);
       const res = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
           queryText
-        )}.json?access_token=${mapboxToken}&limit=5`
+        )}&limit=5`
       );
       if (res.ok) {
         const data = await res.json();
-        setGeoSuggestions(data.features || []);
+        const formatted: GeocodeFeature[] = (data || []).map((item: any) => ({
+          id: String(item.place_id),
+          place_name: item.display_name,
+          center: [parseFloat(item.lon), parseFloat(item.lat)],
+        }));
+        setGeoSuggestions(formatted);
       }
     } catch (err) {
       console.error('Error fetching geocoding suggestions:', err);
@@ -256,7 +261,7 @@ export default function StopsManager({
               {/* Way A: Search City or Place */}
               <div className="relative">
                 <label className="block text-xs font-medium text-amber-400 mb-1 flex items-center justify-between">
-                  <span>Method 1: Search City / Place Name (Mapbox Geocoding)</span>
+                  <span>Method 1: Search City / Place Name (OpenStreetMap Geocoding)</span>
                   {isSearchingCity && <span className="text-[11px] text-gray-400 animate-pulse">Searching places...</span>}
                 </label>
                 <div className="flex gap-2">
@@ -305,14 +310,13 @@ export default function StopsManager({
                 <div className="w-full h-52 rounded-xl overflow-hidden border border-slate-700 relative">
                   <Map
                     ref={miniMapRef}
-                    mapboxAccessToken={mapboxToken}
                     initialViewState={{
                       longitude: formData.longitude || -9.1393,
                       latitude: formData.latitude || 38.7223,
                       zoom: 3,
                     }}
                     style={{ width: '100%', height: '100%' }}
-                    mapStyle="mapbox://styles/mapbox/dark-v11"
+                    mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
                     onClick={handleMapClick}
                   >
                     <NavigationControl position="top-right" />

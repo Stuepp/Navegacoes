@@ -37,13 +37,20 @@ def seed():
         if db.query(VesselClass).count() == 0:
             classes = [
                 VesselClass(id=1, name="Nau (Carrack)", size="Large (100–120 tons)", description="Sturdy oceanic cargo and flag vessels designed for high-seas navigation.", model_3d="/models/nau.glb"),
-                VesselClass(id=2, name="Caravela Redonda", size="Medium (50–70 tons)", description="Fast, agile exploration vessels with lateen sails capable of sailing close to the wind.", model_3d="/models/caravel.glb"),
+                VesselClass(id=2, name="Caravela Redonda", size="Medium (50–70 tons)", description="Fast, agile exploration vessels with lateen sails capable of sailing close to the wind.", model_3d="/models/berrio.glb"),
             ]
             for c in classes:
                 if not db.query(VesselClass).filter(VesselClass.id == c.id).first():
                     db.add(c)
             db.commit()
             print("VesselClasses seeded.")
+        else:
+            legacy_classes = db.query(VesselClass).filter(VesselClass.model_3d == "/models/caravel.glb").all()
+            if legacy_classes:
+                for cls in legacy_classes:
+                    cls.model_3d = "/models/berrio.glb"
+                db.commit()
+                print("Updated legacy Caravela Redonda model_3d to /models/berrio.glb.")
 
         # 3. Vessels
         if db.query(Vessel).count() == 0:
