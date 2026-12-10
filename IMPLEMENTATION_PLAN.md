@@ -76,7 +76,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 ## Phase 1 — Full UX Redesign ("Fullscreen Nautical Atlas") & PT-BR i18n
 *Goal: redesign the main experience into a map-first fullscreen nautical atlas (`100dvh`), unify the dark cartographic theme, decompose `page.tsx`, and introduce PT-BR (default) + EN.*
 
-### [ ] Task 1.1 — Lightweight i18n (`pt-BR` default + `en`) & Typography
+### [x] Task 1.1 — Lightweight i18n (`pt-BR` default + `en`) & Typography
 - **Branch:** `feat/i18n-pt-en`
 - **Target files:** `frontend/lib/i18n.ts`, `frontend/hooks/useLocale.ts`, `frontend/app/layout.tsx`
 - **Scope:**
@@ -85,7 +85,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Set `<html lang="pt-BR">` and configure editorial serif + clean sans fonts via `next/font/google` in `layout.tsx`.
 - **Verification:** `Push-Location frontend; npm run build; Pop-Location`.
 
-### [ ] Task 1.2 — Extract `useExpeditions` Hook & Pure `geoUtils`
+### [x] Task 1.2 — Extract `useExpeditions` Hook & Pure `geoUtils`
 - **Branch:** `refactor/extract-explorer-hooks`
 - **Target files:** `frontend/hooks/useExpeditions.ts`, `frontend/lib/geoUtils.ts`, `frontend/lib/__tests__/geoUtils.test.ts`, `frontend/app/page.tsx`
 - **Scope:**
@@ -94,7 +94,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Add Vitest unit tests in `geoUtils.test.ts`.
 - **Verification:** `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 1.3 — Fullscreen Nautical Atlas UX Layout (`100dvh`)
+### [x] Task 1.3 — Fullscreen Nautical Atlas UX Layout (`100dvh`)
 - **Branch:** `feat/ux-atlas-redesign`
 - **Target files:**
   - `frontend/app/globals.css` (nautical dark tokens, glassmorphism, subtle scrollbars)
@@ -108,7 +108,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   - Accessibility: `Esc` key closes modals/drawers, `aria-modal="true"` on dialogs.
 - **Verification:** `Push-Location frontend; npm run build; Pop-Location`.
 
-### [ ] Task 1.4 — Bidirectional Sync: Map ↔ Explorer/Inspector
+### [x] Task 1.4 — Bidirectional Sync: Map ↔ Explorer/Inspector
 - **Branch:** `feat/map-list-sync`
 - **Target files:** `frontend/components/Map.tsx`, `frontend/app/page.tsx`, `frontend/components/explorer/ExplorerDrawer.tsx`, `frontend/components/explorer/ExpeditionInspector.tsx`
 - **Scope:**
