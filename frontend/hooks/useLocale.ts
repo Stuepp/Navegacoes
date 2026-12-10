@@ -14,7 +14,7 @@ export function useLocale() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (saved === "pt-BR" || saved === "en") {
+      if (saved === "pt-BR" || saved === "en" || saved === "es") {
         setLocaleState(saved);
         document.documentElement.lang = saved;
       } else {
@@ -36,7 +36,9 @@ export function useLocale() {
   }, []);
 
   const toggleLocale = useCallback(() => {
-    setLocale(locale === "pt-BR" ? "en" : "pt-BR");
+    const order: Locale[] = ["pt-BR", "en", "es"];
+    const next = order[(order.indexOf(locale) + 1) % order.length];
+    setLocale(next);
   }, [locale, setLocale]);
 
   const t: TranslationDict = getTranslations(locale);

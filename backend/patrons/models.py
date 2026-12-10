@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, JSON
 from db import Base
 
 
@@ -12,3 +12,5 @@ class Patron(Base):
     era = Column(String, nullable=True)
     description = Column(Text, nullable=True)
     image_url = Column(String, nullable=True)
+    source_locale = Column(String, nullable=True, default="pt-BR")
+    translations = Column(JSON, nullable=True)

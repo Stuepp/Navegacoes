@@ -10,6 +10,8 @@ class CharacterBase(BaseModel):
     char_class: str
     description: str
     image_url: str | None = None
+    source_locale: str | None = "pt-BR"
+    translations: dict[str, dict[str, str]] | None = None
 
 class CharacterCreate(CharacterBase):
     pass

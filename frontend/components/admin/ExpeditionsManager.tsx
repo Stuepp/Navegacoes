@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
 import '@/lib/maplibre';
 import Map, { NavigationControl, Source, Layer, Marker } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -85,6 +86,8 @@ export default function ExpeditionsManager({
     indigenous_local_perspective: '',
     bibliography_links: [],
     patron_id: null,
+    source_locale: 'pt-BR',
+    translations: {},
   });
 
   // Intermediate stops selected for this expedition
@@ -112,6 +115,8 @@ export default function ExpeditionsManager({
       primary_source_ref: '',
       bibliography_links: [],
       patron_id: null,
+      source_locale: 'pt-BR',
+      translations: {},
     });
     setIntermediateStopIds([]);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
@@ -134,6 +139,8 @@ export default function ExpeditionsManager({
       indigenous_local_perspective: exp.indigenous_local_perspective ?? '',
       bibliography_links: exp.bibliography_links ?? [],
       patron_id: exp.patron_id ?? exp.patron?.id ?? null,
+      source_locale: exp.source_locale ?? 'pt-BR',
+      translations: exp.translations ?? {},
     });
     // Extract stops that are neither start nor end
     const betweenStops = (exp.stops || [])
@@ -1173,6 +1180,51 @@ export default function ExpeditionsManager({
                   )}
                 </div>
               </div>
+
+              <TranslationFieldsPanel
+                entityType="expedition"
+                entityId={editingExpedition?.id}
+                sourceLocale={formData.source_locale ?? 'pt-BR'}
+                onSourceLocaleChange={(loc) =>
+                  setFormData({ ...formData, source_locale: loc })
+                }
+                translations={formData.translations ?? {}}
+                onTranslationsChange={(next) =>
+                  setFormData({ ...formData, translations: next })
+                }
+                fields={[
+                  { key: 'name', label: 'Expedition Name', sourceValue: formData.name },
+                  {
+                    key: 'description',
+                    label: 'Description',
+                    multiline: true,
+                    sourceValue: formData.description,
+                  },
+                  {
+                    key: 'historical_context',
+                    label: 'Historical Context',
+                    multiline: true,
+                    sourceValue: formData.historical_context ?? '',
+                  },
+                  {
+                    key: 'primary_source_quote',
+                    label: 'Primary Source Quote',
+                    multiline: true,
+                    sourceValue: formData.primary_source_quote ?? '',
+                  },
+                  {
+                    key: 'primary_source_ref',
+                    label: 'Primary Source Ref',
+                    sourceValue: formData.primary_source_ref ?? '',
+                  },
+                  {
+                    key: 'indigenous_local_perspective',
+                    label: 'Indigenous / Local Perspective',
+                    multiline: true,
+                    sourceValue: formData.indigenous_local_perspective ?? '',
+                  },
+                ]}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button

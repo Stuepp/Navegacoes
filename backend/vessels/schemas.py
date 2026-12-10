@@ -5,6 +5,8 @@ class VesselClassBase(BaseModel):
     size: str
     description: str
     model_3d: str
+    source_locale: str | None = "pt-BR"
+    translations: dict[str, dict[str, str]] | None = None
 
 class VesselClassCreate(VesselClassBase):
     pass

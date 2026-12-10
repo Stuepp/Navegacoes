@@ -30,6 +30,8 @@ class ExpeditionBase(BaseModel):
   indigenous_local_perspective: str | None = None
   bibliography_links: list[BibliographyLink] | None = None
   patron_id: int | None = None
+  source_locale: str | None = "pt-BR"
+  translations: dict[str, dict[str, str]] | None = None
 
   @field_validator("route_geometry")
   @classmethod

@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, Column, String, ForeignKey
+from sqlalchemy import Integer, Column, String, ForeignKey, JSON
 from sqlalchemy.orm import relationship
 from db import Base
 
@@ -9,6 +9,8 @@ class VesselClass(Base):
     size = Column(String)
     description = Column(String)
     model_3d = Column(String)
+    source_locale = Column(String, nullable=True, default="pt-BR")
+    translations = Column(JSON, nullable=True)
 
 class Vessel(Base):
     __tablename__ = "Vessels"

@@ -155,8 +155,9 @@ export default function TopBar({
           onClick={onToggleLocale}
           className="rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 px-2.5 py-1.5 text-xs font-mono font-semibold text-amber-300 transition cursor-pointer"
           aria-label={`Locale: ${locale}`}
+          title={`Language: ${locale} (click to switch)`}
         >
-          {t.topBar.switchLanguage}
+          🌐 {locale === "pt-BR" ? "PT" : locale.toUpperCase()}
         </button>
 
         <Link

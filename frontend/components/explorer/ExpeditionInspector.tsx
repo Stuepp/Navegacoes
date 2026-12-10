@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Expedition, Stop } from "@/types/api";
-import type { TranslationDict } from "@/lib/i18n";
+import type { EntityTranslations, Expedition, Stop } from "@/types/api";
+import type { Locale, TranslationDict } from "@/lib/i18n";
+import { getLocalizedText } from "@/lib/localizeEntity";
 import {
   calculateDurationDays,
   calculateRouteDistanceKm,
   kmToNauticalMiles,
 } from "@/lib/geoUtils";
 import { resolveVesselModelUrl } from "@/lib/vesselModels";
-import { resolveMediaUrl } from "@/services/api";
+import { resolveMediaUrl, translateEntityContent } from "@/services/api";
 import ModelViewer3D from "@/components/admin/ModelViewer3D";
 import Fleet3DModal, { type FleetModalMode } from "@/components/explorer/Fleet3DModal";
 import QuizPanel from "@/components/explorer/QuizPanel";
@@ -26,6 +27,7 @@ export type InspectorTab =
 
 interface ExpeditionInspectorProps {
   t: TranslationDict;
+  locale?: Locale;
   expedition: Expedition | null;
   onClose: () => void;
   onFocusMap?: (expeditionId: number) => void;
@@ -41,6 +43,7 @@ interface ExpeditionInspectorProps {
 
 export default function ExpeditionInspector({
   t,
+  locale = "pt-BR",
   expedition,
   onClose,
   onFocusMap,
@@ -60,6 +63,11 @@ export default function ExpeditionInspector({
   } | null>(null);
   const tabsRef = useRef<HTMLElement | null>(null);
 
+  const [runtimeTranslations, setRuntimeTranslations] = useState<
+    Record<number, EntityTranslations>
+  >({});
+  const requestedTranslationsRef = useRef<Set<string>>(new Set());
+
   const scrollTabs = (delta: number) => {
     tabsRef.current?.scrollBy({ left: delta, behavior: "smooth" });
   };
@@ -70,7 +78,58 @@ export default function ExpeditionInspector({
     }
   }, [requestedTab, expedition?.id]);
 
+  useEffect(() => {
+    if (!expedition) return;
+    const sourceLocale = expedition.source_locale || "pt-BR";
+    if (locale === sourceLocale) return;
+    const existing =
+      runtimeTranslations[expedition.id]?.[locale] ??
+      expedition.translations?.[locale];
+    if (existing && Object.keys(existing).length > 0) return;
+
+    const cacheKey = `${expedition.id}:${locale}`;
+    if (requestedTranslationsRef.current.has(cacheKey)) return;
+    requestedTranslationsRef.current.add(cacheKey);
+
+    translateEntityContent({
+      entityType: "expedition",
+      entityId: expedition.id,
+      sourceLocale,
+      targetLocales: [locale],
+    })
+      .then((res) => {
+        if (res.translations && Object.keys(res.translations).length > 0) {
+          setRuntimeTranslations((prev) => ({
+            ...prev,
+            [expedition.id]: {
+              ...(prev[expedition.id] ?? expedition.translations ?? {}),
+              ...res.translations,
+            },
+          }));
+        }
+      })
+      .catch(() => {
+        // Offline or AI unconfigured: keep graceful fallback to source text.
+      });
+  }, [expedition, locale, runtimeTranslations]);
+
   if (!expedition) return null;
+
+  const effectiveExpedition: Expedition = runtimeTranslations[expedition.id]
+    ? {
+        ...expedition,
+        translations: {
+          ...(expedition.translations ?? {}),
+          ...runtimeTranslations[expedition.id],
+        },
+      }
+    : expedition;
+
+  const localizedExpeditionName = getLocalizedText(
+    effectiveExpedition,
+    "name",
+    locale
+  );
 
   const allStops: { stop: Stop; kind: "start" | "waypoint" | "end" }[] = [];
   if (expedition.start) {
@@ -104,7 +163,7 @@ export default function ExpeditionInspector({
     <section
       role="dialog"
       aria-modal="true"
-      aria-label={expedition.name}
+      aria-label={localizedExpeditionName}
       className="fixed right-3 left-3 bottom-3 top-auto max-h-[72dvh] sm:left-auto sm:top-20 sm:bottom-3 sm:max-h-none sm:w-[420px] z-30 flex flex-col rounded-2xl bg-slate-950/85 backdrop-blur-md border border-amber-500/20 shadow-2xl overflow-hidden"
     >
       {/* Header */}
@@ -116,7 +175,7 @@ export default function ExpeditionInspector({
             <span>{expedition.end?.data ?? "—"}</span>
           </div>
           <h2 className="font-serif text-xl font-bold text-amber-50 leading-tight mt-0.5">
-            {expedition.name}
+            {localizedExpeditionName}
           </h2>
         </div>
 
@@ -263,7 +322,8 @@ export default function ExpeditionInspector({
             </div>
 
             <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-3.5 text-sm text-slate-200 leading-relaxed">
-              {expedition.description || t.inspector.noDescription}
+              {getLocalizedText(effectiveExpedition, "description", locale) ||
+                t.inspector.noDescription}
             </div>
 
             {expedition.patron && (
@@ -301,11 +361,18 @@ export default function ExpeditionInspector({
                     }
                     className="text-left font-serif text-sm font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
                   >
-                    {expedition.patron.name}
+                    {getLocalizedText(expedition.patron, "name", locale)}
                   </button>
                   {(expedition.patron.title || expedition.patron.kingdom_or_institution) && (
                     <p className="text-[11px] text-slate-400">
-                      {[expedition.patron.title, expedition.patron.kingdom_or_institution]
+                      {[
+                        getLocalizedText(expedition.patron, "title", locale),
+                        getLocalizedText(
+                          expedition.patron,
+                          "kingdom_or_institution",
+                          locale
+                        ),
+                      ]
                         .filter(Boolean)
                         .join(" • ")}
                     </p>
@@ -373,7 +440,7 @@ export default function ExpeditionInspector({
                       className="text-left text-xs font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
                     >
                       {kind === "start" ? "🚩" : kind === "end" ? "🏁" : "⚓"}{" "}
-                      {stop.location}
+                      {getLocalizedText(stop, "location", locale)}
                     </button>
                     <span className="font-mono text-[10px] text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded">
                       {stop.data}
@@ -391,7 +458,7 @@ export default function ExpeditionInspector({
                   )}
                   {stop.description && (
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      {stop.description}
+                      {getLocalizedText(stop, "description", locale)}
                     </p>
                   )}
                   {stop.indigenous_local_perspective && (
@@ -399,7 +466,7 @@ export default function ExpeditionInspector({
                       <span className="font-semibold text-emerald-300">
                         Perspectiva local/indígena:{' '}
                       </span>
-                      {stop.indigenous_local_perspective}
+                      {getLocalizedText(stop, "indigenous_local_perspective", locale)}
                     </div>
                   )}
                   <div className="font-mono text-[10px] text-slate-500">
@@ -489,7 +556,7 @@ export default function ExpeditionInspector({
                       )}
                       {vessel.vessel_class?.description && (
                         <p className="text-xs text-slate-300 leading-relaxed">
-                          {vessel.vessel_class.description}
+                          {getLocalizedText(vessel.vessel_class, "description", locale)}
                         </p>
                       )}
                     </div>
@@ -537,10 +604,10 @@ export default function ExpeditionInspector({
                           title={t.crossLink.clickToFilter}
                           className="text-left font-serif text-base font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
                         >
-                          {link.character.name}
+                          {getLocalizedText(link.character, "name", locale)}
                         </button>
                         <p className="text-[11px] text-amber-300">
-                          {link.role} • {link.character.char_class}
+                          {link.role} • {getLocalizedText(link.character, "char_class", locale)}
                         </p>
                       </div>
                     </div>
@@ -566,7 +633,7 @@ export default function ExpeditionInspector({
                   </div>
                   {link.character.description && (
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      {link.character.description}
+                      {getLocalizedText(link.character, "description", locale)}
                     </p>
                   )}
                 </div>
@@ -593,7 +660,7 @@ export default function ExpeditionInspector({
                       {t.inspector.contextHeading}
                     </h4>
                     <p className="text-xs text-amber-50/90 leading-relaxed">
-                      {expedition.historical_context}
+                      {getLocalizedText(effectiveExpedition, "historical_context", locale)}
                     </p>
                   </div>
                 )}
@@ -604,11 +671,11 @@ export default function ExpeditionInspector({
                       📜 {t.inspector.primarySourceHeading}
                     </div>
                     <p className="font-serif italic text-sm text-amber-100 leading-relaxed">
-                      “{expedition.primary_source_quote}”
+                      “{getLocalizedText(effectiveExpedition, "primary_source_quote", locale)}”
                     </p>
                     {expedition.primary_source_ref && (
                       <footer className="text-[11px] text-amber-300/80 font-medium pt-1 border-t border-amber-500/15">
-                        — {expedition.primary_source_ref}
+                        — {getLocalizedText(effectiveExpedition, "primary_source_ref", locale)}
                       </footer>
                     )}
                   </blockquote>
@@ -620,7 +687,7 @@ export default function ExpeditionInspector({
                       🌿 Perspectiva Indígena &amp; Local
                     </h4>
                     <p className="text-xs text-emerald-50/90 leading-relaxed">
-                      {expedition.indigenous_local_perspective}
+                      {getLocalizedText(effectiveExpedition, "indigenous_local_perspective", locale)}
                     </p>
                   </div>
                 )}
