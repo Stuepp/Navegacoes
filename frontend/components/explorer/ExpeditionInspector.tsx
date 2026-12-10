@@ -10,6 +10,7 @@ import {
 } from "@/lib/geoUtils";
 import { resolveVesselModelUrl } from "@/lib/vesselModels";
 import ModelViewer3D from "@/components/admin/ModelViewer3D";
+import Fleet3DModal, { type FleetModalMode } from "@/components/explorer/Fleet3DModal";
 import QuizPanel from "@/components/explorer/QuizPanel";
 import HistoryAssistant from "@/components/explorer/HistoryAssistant";
 import type { CrossLinkQuery } from "@/components/explorer/CrossLinkDrawer";
@@ -52,6 +53,10 @@ export default function ExpeditionInspector({
   onExportNoteMarkdown,
 }: ExpeditionInspectorProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>("overview");
+  const [fleetModalState, setFleetModalState] = useState<{
+    mode: FleetModalMode;
+    vesselId: number | null;
+  } | null>(null);
   const tabsRef = useRef<HTMLElement | null>(null);
 
   const scrollTabs = (delta: number) => {
@@ -94,6 +99,7 @@ export default function ExpeditionInspector({
   ];
 
   return (
+    <>
     <section
       role="dialog"
       aria-modal="true"
@@ -351,41 +357,86 @@ export default function ExpeditionInspector({
             {!expedition.vessels || expedition.vessels.length === 0 ? (
               <p className="text-xs text-slate-400">{t.inspector.emptyFleet}</p>
             ) : (
-              expedition.vessels.map((vessel) => {
-                const modelUrl = resolveVesselModelUrl(
-                  vessel.vessel_class?.model_3d
-                );
-                return (
-                  <div
-                    key={vessel.id}
-                    className="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-serif text-base font-semibold text-amber-100">
-                          {vessel.name}
-                        </h4>
-                        <p className="text-xs text-slate-400">
-                          {vessel.vessel_class?.name ?? "Vessel"}
-                          {vessel.vessel_class?.size
-                            ? ` • ${vessel.vessel_class.size}`
-                            : ""}
-                        </p>
-                      </div>
-                    </div>
-                    {modelUrl && (
-                      <div className="h-44 w-full rounded-lg overflow-hidden border border-slate-800 bg-slate-950">
-                        <ModelViewer3D modelUrl={modelUrl} />
-                      </div>
-                    )}
-                    {vessel.vessel_class?.description && (
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        {vessel.vessel_class.description}
-                      </p>
-                    )}
+              <>
+                <div className="rounded-xl bg-gradient-to-r from-amber-950/50 to-slate-900/90 border border-amber-500/30 p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-amber-200">
+                      ⚓ Frota da Expedição ({expedition.vessels.length})
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Compare todas as embarcações juntas em escala real ou amplie cada navio.
+                    </p>
                   </div>
-                );
-              })
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFleetModalState({ mode: "armada", vesselId: null })
+                    }
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow transition cursor-pointer"
+                  >
+                    ⛵ Ver Frota 3D
+                  </button>
+                </div>
+
+                {expedition.vessels.map((vessel) => {
+                  const modelUrl = resolveVesselModelUrl(
+                    vessel.vessel_class?.model_3d
+                  );
+                  return (
+                    <div
+                      key={vessel.id}
+                      className="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <h4 className="font-serif text-base font-semibold text-amber-100">
+                            {vessel.name}
+                          </h4>
+                          <p className="text-xs text-slate-400">
+                            {vessel.vessel_class?.name ?? "Vessel"}
+                            {vessel.vessel_class?.size
+                              ? ` • ${vessel.vessel_class.size}`
+                              : ""}
+                          </p>
+                        </div>
+                        {modelUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFleetModalState({
+                                mode: "single",
+                                vesselId: vessel.id,
+                              })
+                            }
+                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-600/90 border border-slate-700 hover:border-amber-400/60 text-[11px] font-medium text-amber-200 hover:text-white transition cursor-pointer"
+                            title="Ampliar modelo 3D"
+                          >
+                            ⤢ Ampliar
+                          </button>
+                        )}
+                      </div>
+                      {modelUrl && (
+                        <div className="h-44 w-full rounded-lg overflow-hidden border border-slate-800 bg-slate-950">
+                          <ModelViewer3D
+                            modelUrl={modelUrl}
+                            onExpand={() =>
+                              setFleetModalState({
+                                mode: "single",
+                                vesselId: vessel.id,
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+                      {vessel.vessel_class?.description && (
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          {vessel.vessel_class.description}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </>
             )}
           </div>
         )}
@@ -538,5 +589,14 @@ export default function ExpeditionInspector({
         )}
       </div>
     </section>
+    {fleetModalState && (
+      <Fleet3DModal
+        expedition={expedition}
+        initialMode={fleetModalState.mode}
+        initialVesselId={fleetModalState.vesselId}
+        onClose={() => setFleetModalState(null)}
+      />
+    )}
+    </>
   );
 }

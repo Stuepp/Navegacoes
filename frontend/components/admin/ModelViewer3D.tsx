@@ -7,10 +7,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveVesselModelUrl } from '@/lib/vesselModels';
 import { getVesselHotspots, VesselHotspot } from '@/lib/vesselHotspots';
 import { useLocale } from '@/hooks/useLocale';
+import {
+  createNauticalEnvironment,
+  type NauticalEnvironmentHandle,
+  type SkyTimeOfDay,
+} from '@/lib/threeEnvironment';
 
 interface ModelViewer3DProps {
   modelUrl?: string;
   className?: string;
+  initialTimeOfDay?: SkyTimeOfDay;
+  onExpand?: () => void;
 }
 
 function isWebGLSupported(): boolean {
@@ -41,7 +48,12 @@ function disposeObject3D(root: THREE.Object3D) {
   });
 }
 
-function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps) {
+function ModelViewerCanvas({
+  modelUrl,
+  className = 'h-64',
+  initialTimeOfDay = 'day',
+  onExpand,
+}: ModelViewer3DProps) {
   const { locale } = useLocale();
   const lang = locale === 'pt-BR' ? 'pt' : 'en';
   const mountRef = useRef<HTMLDivElement>(null);
@@ -50,10 +62,13 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [isAutoRotate, setIsAutoRotate] = useState(false);
   const [isWavesEnabled, setIsWavesEnabled] = useState(true);
+  const [timeOfDay, setTimeOfDay] = useState<SkyTimeOfDay>(initialTimeOfDay);
   const [showHotspots, setShowHotspots] = useState(true);
   const [showScaleInfo, setShowScaleInfo] = useState(false);
   const [selectedHotspot, setSelectedHotspot] = useState<VesselHotspot | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const envRef = useRef<NauticalEnvironmentHandle | null>(null);
+  const timeOfDayRef = useRef<SkyTimeOfDay>(initialTimeOfDay);
   const wavesRef = useRef(true);
   const showHotspotsRef = useRef(true);
   const markerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -86,7 +101,6 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
     }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0b1628');
 
     const width = container.clientWidth || 320;
     const height = container.clientHeight || 260;
@@ -119,35 +133,14 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
     controls.saveState();
     controlsRef.current = controls;
 
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.35);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.2);
-    sunLight.position.set(6, 10, 6);
-    scene.add(sunLight);
-
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
-    fillLight.position.set(-6, 4, -6);
-    scene.add(fillLight);
-
-    // Translucent ocean plane + reference grid at waterline (y = 0)
-    const waterGeo = new THREE.PlaneGeometry(24, 24);
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x0f3b5c,
-      transparent: true,
-      opacity: 0.45,
-      roughness: 0.35,
-      metalness: 0.1,
+    // Shared sky dome, sun/moon, stars, animated ocean, and day/night lighting
+    const env = createNauticalEnvironment(scene, {
+      radius: 42,
+      initialMode: timeOfDayRef.current,
+      showGrid: true,
+      gridSize: 16,
     });
-    const waterPlane = new THREE.Mesh(waterGeo, waterMat);
-    waterPlane.rotation.x = -Math.PI / 2;
-    waterPlane.position.y = 0;
-    scene.add(waterPlane);
-
-    const gridHelper = new THREE.GridHelper(12, 24, 0xd97706, 0x334155);
-    gridHelper.position.y = 0.004;
-    scene.add(gridHelper);
+    envRef.current = env;
 
     const modelGroup = new THREE.Group();
     scene.add(modelGroup);
@@ -261,6 +254,7 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
         if (activeSails) activeSails.scale.set(1, 1, 1);
       }
 
+      env.update(t, wavesRef.current);
       controls.update();
       renderer.render(scene, camera);
 
@@ -306,8 +300,8 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
       resizeObserver.disconnect();
       cancelAnimationFrame(animationFrameId);
       controls.dispose();
-      waterGeo.dispose();
-      waterMat.dispose();
+      env.dispose();
+      envRef.current = null;
       disposeObject3D(modelGroup);
       renderer.dispose();
       if (container && renderer.domElement.parentNode === container) {
@@ -321,6 +315,11 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
       controlsRef.current.autoRotate = isAutoRotate;
     }
   }, [isAutoRotate]);
+
+  useEffect(() => {
+    timeOfDayRef.current = timeOfDay;
+    envRef.current?.setTimeOfDay(timeOfDay);
+  }, [timeOfDay]);
 
   const handleResetCamera = () => {
     if (controlsRef.current) {
@@ -458,12 +457,44 @@ function ModelViewerCanvas({ modelUrl, className = 'h-64' }: ModelViewer3DProps)
         </button>
         <button
           type="button"
+          onClick={() => setTimeOfDay((prev) => (prev === 'day' ? 'night' : 'day'))}
+          className={`px-2 py-1 text-xs rounded border transition cursor-pointer ${
+            timeOfDay === 'night'
+              ? 'bg-indigo-900/90 text-amber-200 border-indigo-500/70'
+              : 'bg-amber-400/90 text-slate-950 font-semibold border-amber-300'
+          }`}
+          title={
+            lang === 'pt'
+              ? timeOfDay === 'day'
+                ? 'Alternar para céu noturno'
+                : 'Alternar para céu diurno'
+              : timeOfDay === 'day'
+                ? 'Switch to Night Sky'
+                : 'Switch to Day Sky'
+          }
+          aria-label={timeOfDay === 'day' ? 'Switch to Night Sky' : 'Switch to Day Sky'}
+        >
+          {timeOfDay === 'day' ? '☀️' : '🌙'}
+        </button>
+        <button
+          type="button"
           onClick={handleResetCamera}
           className="px-2 py-1 text-xs rounded bg-slate-800/80 hover:bg-slate-700 text-gray-300 border border-slate-600 transition cursor-pointer"
           title="Reset Camera View"
         >
           ↺
         </button>
+        {onExpand && (
+          <button
+            type="button"
+            onClick={onExpand}
+            className="px-2 py-1 text-xs rounded bg-slate-800/85 hover:bg-amber-600 text-amber-300 hover:text-white border border-amber-500/50 transition cursor-pointer"
+            title={lang === 'pt' ? 'Ampliar visualização 3D' : 'Expand 3D View'}
+            aria-label={lang === 'pt' ? 'Ampliar visualização 3D' : 'Expand 3D View'}
+          >
+            ⤢
+          </button>
+        )}
       </div>
 
       {showScaleInfo && (

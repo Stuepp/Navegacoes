@@ -6,11 +6,17 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Vessel } from '@/types/api';
 import { resolveVesselModelUrl } from '@/lib/vesselModels';
+import {
+  createNauticalEnvironment,
+  type NauticalEnvironmentHandle,
+  type SkyTimeOfDay,
+} from '@/lib/threeEnvironment';
 
 interface FleetViewer3DProps {
   vessels: Vessel[];
   expeditionName?: string;
   className?: string;
+  initialTimeOfDay?: SkyTimeOfDay;
 }
 
 type FormationMode = 'armada' | 'lineup';
@@ -62,6 +68,7 @@ export default function FleetViewer3D({
   vessels,
   expeditionName,
   className = 'h-[500px]',
+  initialTimeOfDay = 'day',
 }: FleetViewer3DProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Record<number, HTMLDivElement | null>>({});
@@ -73,11 +80,14 @@ export default function FleetViewer3D({
   const [isWavesEnabled, setIsWavesEnabled] = useState(true);
   const [isAutoRotate, setIsAutoRotate] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
+  const [timeOfDay, setTimeOfDay] = useState<SkyTimeOfDay>(initialTimeOfDay);
 
   const formationRef = useRef<FormationMode>('armada');
   const focusedIdRef = useRef<number | null>(null);
   const wavesRef = useRef(true);
   const showLabelsRef = useRef(true);
+  const envRef = useRef<NauticalEnvironmentHandle | null>(null);
+  const timeOfDayRef = useRef<SkyTimeOfDay>(initialTimeOfDay);
 
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -150,8 +160,6 @@ export default function FleetViewer3D({
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#091426');
-    scene.fog = new THREE.Fog('#091426', 32, 85);
 
     const width = container.clientWidth || 720;
     const height = container.clientHeight || 480;
@@ -185,35 +193,14 @@ export default function FleetViewer3D({
     };
     controls.addEventListener('start', onControlStart);
 
-    // Oceanic Lighting
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.4);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.4);
-    sunLight.position.set(14, 20, 14);
-    scene.add(sunLight);
-
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.95);
-    rimLight.position.set(-14, 7, -14);
-    scene.add(rimLight);
-
-    // Ocean waterline plane & subtle nautical grid
-    const waterGeo = new THREE.PlaneGeometry(90, 90);
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x0d3654,
-      transparent: true,
-      opacity: 0.55,
-      roughness: 0.32,
-      metalness: 0.12,
+    // Shared sky dome, sun/moon, stars, animated ocean, and day/night lighting
+    const env = createNauticalEnvironment(scene, {
+      radius: 75,
+      initialMode: timeOfDayRef.current,
+      showGrid: true,
+      gridSize: 44,
     });
-    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.rotation.x = -Math.PI / 2;
-    waterMesh.position.y = 0;
-    scene.add(waterMesh);
-
-    const grid = new THREE.GridHelper(44, 44, 0xd97706, 0x1e3a5f);
-    grid.position.y = 0.005;
-    scene.add(grid);
+    envRef.current = env;
 
     const fleetRoot = new THREE.Group();
     scene.add(fleetRoot);
@@ -355,6 +342,7 @@ export default function FleetViewer3D({
         }
       }
 
+      env.update(t, wavesRef.current);
       controls.update();
       renderer.render(scene, camera);
     };
@@ -378,8 +366,8 @@ export default function FleetViewer3D({
       controls.removeEventListener('start', onControlStart);
       cancelAnimationFrame(animationFrameId);
       controls.dispose();
-      waterGeo.dispose();
-      waterMat.dispose();
+      env.dispose();
+      envRef.current = null;
       disposeSceneResources(fleetRoot);
       templateCache.forEach((tmpl) => disposeSceneResources(tmpl));
       templateCache.clear();
@@ -395,6 +383,11 @@ export default function FleetViewer3D({
       controlsRef.current.autoRotate = isAutoRotate;
     }
   }, [isAutoRotate]);
+
+  useEffect(() => {
+    timeOfDayRef.current = timeOfDay;
+    envRef.current?.setTimeOfDay(timeOfDay);
+  }, [timeOfDay]);
 
   const handleSelectVessel = (vesselId: number | null) => {
     setFocusedVesselId(vesselId);
@@ -515,6 +508,20 @@ export default function FleetViewer3D({
           }`}
         >
           🌊 Waves
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTimeOfDay((p) => (p === 'day' ? 'night' : 'day'))}
+          className={`px-2 py-1 text-[11px] rounded border transition cursor-pointer ${
+            timeOfDay === 'night'
+              ? 'bg-indigo-900/90 text-amber-200 border-indigo-500/70'
+              : 'bg-amber-400/90 text-slate-950 font-semibold border-amber-300'
+          }`}
+          title={timeOfDay === 'day' ? 'Switch to Night Sky' : 'Switch to Day Sky'}
+          aria-label={timeOfDay === 'day' ? 'Switch to Night Sky' : 'Switch to Day Sky'}
+        >
+          {timeOfDay === 'day' ? '☀️ Day' : '🌙 Night'}
         </button>
 
         <button
