@@ -11,8 +11,13 @@ import TimelineBar, {
   type PlaybackSpeed,
 } from "@/components/explorer/TimelineBar";
 import PresentationOverlay from "@/components/explorer/PresentationOverlay";
+import CrossLinkDrawer, {
+  type CrossLinkQuery,
+} from "@/components/explorer/CrossLinkDrawer";
+import CompareModal from "@/components/explorer/CompareModal";
 import { useExpeditions } from "@/hooks/useExpeditions";
 import { useLocale } from "@/hooks/useLocale";
+import { useStudyNotes } from "@/hooks/useStudyNotes";
 import {
   getExpeditionProgressCoords,
   interpolateRoutePoint,
@@ -32,6 +37,22 @@ export default function Home() {
     yearBounds,
     clearFilters,
   } = useExpeditions();
+
+  const {
+    isFavorite,
+    toggleFavorite,
+    getNote,
+    setNote,
+    exportNoteMarkdown,
+  } = useStudyNotes();
+  const [crossLinkQuery, setCrossLinkQuery] = useState<CrossLinkQuery | null>(
+    null
+  );
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<[number | null, number | null]>([
+    null,
+    null,
+  ]);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
   const [selectedExpeditionId, setSelectedExpeditionId] = useState<
@@ -191,6 +212,7 @@ export default function Home() {
           onProjectionChange={setProjection}
           playbackCoord={playbackCoord}
           flyToTarget={flyToTarget}
+          compareIds={compareOpen ? compareIds : null}
         />
       </div>
 
@@ -212,6 +234,19 @@ export default function Home() {
         }
         classroomMode={classroomMode}
         onToggleClassroomMode={() => setClassroomMode((prev) => !prev)}
+        compareMode={compareOpen}
+        onToggleCompare={() => {
+          setCompareOpen((prev) => {
+            const next = !prev;
+            if (next && compareIds[0] === null && expeditions.length > 0) {
+              setCompareIds([
+                selectedExpeditionId ?? expeditions[0]?.id ?? null,
+                expeditions[1]?.id ?? null,
+              ]);
+            }
+            return next;
+          });
+        }}
       />
 
       {!classroomMode && (
@@ -240,6 +275,31 @@ export default function Home() {
             onFocusMap={() => setFocusRequestKey((k) => k + 1)}
             requestedTab={inspectorTab}
             highlightedStopId={highlightedStopId}
+            onCrossLink={setCrossLinkQuery}
+            isFavorite={
+              selectedExpedition ? isFavorite(selectedExpedition.id) : false
+            }
+            onToggleFavorite={toggleFavorite}
+            studyNote={selectedExpedition ? getNote(selectedExpedition.id) : ""}
+            onChangeStudyNote={setNote}
+            onExportNoteMarkdown={exportNoteMarkdown}
+          />
+
+          <CrossLinkDrawer
+            t={t}
+            query={crossLinkQuery}
+            expeditions={expeditions}
+            onSelectExpedition={handleSelectExpedition}
+            onClose={() => setCrossLinkQuery(null)}
+          />
+
+          <CompareModal
+            t={t}
+            isOpen={compareOpen}
+            expeditions={expeditions}
+            compareIds={compareIds}
+            onChangeCompareIds={setCompareIds}
+            onClose={() => setCompareOpen(false)}
           />
 
           {/* Dynamic Floating Timeline & Route Playback */}

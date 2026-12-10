@@ -10,6 +10,7 @@ import {
 } from "@/lib/geoUtils";
 import { resolveVesselModelUrl } from "@/lib/vesselModels";
 import ModelViewer3D from "@/components/admin/ModelViewer3D";
+import type { CrossLinkQuery } from "@/components/explorer/CrossLinkDrawer";
 
 export type InspectorTab =
   | "overview"
@@ -25,6 +26,12 @@ interface ExpeditionInspectorProps {
   onFocusMap?: (expeditionId: number) => void;
   requestedTab?: InspectorTab;
   highlightedStopId?: number | null;
+  onCrossLink?: (query: CrossLinkQuery) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: (expeditionId: number) => void;
+  studyNote?: string;
+  onChangeStudyNote?: (expeditionId: number, text: string) => void;
+  onExportNoteMarkdown?: (expedition: Expedition) => void;
 }
 
 export default function ExpeditionInspector({
@@ -34,6 +41,12 @@ export default function ExpeditionInspector({
   onFocusMap,
   requestedTab,
   highlightedStopId = null,
+  onCrossLink,
+  isFavorite = false,
+  onToggleFavorite,
+  studyNote = "",
+  onChangeStudyNote,
+  onExportNoteMarkdown,
 }: ExpeditionInspectorProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>("overview");
 
@@ -92,6 +105,29 @@ export default function ExpeditionInspector({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(expedition.id)}
+              title={
+                isFavorite
+                  ? t.studyNotes.favoriteRemove
+                  : t.studyNotes.favoriteAdd
+              }
+              aria-label={
+                isFavorite
+                  ? t.studyNotes.favoriteRemove
+                  : t.studyNotes.favoriteAdd
+              }
+              className={`rounded-lg border px-2.5 py-1.5 text-xs transition cursor-pointer ${
+                isFavorite
+                  ? "bg-amber-500/25 border-amber-400 text-amber-300"
+                  : "bg-slate-900/70 hover:bg-slate-800 border-slate-700 text-slate-400 hover:text-amber-200"
+              }`}
+            >
+              {isFavorite ? "★" : "☆"}
+            </button>
+          )}
           {onFocusMap && (
             <button
               type="button"
@@ -194,6 +230,37 @@ export default function ExpeditionInspector({
             <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-3.5 text-sm text-slate-200 leading-relaxed">
               {expedition.description || t.inspector.noDescription}
             </div>
+
+            {onChangeStudyNote && (
+              <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+                    <span>📝</span> {t.studyNotes.heading}
+                  </h4>
+                  {onExportNoteMarkdown && (
+                    <button
+                      type="button"
+                      onClick={() => onExportNoteMarkdown(expedition)}
+                      className="rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-2 py-1 text-[11px] font-medium text-amber-200 transition cursor-pointer"
+                    >
+                      ⬇ {t.studyNotes.exportMarkdown}
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  rows={3}
+                  value={studyNote}
+                  onChange={(e) =>
+                    onChangeStudyNote(expedition.id, e.target.value)
+                  }
+                  placeholder={t.studyNotes.placeholder}
+                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                />
+                <div className="text-[10px] text-slate-500">
+                  {t.studyNotes.savedLocally}
+                </div>
+              </div>
+            )}
           </>
         )}
 
@@ -214,10 +281,17 @@ export default function ExpeditionInspector({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-amber-100">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onCrossLink?.({ kind: "port", label: stop.location })
+                      }
+                      title={t.crossLink.clickToFilter}
+                      className="text-left text-xs font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
+                    >
                       {kind === "start" ? "🚩" : kind === "end" ? "🏁" : "⚓"}{" "}
                       {stop.location}
-                    </span>
+                    </button>
                     <span className="font-mono text-[10px] text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded">
                       {stop.data}
                     </span>
@@ -293,17 +367,37 @@ export default function ExpeditionInspector({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h4 className="font-serif text-base font-semibold text-amber-100">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onCrossLink?.({
+                            kind: "character",
+                            label: link.character.name,
+                          })
+                        }
+                        title={t.crossLink.clickToFilter}
+                        className="text-left font-serif text-base font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
+                      >
                         {link.character.name}
-                      </h4>
+                      </button>
                       <p className="text-[11px] text-amber-300">
                         {link.role} • {link.character.char_class}
                       </p>
                     </div>
                     {link.character.patron && (
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onCrossLink?.({
+                            kind: "patron",
+                            label: link.character.patron,
+                          })
+                        }
+                        title={t.crossLink.clickToFilter}
+                        className="rounded bg-slate-800 hover:bg-amber-500/20 hover:text-amber-200 px-2 py-0.5 text-[10px] text-slate-300 transition cursor-pointer"
+                      >
                         {link.character.patron}
-                      </span>
+                      </button>
                     )}
                   </div>
                   {link.character.description && (
@@ -318,8 +412,68 @@ export default function ExpeditionInspector({
         )}
 
         {activeTab === "sources" && (
-          <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
-            {t.inspector.emptySources}
+          <div className="space-y-4">
+            {!expedition.historical_context &&
+            !expedition.primary_source_quote &&
+            (!expedition.bibliography_links ||
+              expedition.bibliography_links.length === 0) ? (
+              <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
+                {t.inspector.emptySources}
+              </div>
+            ) : (
+              <>
+                {expedition.historical_context && (
+                  <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 space-y-1.5">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                      {t.inspector.contextHeading}
+                    </h4>
+                    <p className="text-xs text-amber-50/90 leading-relaxed">
+                      {expedition.historical_context}
+                    </p>
+                  </div>
+                )}
+
+                {expedition.primary_source_quote && (
+                  <blockquote className="rounded-xl bg-gradient-to-br from-amber-950/50 to-stone-900/80 border border-amber-400/30 p-4 space-y-2 shadow-inner">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                      📜 {t.inspector.primarySourceHeading}
+                    </div>
+                    <p className="font-serif italic text-sm text-amber-100 leading-relaxed">
+                      “{expedition.primary_source_quote}”
+                    </p>
+                    {expedition.primary_source_ref && (
+                      <footer className="text-[11px] text-amber-300/80 font-medium pt-1 border-t border-amber-500/15">
+                        — {expedition.primary_source_ref}
+                      </footer>
+                    )}
+                  </blockquote>
+                )}
+
+                {expedition.bibliography_links &&
+                  expedition.bibliography_links.length > 0 && (
+                    <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+                      <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                        {t.inspector.bibliographyHeading}
+                      </h4>
+                      <ul className="space-y-1.5">
+                        {expedition.bibliography_links.map((link, idx) => (
+                          <li key={`${link.url}-${idx}`}>
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs text-amber-200 hover:text-amber-100 underline decoration-amber-500/40 underline-offset-2"
+                            >
+                              <span>↗</span>
+                              <span>{link.title || link.url}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+              </>
+            )}
           </div>
         )}
       </div>

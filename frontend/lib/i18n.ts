@@ -60,6 +60,9 @@ export interface TranslationDict {
     emptyFleet: string;
     emptyCrew: string;
     emptySources: string;
+    contextHeading: string;
+    primarySourceHeading: string;
+    bibliographyHeading: string;
     noDescription: string;
     viewOnMap: string;
   };
@@ -86,6 +89,35 @@ export interface TranslationDict {
     stopOf: string;
     selectExpedition: string;
     keyboardHint: string;
+  };
+  studyNotes: {
+    favoriteAdd: string;
+    favoriteRemove: string;
+    heading: string;
+    placeholder: string;
+    exportMarkdown: string;
+    savedLocally: string;
+  };
+  crossLink: {
+    character: string;
+    port: string;
+    patron: string;
+    relatedCount: string;
+    empty: string;
+    clickToFilter: string;
+  };
+  compare: {
+    title: string;
+    expeditionA: string;
+    expeditionB: string;
+    selectPlaceholder: string;
+    metric: string;
+    dates: string;
+    duration: string;
+    distance: string;
+    fleet: string;
+    crew: string;
+    stops: string;
   };
 }
 
@@ -148,6 +180,9 @@ export const translations: Record<Locale, TranslationDict> = {
       emptyFleet: "Nenhuma embarcação vinculada a esta expedição.",
       emptyCrew: "Nenhum personagem histórico vinculado.",
       emptySources: "Fontes históricas e citações primárias serão exibidas aqui.",
+      contextHeading: "Contexto Histórico",
+      primarySourceHeading: "Fonte Primária",
+      bibliographyHeading: "Bibliografia e Acervos",
       noDescription: "Sem descrição registrada.",
       viewOnMap: "Centralizar no mapa",
     },
@@ -174,6 +209,35 @@ export const translations: Record<Locale, TranslationDict> = {
       stopOf: "de",
       selectExpedition: "Escolha uma expedição para apresentar em sala:",
       keyboardHint: "Use ← e → para navegar pelas escalas",
+    },
+    studyNotes: {
+      favoriteAdd: "Favoritar expedição",
+      favoriteRemove: "Remover dos favoritos",
+      heading: "Notas de Estudo Pessoais",
+      placeholder: "Escreva suas anotações, dúvidas ou conexões históricas...",
+      exportMarkdown: "Exportar .md",
+      savedLocally: "Salvo no navegador",
+    },
+    crossLink: {
+      character: "Navegador / Personagem",
+      port: "Porto / Escala",
+      patron: "Coroa / Mecenas",
+      relatedCount: "{count} expedição(ões) relacionada(s)",
+      empty: "Nenhuma outra expedição relacionada encontrada.",
+      clickToFilter: "Ver expedições relacionadas",
+    },
+    compare: {
+      title: "Comparar Expedições",
+      expeditionA: "Expedição A (Ouro)",
+      expeditionB: "Expedição B (Ciano)",
+      selectPlaceholder: "Selecione uma expedição...",
+      metric: "Métrica",
+      dates: "Datas",
+      duration: "Duração",
+      distance: "Distância",
+      fleet: "Frota",
+      crew: "Tripulação",
+      stops: "Escalas",
     },
   },
   en: {
@@ -234,6 +298,9 @@ export const translations: Record<Locale, TranslationDict> = {
       emptyFleet: "No vessels linked to this expedition.",
       emptyCrew: "No historical characters linked.",
       emptySources: "Historical sources and primary quotes will appear here.",
+      contextHeading: "Historical Context",
+      primarySourceHeading: "Primary Source",
+      bibliographyHeading: "Bibliography & Archives",
       noDescription: "No description recorded.",
       viewOnMap: "Focus on map",
     },
@@ -260,6 +327,35 @@ export const translations: Record<Locale, TranslationDict> = {
       stopOf: "of",
       selectExpedition: "Select an expedition to present:",
       keyboardHint: "Use ← and → arrow keys to step through stops",
+    },
+    studyNotes: {
+      favoriteAdd: "Bookmark expedition",
+      favoriteRemove: "Remove bookmark",
+      heading: "Personal Study Notes",
+      placeholder: "Write your study notes, questions, or historical links...",
+      exportMarkdown: "Export .md",
+      savedLocally: "Saved locally",
+    },
+    crossLink: {
+      character: "Navigator / Figure",
+      port: "Port / Stop",
+      patron: "Patron / Crown",
+      relatedCount: "{count} related expedition(s)",
+      empty: "No related expeditions found.",
+      clickToFilter: "View related expeditions",
+    },
+    compare: {
+      title: "Compare Expeditions",
+      expeditionA: "Expedition A (Gold)",
+      expeditionB: "Expedition B (Cyan)",
+      selectPlaceholder: "Select an expedition...",
+      metric: "Metric",
+      dates: "Dates",
+      duration: "Duration",
+      distance: "Distance",
+      fleet: "Fleet",
+      crew: "Crew",
+      stops: "Stops",
     },
   },
 };

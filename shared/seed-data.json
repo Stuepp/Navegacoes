@@ -111,6 +111,19 @@
         { "character_id": 1, "role": "Armada Commander" },
         { "character_id": 2, "role": "Captain (São Rafael)" },
         { "character_id": 3, "role": "Captain (Bérrio)" }
+      ],
+      "historical_context": "Commissioned by King Manuel I of Portugal after Bartolomeu Dias rounded the Cape of Good Hope in 1488, Vasco da Gama's 1497-1499 expedition broke the Venetian-Mamluk monopoly on the spice trade by opening a direct maritime corridor between Atlantic Europe and the Indian Ocean.",
+      "primary_source_quote": "And that night we cast anchor two leagues below the city of Calecut, and this was on Sunday, the twentieth day of May, in the year 1498.",
+      "primary_source_ref": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499)",
+      "bibliography_links": [
+        {
+          "title": "Roteiro da Primeira Viagem de Vasco da Gama (Biblioteca Nacional Digital)",
+          "url": "https://purl.pt/index/geral/PT/index.html"
+        },
+        {
+          "title": "UNESCO Memory of the World — Portuguese Maritime Route to India",
+          "url": "https://www.unesco.org/en/memory-world"
+        }
       ]
     }
   ]

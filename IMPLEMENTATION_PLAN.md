@@ -152,7 +152,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 ## Phase 3 — Historical Rigor & Self-Learner Tools
 *Goal: enrich historical content with primary sources and empower independent study.*
 
-### [ ] Task 3.1 — Historical Context & Primary Sources Schema (Fullstack)
+### [x] Task 3.1 — Historical Context & Primary Sources Schema (Fullstack)
 - **Branch:** `feat/historical-sources-schema`
 - **Target files:**
   - Backend: `backend/expeditions/models.py`, `backend/expeditions/schemas.py`, `backend/alembic/versions/*`, `shared/seed-data.json`
@@ -165,7 +165,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 - **Scope:** Add optional fields with Alembic migration, seed sample quotes/links in `shared/seed-data.json`, allow editing in `/admin`, and render them in the *Sources* tab of `ExpeditionInspector` in parchment style.
 - **Verification:** `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 3.2 — Cross-Linking, Favorites & Personal Study Notes
+### [x] Task 3.2 — Cross-Linking, Favorites & Personal Study Notes
 - **Branch:** `feat/self-learner-crosslink-notes`
 - **Target files:** `frontend/hooks/useStudyNotes.ts`, `frontend/components/explorer/CrossLinkDrawer.tsx`, `frontend/components/explorer/ExpeditionInspector.tsx`
 - **Scope:**
@@ -173,7 +173,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   2. Add favorites toggle and personal study notes persisted in `localStorage` (`navegacoes_notes`) with one-click Markdown (`.md`) export.
 - **Verification:** `Push-Location frontend; npm run build; Pop-Location`.
 
-### [ ] Task 3.3 — Side-by-Side Expedition Comparator
+### [x] Task 3.3 — Side-by-Side Expedition Comparator
 - **Branch:** `feat/expedition-comparator`
 - **Target files:** `frontend/components/explorer/CompareModal.tsx`, `frontend/components/Map.tsx`, `frontend/app/page.tsx`
 - **Scope:**

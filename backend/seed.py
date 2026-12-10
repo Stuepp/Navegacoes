@@ -115,6 +115,10 @@ def seed():
                     end_stop_id=exp_data["end_stop_id"],
                     crew_size=exp_data["crew_size"],
                     route_geometry=exp_data["route_geometry"],
+                    historical_context=exp_data.get("historical_context"),
+                    primary_source_quote=exp_data.get("primary_source_quote"),
+                    primary_source_ref=exp_data.get("primary_source_ref"),
+                    bibliography_links=exp_data.get("bibliography_links"),
                 )
                 for stop_id in exp_data.get("intermediate_stop_ids", []):
                     mid_stop = db.query(Stop).filter(Stop.id == stop_id).first()

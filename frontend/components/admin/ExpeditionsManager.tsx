@@ -66,6 +66,10 @@ export default function ExpeditionsManager({
     start_stop_id: stops[0]?.id || 1,
     end_stop_id: stops[1]?.id || stops[0]?.id || 1,
     crew_size: 170,
+    historical_context: '',
+    primary_source_quote: '',
+    primary_source_ref: '',
+    bibliography_links: [],
   });
 
   // Intermediate stops selected for this expedition
@@ -88,6 +92,10 @@ export default function ExpeditionsManager({
       start_stop_id: stops[0]?.id || 1,
       end_stop_id: stops[1]?.id || stops[0]?.id || 1,
       crew_size: 170,
+      historical_context: '',
+      primary_source_quote: '',
+      primary_source_ref: '',
+      bibliography_links: [],
     });
     setIntermediateStopIds([]);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
@@ -104,6 +112,10 @@ export default function ExpeditionsManager({
       start_stop_id: exp.start_stop_id,
       end_stop_id: exp.end_stop_id,
       crew_size: exp.crew_size ?? 0,
+      historical_context: exp.historical_context ?? '',
+      primary_source_quote: exp.primary_source_quote ?? '',
+      primary_source_ref: exp.primary_source_ref ?? '',
+      bibliography_links: exp.bibliography_links ?? [],
     });
     // Extract stops that are neither start nor end
     const betweenStops = (exp.stops || [])
@@ -139,8 +151,15 @@ export default function ExpeditionsManager({
     e.preventDefault();
     if (!formData.name) return;
 
+    const cleanedLinks = (formData.bibliography_links || []).filter(
+      (link) => link.title.trim() || link.url.trim()
+    );
     const payload: ExpeditionCreate = {
       ...formData,
+      historical_context: formData.historical_context?.trim() || null,
+      primary_source_quote: formData.primary_source_quote?.trim() || null,
+      primary_source_ref: formData.primary_source_ref?.trim() || null,
+      bibliography_links: cleanedLinks,
       route_geometry: routeGeometry,
       intermediate_stop_ids: intermediateStopIds,
     };
@@ -587,6 +606,118 @@ export default function ExpeditionsManager({
                     })}
                   </div>
                 )}
+              </div>
+
+              {/* Historical Context & Primary Sources */}
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/80 space-y-3">
+                <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
+                  <span>📜</span> Historical Context & Primary Sources
+                </h4>
+                <div>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Historical Context
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Geopolitical background, trade routes, royal patronage..."
+                    value={formData.historical_context ?? ''}
+                    onChange={(e) =>
+                      setFormData({ ...formData, historical_context: e.target.value })
+                    }
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-300 mb-1">
+                      Primary Source Quote
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Excerpt from chronicler or logbook..."
+                      value={formData.primary_source_quote ?? ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, primary_source_quote: e.target.value })
+                      }
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-300 mb-1">
+                      Source Reference
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Álvaro Velho, Roteiro (1498)"
+                      value={formData.primary_source_ref ?? ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, primary_source_ref: e.target.value })
+                      }
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-medium text-gray-300">
+                      Bibliography Links
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          bibliography_links: [
+                            ...(formData.bibliography_links || []),
+                            { title: '', url: '' },
+                          ],
+                        })
+                      }
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-amber-300 transition cursor-pointer"
+                    >
+                      + Add Link
+                    </button>
+                  </div>
+                  {(formData.bibliography_links || []).map((link, idx) => (
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
+                      <input
+                        type="text"
+                        placeholder="Title"
+                        value={link.title}
+                        onChange={(e) => {
+                          const next = [...(formData.bibliography_links || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setFormData({ ...formData, bibliography_links: next });
+                        }}
+                        className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                      <input
+                        type="url"
+                        placeholder="https://..."
+                        value={link.url}
+                        onChange={(e) => {
+                          const next = [...(formData.bibliography_links || [])];
+                          next[idx] = { ...next[idx], url: e.target.value };
+                          setFormData({ ...formData, bibliography_links: next });
+                        }}
+                        className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (formData.bibliography_links || []).filter(
+                            (_, i) => i !== idx
+                          );
+                          setFormData({ ...formData, bibliography_links: next });
+                        }}
+                        className="px-2 py-1 rounded bg-red-900/40 hover:bg-red-800 text-red-300 text-xs font-bold transition"
+                        title="Remove link"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Oceanic Route Track & Visual Steering Canvas */}
