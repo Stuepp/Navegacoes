@@ -11,8 +11,12 @@ import TimelineBar, {
   type PlaybackSpeed,
 } from "@/components/explorer/TimelineBar";
 import PresentationOverlay from "@/components/explorer/PresentationOverlay";
+import CrossLinkDrawer, {
+  type CrossLinkQuery,
+} from "@/components/explorer/CrossLinkDrawer";
 import { useExpeditions } from "@/hooks/useExpeditions";
 import { useLocale } from "@/hooks/useLocale";
+import { useStudyNotes } from "@/hooks/useStudyNotes";
 import {
   getExpeditionProgressCoords,
   interpolateRoutePoint,
@@ -32,6 +36,17 @@ export default function Home() {
     yearBounds,
     clearFilters,
   } = useExpeditions();
+
+  const {
+    isFavorite,
+    toggleFavorite,
+    getNote,
+    setNote,
+    exportNoteMarkdown,
+  } = useStudyNotes();
+  const [crossLinkQuery, setCrossLinkQuery] = useState<CrossLinkQuery | null>(
+    null
+  );
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
   const [selectedExpeditionId, setSelectedExpeditionId] = useState<
@@ -240,6 +255,22 @@ export default function Home() {
             onFocusMap={() => setFocusRequestKey((k) => k + 1)}
             requestedTab={inspectorTab}
             highlightedStopId={highlightedStopId}
+            onCrossLink={setCrossLinkQuery}
+            isFavorite={
+              selectedExpedition ? isFavorite(selectedExpedition.id) : false
+            }
+            onToggleFavorite={toggleFavorite}
+            studyNote={selectedExpedition ? getNote(selectedExpedition.id) : ""}
+            onChangeStudyNote={setNote}
+            onExportNoteMarkdown={exportNoteMarkdown}
+          />
+
+          <CrossLinkDrawer
+            t={t}
+            query={crossLinkQuery}
+            expeditions={expeditions}
+            onSelectExpedition={handleSelectExpedition}
+            onClose={() => setCrossLinkQuery(null)}
           />
 
           {/* Dynamic Floating Timeline & Route Playback */}

@@ -90,6 +90,22 @@ export interface TranslationDict {
     selectExpedition: string;
     keyboardHint: string;
   };
+  studyNotes: {
+    favoriteAdd: string;
+    favoriteRemove: string;
+    heading: string;
+    placeholder: string;
+    exportMarkdown: string;
+    savedLocally: string;
+  };
+  crossLink: {
+    character: string;
+    port: string;
+    patron: string;
+    relatedCount: string;
+    empty: string;
+    clickToFilter: string;
+  };
 }
 
 export const translations: Record<Locale, TranslationDict> = {
@@ -181,6 +197,22 @@ export const translations: Record<Locale, TranslationDict> = {
       selectExpedition: "Escolha uma expedição para apresentar em sala:",
       keyboardHint: "Use ← e → para navegar pelas escalas",
     },
+    studyNotes: {
+      favoriteAdd: "Favoritar expedição",
+      favoriteRemove: "Remover dos favoritos",
+      heading: "Notas de Estudo Pessoais",
+      placeholder: "Escreva suas anotações, dúvidas ou conexões históricas...",
+      exportMarkdown: "Exportar .md",
+      savedLocally: "Salvo no navegador",
+    },
+    crossLink: {
+      character: "Navegador / Personagem",
+      port: "Porto / Escala",
+      patron: "Coroa / Mecenas",
+      relatedCount: "{count} expedição(ões) relacionada(s)",
+      empty: "Nenhuma outra expedição relacionada encontrada.",
+      clickToFilter: "Ver expedições relacionadas",
+    },
   },
   en: {
     app: {
@@ -269,6 +301,22 @@ export const translations: Record<Locale, TranslationDict> = {
       stopOf: "of",
       selectExpedition: "Select an expedition to present:",
       keyboardHint: "Use ← and → arrow keys to step through stops",
+    },
+    studyNotes: {
+      favoriteAdd: "Bookmark expedition",
+      favoriteRemove: "Remove bookmark",
+      heading: "Personal Study Notes",
+      placeholder: "Write your study notes, questions, or historical links...",
+      exportMarkdown: "Export .md",
+      savedLocally: "Saved locally",
+    },
+    crossLink: {
+      character: "Navigator / Figure",
+      port: "Port / Stop",
+      patron: "Patron / Crown",
+      relatedCount: "{count} related expedition(s)",
+      empty: "No related expeditions found.",
+      clickToFilter: "View related expeditions",
     },
   },
 };
