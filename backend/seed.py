@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from sqlalchemy import text
+
 from db import SessionLocal, create_table
 import stops.models  # noqa: F401
 import vessels.models  # noqa: F401
@@ -22,127 +24,169 @@ def load_seed_data() -> dict:
         return json.load(fh)
 
 
+def _sync_postgres_sequences(db) -> None:
+    """Keep PostgreSQL serial sequences aligned after explicit-ID seed inserts."""
+    bind = db.get_bind()
+    if not bind or bind.dialect.name != "postgresql":
+        return
+
+    tables = ["Stops", "VesselClasses", "Vessels", "Patrons", "Characters", "Expeditions"]
+    for table_name in tables:
+        db.execute(
+            text(
+                f"SELECT setval(pg_get_serial_sequence('\"{table_name}\"', 'id'), "
+                f"COALESCE((SELECT MAX(id) FROM \"{table_name}\"), 1), true)"
+            )
+        )
+    db.commit()
+
+
 def seed():
     create_table()
     data = load_seed_data()
     db = SessionLocal()
     try:
-        # 1. Stops
-        if db.query(Stop).count() == 0 or not db.query(Stop).filter(Stop.id == 1).first():
-            for s_data in data.get("stops", []):
-                existing = db.query(Stop).filter(Stop.id == s_data["id"]).first()
-                if not existing:
-                    db.add(
-                        Stop(
-                            id=s_data["id"],
-                            location=s_data["location"],
-                            data=s_data["data"],
-                            description=s_data["description"],
-                            latitude=s_data["latitude"],
-                            longitude=s_data["longitude"],
-                            indigenous_local_perspective=s_data.get("indigenous_local_perspective"),
-                            image_url=s_data.get("image_url"),
-                        )
+        # 1. Stops (idempotent upsert by ID)
+        for s_data in data.get("stops", []):
+            existing = db.query(Stop).filter(Stop.id == s_data["id"]).first()
+            if not existing:
+                db.add(
+                    Stop(
+                        id=s_data["id"],
+                        location=s_data["location"],
+                        data=s_data["data"],
+                        description=s_data["description"],
+                        latitude=s_data["latitude"],
+                        longitude=s_data["longitude"],
+                        indigenous_local_perspective=s_data.get("indigenous_local_perspective"),
+                        image_url=s_data.get("image_url"),
+                        source_locale=s_data.get("source_locale", "en"),
+                        translations=s_data.get("translations"),
                     )
-                else:
-                    existing.location = s_data["location"]
-                    existing.data = s_data["data"]
-                    existing.description = s_data["description"]
-                    existing.latitude = s_data["latitude"]
-                    existing.longitude = s_data["longitude"]
-                    existing.indigenous_local_perspective = s_data.get("indigenous_local_perspective")
-                    if not existing.image_url and s_data.get("image_url"):
-                        existing.image_url = s_data.get("image_url")
-            db.commit()
-            print("Stops seeded.")
+                )
+            else:
+                existing.location = s_data["location"]
+                existing.data = s_data["data"]
+                existing.description = s_data["description"]
+                existing.latitude = s_data["latitude"]
+                existing.longitude = s_data["longitude"]
+                existing.indigenous_local_perspective = s_data.get("indigenous_local_perspective")
+                if not existing.image_url and s_data.get("image_url"):
+                    existing.image_url = s_data.get("image_url")
+                existing.source_locale = s_data.get("source_locale", existing.source_locale or "en")
+                if s_data.get("translations"):
+                    existing.translations = s_data.get("translations")
+        db.commit()
 
-        # 2. Vessel Classes
-        if db.query(VesselClass).count() == 0:
-            for vc_data in data.get("vessel_classes", []):
-                if not db.query(VesselClass).filter(VesselClass.id == vc_data["id"]).first():
-                    db.add(
-                        VesselClass(
-                            id=vc_data["id"],
-                            name=vc_data["name"],
-                            size=vc_data["size"],
-                            description=vc_data["description"],
-                            model_3d=vc_data["model_3d"],
-                        )
+        # 2. Vessel Classes (idempotent upsert by ID)
+        for vc_data in data.get("vessel_classes", []):
+            existing_vc = db.query(VesselClass).filter(VesselClass.id == vc_data["id"]).first()
+            if not existing_vc:
+                db.add(
+                    VesselClass(
+                        id=vc_data["id"],
+                        name=vc_data["name"],
+                        size=vc_data["size"],
+                        description=vc_data["description"],
+                        model_3d=vc_data["model_3d"],
+                        source_locale=vc_data.get("source_locale", "en"),
+                        translations=vc_data.get("translations"),
                     )
-            db.commit()
-            print("VesselClasses seeded.")
-        else:
-            legacy_classes = db.query(VesselClass).filter(VesselClass.model_3d == "/models/caravel.glb").all()
-            if legacy_classes:
-                for cls in legacy_classes:
-                    cls.model_3d = "/models/berrio.glb"
-                db.commit()
-                print("Updated legacy Caravela Redonda model_3d to /models/berrio.glb.")
+                )
+            else:
+                existing_vc.name = vc_data["name"]
+                existing_vc.size = vc_data["size"]
+                existing_vc.description = vc_data["description"]
+                existing_vc.model_3d = vc_data["model_3d"]
+                existing_vc.source_locale = vc_data.get("source_locale", existing_vc.source_locale or "en")
+                if vc_data.get("translations"):
+                    existing_vc.translations = vc_data.get("translations")
+        db.commit()
 
-        # 3. Vessels
-        if db.query(Vessel).count() == 0:
-            for v_data in data.get("vessels", []):
-                if not db.query(Vessel).filter(Vessel.id == v_data["id"]).first():
-                    db.add(
-                        Vessel(
-                            id=v_data["id"],
-                            name=v_data["name"],
-                            vessel_class_id=v_data["vessel_class_id"],
-                        )
+        # 3. Vessels (idempotent upsert by ID)
+        for v_data in data.get("vessels", []):
+            existing_v = db.query(Vessel).filter(Vessel.id == v_data["id"]).first()
+            if not existing_v:
+                db.add(
+                    Vessel(
+                        id=v_data["id"],
+                        name=v_data["name"],
+                        vessel_class_id=v_data["vessel_class_id"],
                     )
-            db.commit()
-            print("Vessels seeded.")
+                )
+            else:
+                existing_v.name = v_data["name"]
+                existing_v.vessel_class_id = v_data["vessel_class_id"]
+        db.commit()
 
-        # 3.5 Patrons
-        if db.query(Patron).count() == 0:
-            for p_data in data.get("patrons", []):
-                if not db.query(Patron).filter(Patron.id == p_data["id"]).first():
-                    db.add(
-                        Patron(
-                            id=p_data["id"],
-                            name=p_data["name"],
-                            title=p_data.get("title"),
-                            kingdom_or_institution=p_data.get("kingdom_or_institution"),
-                            era=p_data.get("era"),
-                            description=p_data.get("description"),
-                            image_url=p_data.get("image_url"),
-                        )
+        # 4. Patrons (idempotent upsert by ID)
+        for p_data in data.get("patrons", []):
+            existing_p = db.query(Patron).filter(Patron.id == p_data["id"]).first()
+            if not existing_p:
+                db.add(
+                    Patron(
+                        id=p_data["id"],
+                        name=p_data["name"],
+                        title=p_data.get("title"),
+                        kingdom_or_institution=p_data.get("kingdom_or_institution"),
+                        era=p_data.get("era"),
+                        description=p_data.get("description"),
+                        image_url=p_data.get("image_url"),
+                        source_locale=p_data.get("source_locale", "en"),
+                        translations=p_data.get("translations"),
                     )
-            db.commit()
-            print("Patrons seeded.")
+                )
+            else:
+                existing_p.name = p_data["name"]
+                existing_p.title = p_data.get("title")
+                existing_p.kingdom_or_institution = p_data.get("kingdom_or_institution")
+                existing_p.era = p_data.get("era")
+                existing_p.description = p_data.get("description")
+                if not existing_p.image_url and p_data.get("image_url"):
+                    existing_p.image_url = p_data.get("image_url")
+                existing_p.source_locale = p_data.get("source_locale", existing_p.source_locale or "en")
+                if p_data.get("translations"):
+                    existing_p.translations = p_data.get("translations")
+        db.commit()
 
-        # 4. Characters
-        if db.query(Character).count() == 0:
-            for ch_data in data.get("characters", []):
-                if not db.query(Character).filter(Character.id == ch_data["id"]).first():
-                    db.add(
-                        Character(
-                            id=ch_data["id"],
-                            name=ch_data["name"],
-                            age=ch_data["age"],
-                            gender=ch_data["gender"],
-                            patron=ch_data["patron"],
-                            patron_id=ch_data.get("patron_id"),
-                            char_class=ch_data["char_class"],
-                            description=ch_data["description"],
-                            image_url=ch_data.get("image_url"),
-                        )
+        # 5. Characters (idempotent upsert by ID)
+        for ch_data in data.get("characters", []):
+            existing_ch = db.query(Character).filter(Character.id == ch_data["id"]).first()
+            if not existing_ch:
+                db.add(
+                    Character(
+                        id=ch_data["id"],
+                        name=ch_data["name"],
+                        age=ch_data["age"],
+                        gender=ch_data["gender"],
+                        patron=ch_data["patron"],
+                        patron_id=ch_data.get("patron_id"),
+                        char_class=ch_data["char_class"],
+                        description=ch_data["description"],
+                        image_url=ch_data.get("image_url"),
+                        source_locale=ch_data.get("source_locale", "en"),
+                        translations=ch_data.get("translations"),
                     )
-            db.commit()
-            print("Characters seeded.")
-        else:
-            for ch_data in data.get("characters", []):
-                existing_ch = db.query(Character).filter(Character.id == ch_data["id"]).first()
-                if existing_ch:
-                    if not existing_ch.image_url and ch_data.get("image_url"):
-                        existing_ch.image_url = ch_data.get("image_url")
-                    if existing_ch.patron_id is None and ch_data.get("patron_id") is not None:
-                        existing_ch.patron_id = ch_data.get("patron_id")
-            db.commit()
+                )
+            else:
+                existing_ch.name = ch_data["name"]
+                existing_ch.age = ch_data["age"]
+                existing_ch.gender = ch_data["gender"]
+                existing_ch.patron = ch_data["patron"]
+                existing_ch.patron_id = ch_data.get("patron_id")
+                existing_ch.char_class = ch_data["char_class"]
+                existing_ch.description = ch_data["description"]
+                if not existing_ch.image_url and ch_data.get("image_url"):
+                    existing_ch.image_url = ch_data.get("image_url")
+                existing_ch.source_locale = ch_data.get("source_locale", existing_ch.source_locale or "en")
+                if ch_data.get("translations"):
+                    existing_ch.translations = ch_data.get("translations")
+        db.commit()
 
-        # 5. Expeditions
-        if db.query(Expedition).count() == 0:
-            for exp_data in data.get("expeditions", []):
+        # 6. Expeditions (idempotent upsert by ID)
+        for exp_data in data.get("expeditions", []):
+            exp = db.query(Expedition).filter(Expedition.id == exp_data["id"]).first()
+            if not exp:
                 exp = Expedition(
                     id=exp_data["id"],
                     name=exp_data["name"],
@@ -157,38 +201,78 @@ def seed():
                     indigenous_local_perspective=exp_data.get("indigenous_local_perspective"),
                     bibliography_links=exp_data.get("bibliography_links"),
                     patron_id=exp_data.get("patron_id"),
+                    source_locale=exp_data.get("source_locale", "en"),
+                    translations=exp_data.get("translations"),
                 )
-                for stop_id in exp_data.get("intermediate_stop_ids", []):
-                    mid_stop = db.query(Stop).filter(Stop.id == stop_id).first()
-                    if mid_stop:
-                        exp.stops.append(mid_stop)
-
-                for vessel_id in exp_data.get("vessel_ids", []):
-                    vessel = db.query(Vessel).filter(Vessel.id == vessel_id).first()
-                    if vessel:
-                        exp.vessels.append(vessel)
-
                 db.add(exp)
-                db.commit()
+                db.flush()
+            else:
+                exp.name = exp_data["name"]
+                exp.description = exp_data["description"]
+                exp.start_stop_id = exp_data["start_stop_id"]
+                exp.end_stop_id = exp_data["end_stop_id"]
+                exp.crew_size = exp_data["crew_size"]
+                exp.route_geometry = exp_data["route_geometry"]
+                exp.historical_context = exp_data.get("historical_context")
+                exp.primary_source_quote = exp_data.get("primary_source_quote")
+                exp.primary_source_ref = exp_data.get("primary_source_ref")
+                exp.indigenous_local_perspective = exp_data.get("indigenous_local_perspective")
+                exp.bibliography_links = exp_data.get("bibliography_links")
+                exp.patron_id = exp_data.get("patron_id")
+                exp.source_locale = exp_data.get("source_locale", exp.source_locale or "en")
+                if exp_data.get("translations"):
+                    exp.translations = exp_data.get("translations")
 
-                for link in exp_data.get("character_links", []):
+            # Sync intermediate stops idempotently
+            desired_stops = [
+                s for s in (
+                    db.query(Stop).filter(Stop.id == stop_id).first()
+                    for stop_id in exp_data.get("intermediate_stop_ids", [])
+                )
+                if s is not None
+            ]
+            exp.stops = desired_stops
+
+            # Sync vessels idempotently
+            desired_vessels = [
+                v for v in (
+                    db.query(Vessel).filter(Vessel.id == vessel_id).first()
+                    for vessel_id in exp_data.get("vessel_ids", [])
+                )
+                if v is not None
+            ]
+            exp.vessels = desired_vessels
+            db.flush()
+
+            # Sync character links idempotently
+            desired_links = {
+                link["character_id"]: link["role"]
+                for link in exp_data.get("character_links", [])
+            }
+            existing_links = (
+                db.query(ExpeditionCharacter)
+                .filter(ExpeditionCharacter.expedition_id == exp.id)
+                .all()
+            )
+            existing_by_char = {ec.character_id: ec for ec in existing_links}
+            for ec in existing_links:
+                if ec.character_id not in desired_links:
+                    db.delete(ec)
+            for char_id, role in desired_links.items():
+                if char_id in existing_by_char:
+                    existing_by_char[char_id].role = role
+                else:
                     db.add(
                         ExpeditionCharacter(
                             expedition_id=exp.id,
-                            character_id=link["character_id"],
-                            role=link["role"],
+                            character_id=char_id,
+                            role=role,
                         )
                     )
-                db.commit()
-            print("Expeditions seeded from shared/seed-data.json!")
-        else:
-            for exp_data in data.get("expeditions", []):
-                existing_exp = db.query(Expedition).filter(Expedition.id == exp_data["id"]).first()
-                if existing_exp and existing_exp.patron_id is None and exp_data.get("patron_id") is not None:
-                    existing_exp.patron_id = exp_data.get("patron_id")
             db.commit()
-            print("Expeditions already present.")
 
+        _sync_postgres_sequences(db)
+        print("Database seeded idempotently from shared/seed-data.json!")
     finally:
         db.close()
 
