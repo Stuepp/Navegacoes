@@ -22,6 +22,7 @@ interface ExpeditionMapProps {
   onProjectionChange?: (projection: 'globe' | 'mercator') => void;
   playbackCoord?: [number, number] | null;
   flyToTarget?: { longitude: number; latitude: number; zoom?: number; key: number } | null;
+  compareIds?: [number | null, number | null] | null;
 }
 
 interface ActiveStopItem {
@@ -62,6 +63,7 @@ export default function ExpeditionMap({
   onProjectionChange,
   playbackCoord = null,
   flyToTarget = null,
+  compareIds = null,
 }: ExpeditionMapProps) {
   const mapRef = useRef<any>(null);
 
@@ -293,6 +295,9 @@ export default function ExpeditionMap({
 
   const hasSelection = selectedExpeditionId !== null;
   const activeIdExpr = selectedExpeditionId ?? -1;
+  const compareIdA = compareIds?.[0] ?? -1;
+  const compareIdB = compareIds?.[1] ?? -1;
+  const hasCompare = compareIdA !== -1 || compareIdB !== -1;
 
   return (
     <div
@@ -450,9 +455,32 @@ export default function ExpeditionMap({
             id="routes-glow"
             type="line"
             paint={{
-              'line-color': ['case', ['==', ['get', 'id'], activeIdExpr], '#fbbf24', '#d97706'],
-              'line-width': ['case', ['==', ['get', 'id'], activeIdExpr], 11, 7],
-              'line-opacity': hasSelection
+              'line-color': hasCompare
+                ? [
+                    'case',
+                    ['==', ['get', 'id'], compareIdA],
+                    '#fbbf24',
+                    ['==', ['get', 'id'], compareIdB],
+                    '#22d3ee',
+                    '#475569',
+                  ]
+                : ['case', ['==', ['get', 'id'], activeIdExpr], '#fbbf24', '#d97706'],
+              'line-width': hasCompare
+                ? [
+                    'case',
+                    ['any', ['==', ['get', 'id'], compareIdA], ['==', ['get', 'id'], compareIdB]],
+                    11,
+                    5,
+                  ]
+                : ['case', ['==', ['get', 'id'], activeIdExpr], 11, 7],
+              'line-opacity': hasCompare
+                ? [
+                    'case',
+                    ['any', ['==', ['get', 'id'], compareIdA], ['==', ['get', 'id'], compareIdB]],
+                    0.55,
+                    0.08,
+                  ]
+                : hasSelection
                 ? ['case', ['==', ['get', 'id'], activeIdExpr], 0.55, 0.12]
                 : 0.35,
               'line-blur': 3,
@@ -464,13 +492,36 @@ export default function ExpeditionMap({
             id="routes-line"
             type="line"
             paint={{
-              'line-color': hasSelection
+              'line-color': hasCompare
+                ? [
+                    'case',
+                    ['==', ['get', 'id'], compareIdA],
+                    '#fbbf24',
+                    ['==', ['get', 'id'], compareIdB],
+                    '#22d3ee',
+                    '#64748b',
+                  ]
+                : hasSelection
                 ? ['case', ['==', ['get', 'id'], activeIdExpr], '#fbbf24', '#94a3b8']
                 : activeStyleKey === 'dark'
                 ? '#fbbf24'
                 : '#b45309',
-              'line-width': ['case', ['==', ['get', 'id'], activeIdExpr], 4.5, 3.2],
-              'line-opacity': hasSelection
+              'line-width': hasCompare
+                ? [
+                    'case',
+                    ['any', ['==', ['get', 'id'], compareIdA], ['==', ['get', 'id'], compareIdB]],
+                    4.5,
+                    2.2,
+                  ]
+                : ['case', ['==', ['get', 'id'], activeIdExpr], 4.5, 3.2],
+              'line-opacity': hasCompare
+                ? [
+                    'case',
+                    ['any', ['==', ['get', 'id'], compareIdA], ['==', ['get', 'id'], compareIdB]],
+                    1,
+                    0.18,
+                  ]
+                : hasSelection
                 ? ['case', ['==', ['get', 'id'], activeIdExpr], 1, 0.28]
                 : 0.95,
               'line-dasharray': [2, 1.5],

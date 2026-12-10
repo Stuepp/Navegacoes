@@ -16,6 +16,8 @@ interface TopBarProps {
   onToggleProjection?: () => void;
   onToggleClassroomMode?: () => void;
   classroomMode?: boolean;
+  onToggleCompare?: () => void;
+  compareMode?: boolean;
 }
 
 export default function TopBar({
@@ -31,6 +33,8 @@ export default function TopBar({
   onToggleProjection,
   onToggleClassroomMode,
   classroomMode = false,
+  onToggleCompare,
+  compareMode = false,
 }: TopBarProps) {
   return (
     <header className="pointer-events-none fixed top-3 inset-x-3 z-30 flex flex-wrap items-center justify-between gap-2">
@@ -111,6 +115,22 @@ export default function TopBar({
             <span className="hidden md:inline">
               {projection === "globe" ? t.topBar.globeView : t.topBar.flatView}
             </span>
+          </button>
+        )}
+
+        {onToggleCompare && (
+          <button
+            type="button"
+            onClick={onToggleCompare}
+            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
+              compareMode
+                ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
+                : "bg-slate-900/80 text-slate-200 hover:bg-slate-800 border-slate-700/70"
+            }`}
+            title={t.topBar.compare}
+          >
+            <span aria-hidden="true">⚖️</span>
+            <span className="hidden lg:inline">{t.topBar.compare}</span>
           </button>
         )}
 

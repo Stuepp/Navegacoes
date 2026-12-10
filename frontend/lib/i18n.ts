@@ -106,6 +106,19 @@ export interface TranslationDict {
     empty: string;
     clickToFilter: string;
   };
+  compare: {
+    title: string;
+    expeditionA: string;
+    expeditionB: string;
+    selectPlaceholder: string;
+    metric: string;
+    dates: string;
+    duration: string;
+    distance: string;
+    fleet: string;
+    crew: string;
+    stops: string;
+  };
 }
 
 export const translations: Record<Locale, TranslationDict> = {
@@ -213,6 +226,19 @@ export const translations: Record<Locale, TranslationDict> = {
       empty: "Nenhuma outra expedição relacionada encontrada.",
       clickToFilter: "Ver expedições relacionadas",
     },
+    compare: {
+      title: "Comparar Expedições",
+      expeditionA: "Expedição A (Ouro)",
+      expeditionB: "Expedição B (Ciano)",
+      selectPlaceholder: "Selecione uma expedição...",
+      metric: "Métrica",
+      dates: "Datas",
+      duration: "Duração",
+      distance: "Distância",
+      fleet: "Frota",
+      crew: "Tripulação",
+      stops: "Escalas",
+    },
   },
   en: {
     app: {
@@ -317,6 +343,19 @@ export const translations: Record<Locale, TranslationDict> = {
       relatedCount: "{count} related expedition(s)",
       empty: "No related expeditions found.",
       clickToFilter: "View related expeditions",
+    },
+    compare: {
+      title: "Compare Expeditions",
+      expeditionA: "Expedition A (Gold)",
+      expeditionB: "Expedition B (Cyan)",
+      selectPlaceholder: "Select an expedition...",
+      metric: "Metric",
+      dates: "Dates",
+      duration: "Duration",
+      distance: "Distance",
+      fleet: "Fleet",
+      crew: "Crew",
+      stops: "Stops",
     },
   },
 };
