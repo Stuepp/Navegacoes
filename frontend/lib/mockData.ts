@@ -1,13 +1,22 @@
 import seedData from '../../shared/seed-data.json';
-import { Stop, VesselClass, Vessel, Character, Expedition, Patron } from '@/types/api';
+import { Stop, VesselClass, Vessel, Character, Expedition, Patron, EntityTranslations } from '@/types/api';
 
-export const INITIAL_STOPS: Stop[] = seedData.stops;
+export const INITIAL_STOPS: Stop[] = seedData.stops.map((s) => ({
+  ...s,
+  translations: (s.translations ?? null) as EntityTranslations | null,
+}));
 
-export const INITIAL_PATRONS: Patron[] = (seedData as { patrons?: Patron[] }).patrons ?? [];
+export const INITIAL_PATRONS: Patron[] = ((seedData as { patrons?: Patron[] }).patrons ?? []).map((p) => ({
+  ...p,
+  translations: (p.translations ?? null) as EntityTranslations | null,
+}));
 
 const patronById = new Map<number, Patron>(INITIAL_PATRONS.map((p) => [p.id, p]));
 
-export const INITIAL_CLASSES: VesselClass[] = seedData.vessel_classes;
+export const INITIAL_CLASSES: VesselClass[] = seedData.vessel_classes.map((vc) => ({
+  ...vc,
+  translations: (vc.translations ?? null) as EntityTranslations | null,
+}));
 
 const classById = new Map<number, VesselClass>(
   INITIAL_CLASSES.map((vc) => [vc.id, vc])
@@ -20,6 +29,7 @@ export const INITIAL_VESSELS: Vessel[] = seedData.vessels.map((v) => ({
 
 export const INITIAL_CHARACTERS: Character[] = seedData.characters.map((ch) => ({
   ...ch,
+  translations: (ch.translations ?? null) as EntityTranslations | null,
   patron_entity: ch.patron_id ? patronById.get(ch.patron_id) ?? null : null,
 }));
 
@@ -40,9 +50,12 @@ export const INITIAL_EXPEDITIONS: Expedition[] = seedData.expeditions.map((exp) 
   historical_context: exp.historical_context ?? null,
   primary_source_quote: exp.primary_source_quote ?? null,
   primary_source_ref: exp.primary_source_ref ?? null,
+  indigenous_local_perspective: exp.indigenous_local_perspective ?? null,
   bibliography_links: exp.bibliography_links ?? null,
   patron_id: exp.patron_id ?? null,
   patron: exp.patron_id ? patronById.get(exp.patron_id) ?? null : null,
+  source_locale: exp.source_locale ?? 'en',
+  translations: (exp.translations ?? null) as EntityTranslations | null,
   quiz: exp.quiz ?? null,
   start: stopById.get(exp.start_stop_id) ?? INITIAL_STOPS[0],
   end: stopById.get(exp.end_stop_id) ?? INITIAL_STOPS[INITIAL_STOPS.length - 1],

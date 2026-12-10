@@ -2,63 +2,709 @@
   "stops": [
     {
       "id": 1,
-      "location": "Lisbon, Portugal",
+      "location": "Lisbon (Restelo Beach), Portugal",
       "data": "1497-07-08",
-      "description": "Departure from Restelo beach along the Tagus river.",
-      "latitude": 38.7223,
-      "longitude": -9.1393,
-      "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80"
+      "description": "Departure of Vasco da Gama's four-vessel armada from the Restelo beach on the Tagus River after solemn vigil at the Hermitage of Santa Maria de Belém.",
+      "latitude": 38.6956,
+      "longitude": -9.2057,
+      "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Lisboa (Praia do Restelo), Portugal",
+          "description": "Partida da armada de quatro navios de Vasco da Gama da Praia do Restelo, no rio Tejo, após vigília solene na Ermida de Santa Maria de Belém."
+        },
+        "en": {
+          "location": "Lisbon (Restelo Beach), Portugal",
+          "description": "Departure of Vasco da Gama's four-vessel armada from the Restelo beach on the Tagus River after solemn vigil at the Hermitage of Santa Maria de Belém."
+        },
+        "es": {
+          "location": "Lisboa (Playa del Restelo), Portugal",
+          "description": "Salida de la armada de cuatro naves de Vasco da Gama desde la playa del Restelo en el río Tajo, tras la vigilia solemne en la Ermita de Santa María de Belém."
+        }
+      }
     },
     {
       "id": 2,
-      "location": "Cape of Good Hope, South Africa",
-      "data": "1497-11-22",
-      "description": "Rounded the southern tip of Africa after enduring stormy ocean currents.",
-      "latitude": -34.3568,
-      "longitude": 18.474,
-      "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80"
+      "location": "Santiago Island, Cape Verde",
+      "data": "1497-07-27",
+      "description": "Resupply of fresh water, wood, and provisions in the Cape Verde archipelago before entering the open South Atlantic on the wide volta do mar.",
+      "latitude": 14.9167,
+      "longitude": -23.5167,
+      "image_url": "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Ilha de Santiago, Cabo Verde",
+          "description": "Reabastecimento de água doce, lenha e mantimentos no arquipélago de Cabo Verde antes de rumar ao Atlântico Sul na grande volta do mar."
+        },
+        "en": {
+          "location": "Santiago Island, Cape Verde",
+          "description": "Resupply of fresh water, wood, and provisions in the Cape Verde archipelago before entering the open South Atlantic on the wide volta do mar."
+        },
+        "es": {
+          "location": "Isla de Santiago, Cabo Verde",
+          "description": "Reabastecimiento de agua dulce, leña y víveres en el archipiélago de Cabo Verde antes de adentrarse en el Atlántico Sur mediante la volta do mar."
+        }
+      }
     },
     {
       "id": 3,
-      "location": "Calicut, India",
+      "location": "St Helena Bay, South Africa",
+      "data": "1497-11-04",
+      "description": "First African landfall after three months out of sight of land; Vasco da Gama took solar altitude readings with a large wooden astrolabe on shore.",
+      "latitude": -32.755,
+      "longitude": 18.026,
+      "indigenous_local_perspective": "Khoikhoi (Khoekhoe) pastoralists along St Helena Bay engaged in cautious barter with the Portuguese sailors before a misunderstanding over local customs escalated into a brief skirmish—an early sign of the cultural friction surrounding European landings.",
+      "image_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Baía de Santa Helena, África do Sul",
+          "description": "Primeiro desembarque africano após três meses sem avistar terra; Vasco da Gama realizou medições da altura solar com grande astrolábio de madeira em terra firme.",
+          "indigenous_local_perspective": "Pastores Khoikhoi (Khoekhoe) da Baía de Santa Helena iniciaram trocas cautelosas com os marinheiros portugueses até que um mal-entendido sobre costumes locais gerou uma breve escaramuça — prenúncio das tensões culturais nos desembarques europeus."
+        },
+        "en": {
+          "location": "St Helena Bay, South Africa",
+          "description": "First African landfall after three months out of sight of land; Vasco da Gama took solar altitude readings with a large wooden astrolabe on shore.",
+          "indigenous_local_perspective": "Khoikhoi (Khoekhoe) pastoralists along St Helena Bay engaged in cautious barter with the Portuguese sailors before a misunderstanding over local customs escalated into a brief skirmish—an early sign of the cultural friction surrounding European landings."
+        },
+        "es": {
+          "location": "Bahía de Santa Elena, Sudáfrica",
+          "description": "Primer desembarco africano tras tres meses sin avistar tierra; Vasco da Gama midió la altura solar en tierra firme con un gran astrolabio de madera.",
+          "indigenous_local_perspective": "Pastores khoikhoi (khoekhoe) de la bahía de Santa Elena entablaron intercambios cautelosos con los marinos portugueses antes de que un malentendido derivara en una breve escaramuza."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "location": "Cape of Good Hope, South Africa",
+      "data": "1497-11-22",
+      "description": "Doubled the southern tip of Africa after initial headwinds pushed the armada back, entering the waters linking the Atlantic to the Indian Ocean.",
+      "latitude": -34.3568,
+      "longitude": 18.474,
+      "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Cabo da Boa Esperança, África do Sul",
+          "description": "Dobramento do extremo sul da África após ventos contrários iniciais, abrindo a passagem marítima entre o Oceano Atlântico e o Índico."
+        },
+        "en": {
+          "location": "Cape of Good Hope, South Africa",
+          "description": "Doubled the southern tip of Africa after initial headwinds pushed the armada back, entering the waters linking the Atlantic to the Indian Ocean."
+        },
+        "es": {
+          "location": "Cabo de Buena Esperanza, Sudáfrica",
+          "description": "Cruce del extremo sur de África tras vientos contrarios iniciales, accediendo a las aguas que conectan el Atlántico con el océano Índico."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "location": "Angra de São Brás (Mossel Bay), South Africa",
+      "data": "1497-11-25",
+      "description": "Anchorage where the supply ship São Miguel was unloaded and dismantled, provisions were redistributed, and a stone padrão was raised.",
+      "latitude": -34.1833,
+      "longitude": 22.15,
+      "indigenous_local_perspective": "Local Khoikhoi communities traded cattle and ivory for copper bracelets and caps, demonstrating organized coastal exchange networks long before European navigation.",
+      "image_url": "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Angra de São Brás (Mossel Bay), África do Sul",
+          "description": "Ancoradouro onde o navio de mantimentos São Miguel foi descarregado e desmantelado, redistribuindo víveres pela frota e erguendo um padrão de pedra.",
+          "indigenous_local_perspective": "Comunidades Khoikhoi locais negociaram gado e marfim por pulseiras de cobre e barretes, evidenciando redes costeiras de troca já consolidadas."
+        },
+        "en": {
+          "location": "Angra de São Brás (Mossel Bay), South Africa",
+          "description": "Anchorage where the supply ship São Miguel was unloaded and dismantled, provisions were redistributed, and a stone padrão was raised.",
+          "indigenous_local_perspective": "Local Khoikhoi communities traded cattle and ivory for copper bracelets and caps, demonstrating organized coastal exchange networks long before European navigation."
+        },
+        "es": {
+          "location": "Angra de São Brás (Mossel Bay), Sudáfrica",
+          "description": "Fondeadero donde el navío de suministros São Miguel fue descargado y desmantelado, redistribuyendo víveres y erigiendo un padrão de piedra.",
+          "indigenous_local_perspective": "Comunidades khoikhoi locales intercambiaron ganado y marfil por brazaletes de cobre y gorros, reflejando redes comerciales costeras preexistentes."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "location": "Island of Mozambique, Mozambique",
+      "data": "1498-03-02",
+      "description": "Arrival at a prosperous Swahili-Islamic port city integrated into Indian Ocean commerce; first direct encounter with ocean-going dhows carrying gold, spices, and gems.",
+      "latitude": -15.0342,
+      "longitude": 40.7358,
+      "indigenous_local_perspective": "Governed by a Swahili sultanate connected to Kilwa and Arab-Persian sea lanes, local merchants initially mistook the Portuguese for Ottoman-affiliated traders before realizing they were rival Christian Europeans.",
+      "image_url": "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Ilha de Moçambique, Moçambique",
+          "description": "Chegada a um próspero porto suaíli-islâmico integrado ao comércio do Índico; primeiro contato direto com embarcações oceânicas carregadas de ouro, especiarias e pedras preciosas.",
+          "indigenous_local_perspective": "Governada por um sultanato suaíli ligado a Quíloa e às rotas árabe-persas, a elite mercantil local inicialmente confundiu os portugueses com mercadores muçulmanos até descobrir sua origem cristã europeia."
+        },
+        "en": {
+          "location": "Island of Mozambique, Mozambique",
+          "description": "Arrival at a prosperous Swahili-Islamic port city integrated into Indian Ocean commerce; first direct encounter with ocean-going dhows carrying gold, spices, and gems.",
+          "indigenous_local_perspective": "Governed by a Swahili sultanate connected to Kilwa and Arab-Persian sea lanes, local merchants initially mistook the Portuguese for Ottoman-affiliated traders before realizing they were rival Christian Europeans."
+        },
+        "es": {
+          "location": "Isla de Mozambique, Mozambique",
+          "description": "Llegada a un próspero puerto suajili-islámico integrado en el comercio del Índico; primer contacto con embarcaciones que transportaban oro, especias y gemas.",
+          "indigenous_local_perspective": "Gobernada por un sultanato suajili vinculado a Kilwa y las rutas árabe-persas, los mercaderes locales confundieron al principio a los portugueses con comerciantes musulmanes."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "location": "Mombasa, Kenya",
+      "data": "1498-04-07",
+      "description": "Brief, tense anchorage outside the fortified Swahili port of Mombasa; after an attempted night cutting of anchor cables, the fleet sailed north.",
+      "latitude": -4.0435,
+      "longitude": 39.6682,
+      "image_url": "https://images.unsplash.com/photo-1596005554384-d293674c91d7?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Mombaça, Quênia",
+          "description": "Ancoragem breve e tensa diante do porto suaíli fortificado de Mombaça; após uma tentativa noturna de cortar as amarras, a frota seguiu para o norte."
+        },
+        "en": {
+          "location": "Mombasa, Kenya",
+          "description": "Brief, tense anchorage outside the fortified Swahili port of Mombasa; after an attempted night cutting of anchor cables, the fleet sailed north."
+        },
+        "es": {
+          "location": "Mombasa, Kenia",
+          "description": "Fondeo breve y tenso frente al puerto suajili fortificado de Mombasa; tras un intento nocturno de cortar las amarras, la flota zarpó hacia el norte."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "location": "Malindi, Kenya",
+      "data": "1498-04-14",
+      "description": "Crucial diplomatic alliance with the Sultan of Malindi, a rival of Mombasa, who provided fresh supplies and an experienced Indian Ocean monsoon pilot for the crossing to India.",
+      "latitude": -3.2192,
+      "longitude": 40.1169,
+      "indigenous_local_perspective": "The Sultan of Malindi strategically leveraged Portuguese firepower to counterbalance Mombasa's regional dominance, illustrating how African polities actively shaped early European alliances.",
+      "image_url": "https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Melinde, Quênia",
+          "description": "Aliança diplomática decisiva com o Sultão de Melinde, rival de Mombaça, que forneceu víveres e um experiente piloto das monções do Índico para a travessia até a Índia.",
+          "indigenous_local_perspective": "O Sultão de Melinde utilizou estrategicamente o apoio português para equilibrar a rivalidade regional com Mombaça, demonstrando o protagonismo político africano nessas alianças."
+        },
+        "en": {
+          "location": "Malindi, Kenya",
+          "description": "Crucial diplomatic alliance with the Sultan of Malindi, a rival of Mombasa, who provided fresh supplies and an experienced Indian Ocean monsoon pilot for the crossing to India.",
+          "indigenous_local_perspective": "The Sultan of Malindi strategically leveraged Portuguese firepower to counterbalance Mombasa's regional dominance, illustrating how African polities actively shaped early European alliances."
+        },
+        "es": {
+          "location": "Malindi, Kenia",
+          "description": "Alianza diplomática decisiva con el sultán de Malindi, rival de Mombasa, quien proporcionó víveres y un experimentado piloto de los monzones para cruzar hacia la India.",
+          "indigenous_local_perspective": "El sultán de Malindi aprovechó estratégicamente el respaldo portugués para contrarrestar el poder regional de Mombasa."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "location": "Calicut (Kozhikode), India",
       "data": "1498-05-20",
-      "description": "Arrival at the Malabar Coast, pioneering the direct sea route from Europe to India.",
+      "description": "Arrival near Kappad on the Malabar Coast after a 23-day monsoon crossing, establishing the first direct oceanic link between Atlantic Europe and India.",
       "latitude": 11.2588,
       "longitude": 75.7804,
-      "indigenous_local_perspective": "In Kozhikode (Calicut), the Samoothiri (Zamorin) presided over a cosmopolitan Indian Ocean entrepôt where Arab, Gujarati, Tamil, and Chinese merchants traded peacefully under local maritime law. The modest Portuguese gifts were seen by court officials as underwhelming compared to regional luxury trade, foreshadowing tensions over armed trade monopolies.",
-      "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=800&q=80"
+      "indigenous_local_perspective": "In Kozhikode, the Samoothiri (Zamorin) presided over a cosmopolitan Indian Ocean entrepôt where Arab, Gujarati, Tamil, and Chinese merchants traded under local maritime law. The modest Portuguese gifts were seen by court officials as underwhelming compared to regional luxury trade.",
+      "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Calecute (Kozhikode), Índia",
+          "description": "Chegada próxima a Kappad, na Costa do Malabar, após 23 dias de travessia com os ventos da monção, inaugurando a ligação marítima direta entre a Europa e a Índia.",
+          "indigenous_local_perspective": "Em Kozhikode, o Samorim (Samoothiri) governava um entreposto cosmopolita onde mercadores árabes, gujaratis, tâmeis e chineses negociavam sob leis marítimas locais; os presentes portugueses modestos causaram estranheza diante do luxo comercial asiático."
+        },
+        "en": {
+          "location": "Calicut (Kozhikode), India",
+          "description": "Arrival near Kappad on the Malabar Coast after a 23-day monsoon crossing, establishing the first direct oceanic link between Atlantic Europe and India.",
+          "indigenous_local_perspective": "In Kozhikode, the Samoothiri (Zamorin) presided over a cosmopolitan Indian Ocean entrepôt where Arab, Gujarati, Tamil, and Chinese merchants traded under local maritime law. The modest Portuguese gifts were seen by court officials as underwhelming compared to regional luxury trade."
+        },
+        "es": {
+          "location": "Calicut (Kozhikode), India",
+          "description": "Llegada cerca de Kappad, en la costa de Malabar, tras 23 días de travesía monzónica, estableciendo la primera ruta marítima directa entre Europa y la India.",
+          "indigenous_local_perspective": "En Kozhikode, el Samoothiri (Zamorín) gobernaba un emporio cosmopolita donde comerciantes árabes, gujaratíes, tamiles y chinos operaban bajo leyes locales."
+        }
+      }
+    },
+    {
+      "id": 10,
+      "location": "Anjediva Island, India",
+      "data": "1498-09-20",
+      "description": "Sheltered anchorage south of Goa where the surviving ships were careened and repaired before the arduous return crossing against unfavorable winds.",
+      "latitude": 14.7564,
+      "longitude": 74.1114,
+      "image_url": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Ilha de Angediva, Índia",
+          "description": "Ancoradouro abrigado ao sul de Goa onde as embarcações foram querenadas e reparadas antes da longa e difícil travessia de retorno."
+        },
+        "en": {
+          "location": "Anjediva Island, India",
+          "description": "Sheltered anchorage south of Goa where the surviving ships were careened and repaired before the arduous return crossing against unfavorable winds."
+        },
+        "es": {
+          "location": "Isla de Anjediva, India",
+          "description": "Fondeadero resguardado al sur de Goa donde las naves fueron carenadas y reparadas antes del arduo viaje de regreso."
+        }
+      }
+    },
+    {
+      "id": 11,
+      "location": "Return to Lisbon (Restelo), Portugal",
+      "data": "1499-09-09",
+      "description": "Completion of the round-trip voyage: Nicolau Coelho arrived first in Bérrio on 10 July 1499, and Vasco da Gama entered Lisbon on 9 September after burying his brother Paulo da Gama in Terceira.",
+      "latitude": 38.6956,
+      "longitude": -9.2057,
+      "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Retorno a Lisboa (Restelo), Portugal",
+          "description": "Conclusão da viagem de ida e volta: Nicolau Coelho chegou primeiro na caravela Bérrio em 10 de julho de 1499, e Vasco da Gama regressou em 9 de setembro após sepultar o irmão Paulo da Gama na Ilha Terceira."
+        },
+        "en": {
+          "location": "Return to Lisbon (Restelo), Portugal",
+          "description": "Completion of the round-trip voyage: Nicolau Coelho arrived first in Bérrio on 10 July 1499, and Vasco da Gama entered Lisbon on 9 September after burying his brother Paulo da Gama in Terceira."
+        },
+        "es": {
+          "location": "Regreso a Lisboa (Restelo), Portugal",
+          "description": "Culminación del viaje de ida y vuelta: Nicolau Coelho arribó primero en el Bérrio el 10 de julio de 1499 y Vasco da Gama entró en Lisboa el 9 de septiembre tras sepultar a Paulo da Gama en Terceira."
+        }
+      }
+    },
+    {
+      "id": 12,
+      "location": "Lisbon (Restelo Beach), Portugal",
+      "data": "1500-03-09",
+      "description": "Departure of Pedro Álvares Cabral's 13-vessel armada (approx. 1,200–1,500 men), the largest Portuguese fleet dispatched to India to establish commercial factories.",
+      "latitude": 38.6956,
+      "longitude": -9.2057,
+      "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Lisboa (Praia do Restelo), Portugal",
+          "description": "Partida da armada de 13 embarcações de Pedro Álvares Cabral (cerca de 1.200 a 1.500 homens), a maior frota enviada por Portugal para consolidar feitorias na Índia."
+        },
+        "en": {
+          "location": "Lisbon (Restelo Beach), Portugal",
+          "description": "Departure of Pedro Álvares Cabral's 13-vessel armada (approx. 1,200–1,500 men), the largest Portuguese fleet dispatched to India to establish commercial factories."
+        },
+        "es": {
+          "location": "Lisboa (Playa del Restelo), Portugal",
+          "description": "Salida de la armada de 13 naves de Pedro Álvares Cabral (unos 1.200–1.500 hombres), la mayor flota portuguesa enviada a la India para establecer factorías comerciales."
+        }
+      }
+    },
+    {
+      "id": 13,
+      "location": "São Nicolau Island, Cape Verde",
+      "data": "1500-03-22",
+      "description": "Passage through the Cape Verde archipelago where Vasco de Ataíde's nau vanished from the fleet without trace before the westward Atlantic arc.",
+      "latitude": 16.6167,
+      "longitude": -24.2667,
+      "image_url": "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Ilha de São Nicolau, Cabo Verde",
+          "description": "Passagem pelo arquipélago de Cabo Verde, onde a nau de Vasco de Ataíde se extraviou da frota sem deixar vestígios antes da grande curva atlântica para oeste."
+        },
+        "en": {
+          "location": "São Nicolau Island, Cape Verde",
+          "description": "Passage through the Cape Verde archipelago where Vasco de Ataíde's nau vanished from the fleet without trace before the westward Atlantic arc."
+        },
+        "es": {
+          "location": "Isla de São Nicolau, Cabo Verde",
+          "description": "Paso por el archipiélago de Cabo Verde, donde la nao de Vasco de Ataíde desapareció de la flota antes del amplio arco hacia el Atlántico occidental."
+        }
+      }
+    },
+    {
+      "id": 14,
+      "location": "Monte Pascoal / Porto Seguro (Baía Cabrália), Brazil",
+      "data": "1500-04-22",
+      "description": "Sighting of Monte Pascoal and anchorage at Baía Cabrália; Pero Vaz de Caminha wrote his famous letter to King Manuel I while Gaspar de Lemos sailed back to Lisbon with the news.",
+      "latitude": -16.36,
+      "longitude": -39.01,
+      "indigenous_local_perspective": "The Tupiniquim peoples inhabited the coastal forests of southern Bahia in organized villages with sophisticated knowledge of brazilwood, agriculture, and coastal navigation. Their peaceful curiosity and exchange with the newcomers were recorded in detail by Caminha before later colonial displacement.",
+      "image_url": "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Monte Pascoal / Porto Seguro (Baía Cabrália), Brasil",
+          "description": "Avistamento do Monte Pascoal e fundeio na Baía Cabrália; Pero Vaz de Caminha redigiu sua célebre carta a D. Manuel I enquanto o navio de mantimentos de Gaspar de Lemos retornava a Lisboa.",
+          "indigenous_local_perspective": "Os povos Tupiniquim habitavam a costa sul da Bahia em aldeias organizadas, dominando a agricultura, o pau-brasil e a navegação costeira. Seu contato inicial e trocas com os portugueses foram registrados por Caminha antes da posterior colonização."
+        },
+        "en": {
+          "location": "Monte Pascoal / Porto Seguro (Baía Cabrália), Brazil",
+          "description": "Sighting of Monte Pascoal and anchorage at Baía Cabrália; Pero Vaz de Caminha wrote his famous letter to King Manuel I while Gaspar de Lemos sailed back to Lisbon with the news.",
+          "indigenous_local_perspective": "The Tupiniquim peoples inhabited the coastal forests of southern Bahia in organized villages with sophisticated knowledge of brazilwood, agriculture, and coastal navigation. Their peaceful curiosity and exchange with the newcomers were recorded in detail by Caminha before later colonial displacement."
+        },
+        "es": {
+          "location": "Monte Pascoal / Porto Seguro (Bahía Cabrália), Brasil",
+          "description": "Avistamiento del Monte Pascoal y fondeo en Bahía Cabrália; Pero Vaz de Caminha redactó su célebre carta al rey Manuel I mientras Gaspar de Lemos regresaba a Lisboa con la noticia.",
+          "indigenous_local_perspective": "Los pueblos tupiniquim habitaban el litoral sur de Bahía en aldeas organizadas con profundo conocimiento agrícola y marítimo."
+        }
+      }
+    },
+    {
+      "id": 15,
+      "location": "Cape of Good Hope (May Storm), South Africa",
+      "data": "1500-05-24",
+      "description": "Violent southern Atlantic tempest that sank four vessels of Cabral's fleet, claiming the life of Bartolomeu Dias, the first European to round the Cape in 1488.",
+      "latitude": -34.8,
+      "longitude": 18.5,
+      "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Cabo da Boa Esperança (Tempestade de Maio), África do Sul",
+          "description": "Violenta tempestade no Atlântico Sul que afundou quatro navios da armada de Cabral, vitimando Bartolomeu Dias, o primeiro navegador europeu a dobrar o Cabo em 1488."
+        },
+        "en": {
+          "location": "Cape of Good Hope (May Storm), South Africa",
+          "description": "Violent southern Atlantic tempest that sank four vessels of Cabral's fleet, claiming the life of Bartolomeu Dias, the first European to round the Cape in 1488."
+        },
+        "es": {
+          "location": "Cabo de Buena Esperanza (Tormenta de Mayo), Sudáfrica",
+          "description": "Violenta tempestad en el Atlántico Sur que hundió cuatro naves de la armada de Cabral, cobrando la vida de Bartolomeu Dias."
+        }
+      }
+    },
+    {
+      "id": 16,
+      "location": "Island of Mozambique, Mozambique",
+      "data": "1500-07-20",
+      "description": "Regrouping point for the battered ships that survived the Cape storm before ascending the Swahili coast.",
+      "latitude": -15.0342,
+      "longitude": 40.7358,
+      "image_url": "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Ilha de Moçambique, Moçambique",
+          "description": "Ponto de reagrupamento dos navios avariados que sobreviveram à tempestade do Cabo antes de subir a costa suaíli."
+        },
+        "en": {
+          "location": "Island of Mozambique, Mozambique",
+          "description": "Regrouping point for the battered ships that survived the Cape storm before ascending the Swahili coast."
+        },
+        "es": {
+          "location": "Isla de Mozambique, Mozambique",
+          "description": "Punto de reagrupamiento de las naves sobrevivientes a la tormenta del Cabo antes de remontar la costa suajili."
+        }
+      }
+    },
+    {
+      "id": 17,
+      "location": "Kilwa (Quíloa), Tanzania",
+      "data": "1500-07-26",
+      "description": "Diplomatic and commercial negotiations with the Emir of Kilwa Kisiwani, a major gold-trading hub on the East African coast.",
+      "latitude": -8.96,
+      "longitude": 39.5,
+      "image_url": "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Quíloa (Kilwa), Tanzânia",
+          "description": "Negociações diplomáticas e comerciais com o Emir de Kilwa Kisiwani, um dos principais centros do comércio de ouro na África Oriental."
+        },
+        "en": {
+          "location": "Kilwa (Quíloa), Tanzania",
+          "description": "Diplomatic and commercial negotiations with the Emir of Kilwa Kisiwani, a major gold-trading hub on the East African coast."
+        },
+        "es": {
+          "location": "Kilwa (Quíloa), Tanzania",
+          "description": "Negociaciones diplomáticas y comerciales con el emir de Kilwa Kisiwani, gran centro del comercio de oro en África oriental."
+        }
+      }
+    },
+    {
+      "id": 18,
+      "location": "Malindi, Kenya",
+      "data": "1500-08-02",
+      "description": "Renewal of the alliance with the Sultan of Malindi and onboarding of Gujarati pilots for the monsoon passage across the Arabian Sea.",
+      "latitude": -3.2192,
+      "longitude": 40.1169,
+      "image_url": "https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Melinde, Quênia",
+          "description": "Renovação da aliança com o Sultão de Melinde e embarque de pilotos gujaratis para a travessia das monções pelo Mar Arábico."
+        },
+        "en": {
+          "location": "Malindi, Kenya",
+          "description": "Renewal of the alliance with the Sultan of Malindi and onboarding of Gujarati pilots for the monsoon passage across the Arabian Sea."
+        },
+        "es": {
+          "location": "Malindi, Kenia",
+          "description": "Renovación de la alianza con el sultán de Malindi y embarque de pilotos gujaratíes para cruzar el mar Arábigo."
+        }
+      }
+    },
+    {
+      "id": 19,
+      "location": "Anjediva Island, India",
+      "data": "1500-08-22",
+      "description": "Final staging anchorage on the western Indian coast where crews prepared for formal trade negotiations in Calicut.",
+      "latitude": 14.7564,
+      "longitude": 74.1114,
+      "image_url": "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Ilha de Angediva, Índia",
+          "description": "Escala final de preparação na costa ocidental indiana antes da entrada formal em Calecute."
+        },
+        "en": {
+          "location": "Anjediva Island, India",
+          "description": "Final staging anchorage on the western Indian coast where crews prepared for formal trade negotiations in Calicut."
+        },
+        "es": {
+          "location": "Isla de Anjediva, India",
+          "description": "Escala final de preparación en la costa occidental india antes de las negociaciones en Calicut."
+        }
+      }
+    },
+    {
+      "id": 20,
+      "location": "Calicut (Kozhikode), India",
+      "data": "1500-09-13",
+      "description": "Establishment of a Portuguese trading factory under Aires Correia; commercial disputes with Arab-Pardesi guilds escalated into a fatal attack on the factory in December 1500 and Cabral's naval bombardment of the port.",
+      "latitude": 11.2588,
+      "longitude": 75.7804,
+      "indigenous_local_perspective": "Established Muslim and local Malabar merchants viewed Portuguese armed demands for exclusive pepper access as a direct threat to centuries-old free-port rules upheld by the Zamorin.",
+      "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Calecute (Kozhikode), Índia",
+          "description": "Instalação de feitoria portuguesa sob comando de Aires Correia; disputas comerciais com mercadores árabes-pardesis culminaram no ataque à feitoria em dezembro de 1500 e no bombardeio naval ordenado por Cabral.",
+          "indigenous_local_perspective": "Mercadores locais e muçulmanos do Malabar encararam a exigência armada portuguesa por exclusividade na pimenta como ruptura direta das regras de porto livre defendidas pelo Samorim."
+        },
+        "en": {
+          "location": "Calicut (Kozhikode), India",
+          "description": "Establishment of a Portuguese trading factory under Aires Correia; commercial disputes with Arab-Pardesi guilds escalated into a fatal attack on the factory in December 1500 and Cabral's naval bombardment of the port.",
+          "indigenous_local_perspective": "Established Muslim and local Malabar merchants viewed Portuguese armed demands for exclusive pepper access as a direct threat to centuries-old free-port rules upheld by the Zamorin."
+        },
+        "es": {
+          "location": "Calicut (Kozhikode), India",
+          "description": "Instalación de una factoría portuguesa bajo Aires Correia; las tensiones comerciales derivaron en el ataque a la factoría en diciembre de 1500 y el bombardeo del puerto.",
+          "indigenous_local_perspective": "Los mercaderes locales y árabes vieron las exigencias armadas portuguesas como una amenaza directa al comercio libre del Zamorín."
+        }
+      }
+    },
+    {
+      "id": 21,
+      "location": "Cochin (Kochi), India",
+      "data": "1500-12-24",
+      "description": "Strategic alliance with the Raja of Cochin (Unni Goda Varma), rival to Calicut, securing abundant cargoes of black pepper, cinnamon, and ginger.",
+      "latitude": 9.9312,
+      "longitude": 76.2673,
+      "indigenous_local_perspective": "The Kingdom of Cochin, long subordinate to Calicut's hegemony, welcomed the Portuguese alliance to assert political autonomy and become the primary Malabar spice hub.",
+      "image_url": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Cochim (Kochi), Índia",
+          "description": "Aliança estratégica com o Rajá de Cochim (Unni Goda Varma), rival de Calecute, garantindo grande carregamento de pimenta-do-reino, canela e gengibre.",
+          "indigenous_local_perspective": "O Reino de Cochim, antes subordinado à hegemonia de Calecute, aproveitou a aliança portuguesa para afirmar sua autonomia política e tornar-se o principal polo de especiarias do Malabar."
+        },
+        "en": {
+          "location": "Cochin (Kochi), India",
+          "description": "Strategic alliance with the Raja of Cochin (Unni Goda Varma), rival to Calicut, securing abundant cargoes of black pepper, cinnamon, and ginger.",
+          "indigenous_local_perspective": "The Kingdom of Cochin, long subordinate to Calicut's hegemony, welcomed the Portuguese alliance to assert political autonomy and become the primary Malabar spice hub."
+        },
+        "es": {
+          "location": "Cochín (Kochi), India",
+          "description": "Alianza estratégica con el rajá de Cochín, rival de Calicut, asegurando abundantes cargamentos de pimienta, canela y jengibre.",
+          "indigenous_local_perspective": "El Reino de Cochín aprovechó la alianza portuguesa para afirmar su autonomía política frente a Calicut."
+        }
+      }
+    },
+    {
+      "id": 22,
+      "location": "Cannanore (Kannur), India",
+      "data": "1501-01-15",
+      "description": "Complementary loading of ginger and spices at the invitation of the Kolathiri Raja of Cannanore before departing across the Indian Ocean.",
+      "latitude": 11.8745,
+      "longitude": 75.3704,
+      "image_url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Cananor (Kannur), Índia",
+          "description": "Carga complementar de gengibre e especiarias a convite do Rajá de Cananor antes da travessia de retorno pelo Índico."
+        },
+        "en": {
+          "location": "Cannanore (Kannur), India",
+          "description": "Complementary loading of ginger and spices at the invitation of the Kolathiri Raja of Cannanore before departing across the Indian Ocean."
+        },
+        "es": {
+          "location": "Cananor (Kannur), India",
+          "description": "Carga complementaria de jengibre y especias por invitación del rajá de Cananor antes de iniciar el regreso."
+        }
+      }
+    },
+    {
+      "id": 23,
+      "location": "Return to Lisbon (Restelo), Portugal",
+      "data": "1501-07-21",
+      "description": "Return of the surviving fleet to the Tagus: the caravel Anunciada arrived on 23 June 1501, followed by Cabral's flagship on 21 July with immense spice wealth despite heavy ship losses.",
+      "latitude": 38.6956,
+      "longitude": -9.2057,
+      "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "location": "Retorno a Lisboa (Restelo), Portugal",
+          "description": "Regresso dos navios sobreviventes ao Tejo: a nau Anunciada chegou em 23 de junho de 1501 e a capitânia de Cabral em 21 de julho, com valiosa carga de especiarias apesar das perdas."
+        },
+        "en": {
+          "location": "Return to Lisbon (Restelo), Portugal",
+          "description": "Return of the surviving fleet to the Tagus: the caravel Anunciada arrived on 23 June 1501, followed by Cabral's flagship on 21 July with immense spice wealth despite heavy ship losses."
+        },
+        "es": {
+          "location": "Regreso a Lisboa (Restelo), Portugal",
+          "description": "Retorno de la flota sobreviviente al Tajo: la nao Anunciada arribó el 23 de junio de 1501 y la capitana de Cabral el 21 de julio."
+        }
+      }
     }
   ],
   "vessel_classes": [
     {
       "id": 1,
       "name": "Nau (Carrack)",
-      "size": "Large (100–120 tons)",
-      "description": "Sturdy oceanic cargo and flag vessels designed for high-seas navigation.",
-      "model_3d": "/models/nau.glb"
+      "size": "Large (100–250 tons)",
+      "description": "Sturdy oceanic flagship and cargo vessels with square-rigged sails designed for long-range spice voyages.",
+      "model_3d": "/models/nau.glb",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Nau",
+          "size": "Grande porte (100–250 tonéis)",
+          "description": "Embarcação oceânica robusta de velas quadradas, usada como capitânia e cargueiro nas longas rotas das especiarias."
+        },
+        "en": {
+          "name": "Nau (Carrack)",
+          "size": "Large (100–250 tons)",
+          "description": "Sturdy oceanic flagship and cargo vessels with square-rigged sails designed for long-range spice voyages."
+        },
+        "es": {
+          "name": "Nao",
+          "size": "Gran porte (100–250 toneladas)",
+          "description": "Robusta embarcación oceánica de velas cuadradas empleada como capitana y buque de carga en las rutas de las especias."
+        }
+      }
     },
     {
       "id": 2,
       "name": "Caravela Redonda",
-      "size": "Medium (50–70 tons)",
-      "description": "Fast, agile exploration vessels with lateen sails capable of sailing close to the wind.",
-      "model_3d": "/models/berrio.glb"
+      "size": "Medium (50–80 tons)",
+      "description": "Fast, agile exploration and scouting vessel combining square and lateen rigging to sail close to the wind.",
+      "model_3d": "/models/berrio.glb",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Caravela Redonda",
+          "size": "Médio porte (50–80 tonéis)",
+          "description": "Embarcação ágil de exploração e reconhecimento que combinava pano redondo e latino para bolinar contra ventos contrários."
+        },
+        "en": {
+          "name": "Caravela Redonda",
+          "size": "Medium (50–80 tons)",
+          "description": "Fast, agile exploration and scouting vessel combining square and lateen rigging to sail close to the wind."
+        },
+        "es": {
+          "name": "Carabela Redonda",
+          "size": "Mediano porte (50–80 toneladas)",
+          "description": "Ágil embarcación de exploración que combinaba velas cuadradas y latinas para navegar contra el viento."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Navio de Mantimentos (Supply Ship)",
+      "size": "Heavy Support (150–200 tons)",
+      "description": "Auxiliary supply vessel carrying extra water, biscuit, rigging, and provisions for deep-ocean crossings before planned dismantling.",
+      "model_3d": "/models/nau.glb",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Navio de Mantimentos",
+          "size": "Apoio pesado (150–200 tonéis)",
+          "description": "Embarcação auxiliar destinada ao transporte de água, biscoito, cordame e víveres nas travessias oceânicas."
+        },
+        "en": {
+          "name": "Navio de Mantimentos (Supply Ship)",
+          "size": "Heavy Support (150–200 tons)",
+          "description": "Auxiliary supply vessel carrying extra water, biscuit, rigging, and provisions for deep-ocean crossings before planned dismantling."
+        },
+        "es": {
+          "name": "Navío de Suministros",
+          "size": "Apoyo pesado (150–200 toneladas)",
+          "description": "Buque auxiliar encargado de transportar agua, bizcocho, jarcia y víveres en las travesías oceánicas."
+        }
+      }
     }
   ],
   "vessels": [
     { "id": 1, "name": "São Gabriel", "vessel_class_id": 1 },
     { "id": 2, "name": "São Rafael", "vessel_class_id": 1 },
-    { "id": 3, "name": "Bérrio", "vessel_class_id": 2 }
+    { "id": 3, "name": "Bérrio", "vessel_class_id": 2 },
+    { "id": 4, "name": "São Miguel", "vessel_class_id": 3 },
+    { "id": 5, "name": "Nau Capitânia (Cabral)", "vessel_class_id": 1 },
+    { "id": 6, "name": "Anunciada", "vessel_class_id": 1 },
+    { "id": 7, "name": "São Pedro", "vessel_class_id": 2 },
+    { "id": 8, "name": "El-Rei", "vessel_class_id": 1 }
   ],
   "patrons": [
     {
       "id": 1,
-      "name": "D. Manuel I",
+      "name": "D. Manuel I of Portugal",
       "title": "King of Portugal and the Algarves",
       "kingdom_or_institution": "Kingdom of Portugal",
       "era": "1495–1521",
-      "description": "Monarch of Portugal who financed and commissioned the maritime expeditions to India (1497) and Brazil (1500), transforming Lisbon into the center of global spice trade.",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png/480px-D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png"
+      "description": "Known as 'The Fortunate', King Manuel I financed and commissioned both Vasco da Gama's 1497 voyage to India and Pedro Álvares Cabral's 1500 armada, transforming Lisbon into Europe's maritime spice metropolis.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png/480px-D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "D. Manuel I de Portugal",
+          "title": "Rei de Portugal e dos Algarves",
+          "kingdom_or_institution": "Reino de Portugal",
+          "era": "1495–1521",
+          "description": "Cognominado 'O Venturoso', D. Manuel I financiou e comissionou a viagem de Vasco da Gama à Índia (1497) e a armada de Pedro Álvares Cabral (1500), transformando Lisboa no centro europeu do comércio de especiarias."
+        },
+        "en": {
+          "name": "D. Manuel I of Portugal",
+          "title": "King of Portugal and the Algarves",
+          "kingdom_or_institution": "Kingdom of Portugal",
+          "era": "1495–1521",
+          "description": "Known as 'The Fortunate', King Manuel I financed and commissioned both Vasco da Gama's 1497 voyage to India and Pedro Álvares Cabral's 1500 armada, transforming Lisbon into Europe's maritime spice metropolis."
+        },
+        "es": {
+          "name": "Manuel I de Portugal",
+          "title": "Rey de Portugal y los Algarves",
+          "kingdom_or_institution": "Reino de Portugal",
+          "era": "1495–1521",
+          "description": "Conocido como 'El Afortunado', el rey Manuel I financió las expediciones de Vasco da Gama (1497) y Pedro Álvares Cabral (1500), convirtiendo a Lisboa en la metrópoli europea de las especias."
+        }
+      }
     }
   ],
   "characters": [
@@ -67,81 +713,316 @@
       "name": "Vasco da Gama",
       "age": 38,
       "gender": "Male",
-      "patron": "King Manuel I",
+      "patron": "D. Manuel I of Portugal",
       "patron_id": 1,
-      "char_class": "Navigator & Explorer",
-      "description": "Commander of the pioneering Portuguese armada to India. Born in Sines, he was appointed by King Manuel I to discover the maritime route to the spices of the East.",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Vasco_da_Gama_-_1838.png/480px-Vasco_da_Gama_-_1838.png"
+      "char_class": "Armada Commander & Navigator",
+      "description": "Commander of the 1497–1499 expedition that opened the direct Cape Route between Europe and India, later named Admiral of the Indian Seas.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Vasco_da_Gama_-_1838.png/480px-Vasco_da_Gama_-_1838.png",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Vasco da Gama",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Capitão-Mor e Navegador",
+          "description": "Comandante da expedição de 1497–1499 que inaugurou a Rota do Cabo entre a Europa e a Índia, posteriormente agraciado com o título de Almirante dos Mares da Índia."
+        },
+        "en": {
+          "name": "Vasco da Gama",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Armada Commander & Navigator",
+          "description": "Commander of the 1497–1499 expedition that opened the direct Cape Route between Europe and India, later named Admiral of the Indian Seas."
+        },
+        "es": {
+          "name": "Vasco da Gama",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Capitán Mayor y Navegante",
+          "description": "Comandante de la expedición de 1497–1499 que abrió la ruta directa del Cabo entre Europa y la India."
+        }
+      }
     },
     {
       "id": 2,
       "name": "Paulo da Gama",
       "age": 40,
       "gender": "Male",
-      "patron": "King Manuel I",
+      "patron": "D. Manuel I of Portugal",
       "patron_id": 1,
       "char_class": "Captain",
-      "description": "Older brother of Vasco da Gama, captained the São Rafael. Beloved by the sailors for his gentle leadership, he fell ill on the return journey.",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vasco_da_Gama_dictating_his_will.jpg/480px-Vasco_da_Gama_dictating_his_will.jpg"
+      "description": "Older brother of Vasco da Gama and captain of the São Rafael. Remembered in the Roteiro for his steady diplomacy with the crew, he died in Terceira on the return voyage.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vasco_da_Gama_dictating_his_will.jpg/480px-Vasco_da_Gama_dictating_his_will.jpg",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Paulo da Gama",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Capitão",
+          "description": "Irmão mais velho de Vasco da Gama e capitão da nau São Rafael. Lembrado no Roteiro pela conciliação junto à tripulação, faleceu na Ilha Terceira durante o retorno."
+        },
+        "en": {
+          "name": "Paulo da Gama",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Captain",
+          "description": "Older brother of Vasco da Gama and captain of the São Rafael. Remembered in the Roteiro for his steady diplomacy with the crew, he died in Terceira on the return voyage."
+        },
+        "es": {
+          "name": "Paulo da Gama",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Capitán",
+          "description": "Hermano mayor de Vasco da Gama y capitán de la nao São Rafael. Falleció en la isla Terceira durante el viaje de regreso."
+        }
+      }
     },
     {
       "id": 3,
       "name": "Nicolau Coelho",
       "age": 35,
       "gender": "Male",
-      "patron": "King Manuel I",
+      "patron": "D. Manuel I of Portugal",
       "patron_id": 1,
-      "char_class": "Pilot & Captain",
-      "description": "Experienced navigator, captained the caravel Bérrio and was the first to return to Lisbon with news of India.",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pedro_%C3%81lvares_Cabral_-_1903.png/480px-Pedro_%C3%81lvares_Cabral_-_1903.png"
+      "char_class": "Navigator & Captain",
+      "description": "Veteran commander who captained the caravel Bérrio in 1497–1499 (first to reach Lisbon with news of India) and commanded a ship in Cabral's 1500 armada, leading the first shore contact in Brazil.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pedro_%C3%81lvares_Cabral_-_1903.png/480px-Pedro_%C3%81lvares_Cabral_-_1903.png",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Nicolau Coelho",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Navegador e Capitão",
+          "description": "Capitão veterano que comandou a caravela Bérrio em 1497–1499 (primeiro a retornar a Lisboa com notícias da Índia) e integrou a armada de Cabral em 1500, liderando o primeiro contato em terra no Brasil."
+        },
+        "en": {
+          "name": "Nicolau Coelho",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Navigator & Captain",
+          "description": "Veteran commander who captained the caravel Bérrio in 1497–1499 (first to reach Lisbon with news of India) and commanded a ship in Cabral's 1500 armada, leading the first shore contact in Brazil."
+        },
+        "es": {
+          "name": "Nicolau Coelho",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Navegante y Capitán",
+          "description": "Veterano capitán que mandó la carabela Bérrio en 1497–1499 y participó en la armada de Cabral de 1500, dirigiendo el primer contacto en tierra en Brasil."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Pedro Álvares Cabral",
+      "age": 33,
+      "gender": "Male",
+      "patron": "D. Manuel I of Portugal",
+      "patron_id": 1,
+      "char_class": "Armada Commander",
+      "description": "Nobleman appointed Capitão-Mor of the 1500 India Armada, credited with the official Portuguese landing in Brazil (Terra de Vera Cruz) before sailing to Calicut and Cochin.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pedro_%C3%81lvares_Cabral_-_1903.png/480px-Pedro_%C3%81lvares_Cabral_-_1903.png",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Pedro Álvares Cabral",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Capitão-Mor da Armada",
+          "description": "Fidalgo nomeado Capitão-Mor da Armada da Índia de 1500, responsável pela chegada oficial portuguesa ao Brasil (Terra de Vera Cruz) e pelo estabelecimento de alianças em Cochim."
+        },
+        "en": {
+          "name": "Pedro Álvares Cabral",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Armada Commander",
+          "description": "Nobleman appointed Capitão-Mor of the 1500 India Armada, credited with the official Portuguese landing in Brazil (Terra de Vera Cruz) before sailing to Calicut and Cochin."
+        },
+        "es": {
+          "name": "Pedro Álvares Cabral",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Capitán Mayor de la Armada",
+          "description": "Noble nombrado Capitán Mayor de la Armada de la India de 1500, protagonista del desembarco portugués en Brasil y de la alianza con Cochín."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Bartolomeu Dias",
+      "age": 49,
+      "gender": "Male",
+      "patron": "D. Manuel I of Portugal",
+      "patron_id": 1,
+      "char_class": "Navigator & Captain",
+      "description": "Pioneer who first rounded the Cape of Good Hope in 1488; sailed as a captain in Cabral's 1500 armada and perished when four ships sank in the May storm off the Cape.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Bartolomeu_Dias_-_1904.png/480px-Bartolomeu_Dias_-_1904.png",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Bartolomeu Dias",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Navegador e Capitão",
+          "description": "Pioneiro que dobrou o Cabo da Boa Esperança em 1488; integrou a armada de Cabral em 1500 como capitão e pereceu no naufrágio de quatro navios durante a tempestade de maio."
+        },
+        "en": {
+          "name": "Bartolomeu Dias",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Navigator & Captain",
+          "description": "Pioneer who first rounded the Cape of Good Hope in 1488; sailed as a captain in Cabral's 1500 armada and perished when four ships sank in the May storm off the Cape."
+        },
+        "es": {
+          "name": "Bartolomeu Dias",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Navegante y Capitán",
+          "description": "Pionero que dobló el Cabo de Buena Esperanza en 1488; navegó en la armada de Cabral de 1500 y pereció en la tormenta de mayo frente al Cabo."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Pero Vaz de Caminha",
+      "age": 50,
+      "gender": "Male",
+      "patron": "D. Manuel I of Portugal",
+      "patron_id": 1,
+      "char_class": "Fleet Scribe",
+      "description": "Royal scribe aboard Cabral's fleet who authored the Carta a El-Rei D. Manuel (1 May 1500), the foundational ethnographic and historical document of early Brazil.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Carta_de_Pero_Vaz_de_Caminha_1500.jpg/480px-Carta_de_Pero_Vaz_de_Caminha_1500.jpg",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Pero Vaz de Caminha",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Escrivão da Armada",
+          "description": "Escrivão régio na frota de Cabral e autor da Carta a El-Rei D. Manuel (1º de maio de 1500), documento fundador da historiografia sobre o Brasil."
+        },
+        "en": {
+          "name": "Pero Vaz de Caminha",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Fleet Scribe",
+          "description": "Royal scribe aboard Cabral's fleet who authored the Carta a El-Rei D. Manuel (1 May 1500), the foundational ethnographic and historical document of early Brazil."
+        },
+        "es": {
+          "name": "Pero Vaz de Caminha",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Escribano de la Armada",
+          "description": "Escribano real en la flota de Cabral y autor de la Carta al Rey Manuel I (1 de mayo de 1500), documento fundacional sobre el Brasil temprano."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Sancho de Tovar",
+      "age": 30,
+      "gender": "Male",
+      "patron": "D. Manuel I of Portugal",
+      "patron_id": 1,
+      "char_class": "Vice-Commander",
+      "description": "Castilian nobleman serving the Portuguese Crown as second-in-command of Cabral's armada and captain of the nau El-Rei.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pedro_%C3%81lvares_Cabral_-_1903.png/480px-Pedro_%C3%81lvares_Cabral_-_1903.png",
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Sancho de Tovar",
+          "patron": "D. Manuel I de Portugal",
+          "char_class": "Vice-Comandante",
+          "description": "Fidalgo castelhano a serviço da Coroa portuguesa, vice-comandante da armada de Cabral e capitão da nau El-Rei."
+        },
+        "en": {
+          "name": "Sancho de Tovar",
+          "patron": "D. Manuel I of Portugal",
+          "char_class": "Vice-Commander",
+          "description": "Castilian nobleman serving the Portuguese Crown as second-in-command of Cabral's armada and captain of the nau El-Rei."
+        },
+        "es": {
+          "name": "Sancho de Tovar",
+          "patron": "Manuel I de Portugal",
+          "char_class": "Vicecomandante",
+          "description": "Noble castellano al servicio de la Corona portuguesa, vicecomandante de la armada de Cabral y capitán de la nao El-Rei."
+        }
+      }
     }
   ],
   "expeditions": [
     {
       "id": 1,
-      "name": "First Voyage to India",
-      "description": "Pioneering Portuguese sea journey connecting Europe to India via the Cape Route.",
+      "name": "First Voyage of Vasco da Gama to India (1497–1499)",
+      "description": "Complete outbound and return Portuguese oceanic expedition (1497–1499) that pioneered the direct maritime Cape Route between Atlantic Europe and the Malabar Coast of India.",
       "start_stop_id": 1,
-      "end_stop_id": 3,
+      "end_stop_id": 11,
       "crew_size": 170,
       "patron_id": 1,
       "route_geometry": [
-        [-9.1393, 38.7223],
-        [-14.5, 29.0],
-        [-23.6, 15.1],
-        [-32.0, -2.0],
-        [-35.0, -18.0],
-        [-28.0, -32.0],
-        [0.0, -36.5],
+        [-9.2057, 38.6956],
+        [-15.5, 32.0],
+        [-23.5167, 14.9167],
+        [-31.0, 1.5],
+        [-34.5, -15.0],
+        [-27.0, -30.5],
+        [-5.0, -35.5],
+        [18.026, -32.755],
         [18.474, -34.3568],
-        [32.5, -28.0],
-        [40.1, -12.5],
-        [39.8, -4.0],
-        [52.0, 5.0],
-        [75.7804, 11.2588]
+        [22.15, -34.1833],
+        [33.0, -27.5],
+        [40.7358, -15.0342],
+        [39.6682, -4.0435],
+        [40.1169, -3.2192],
+        [54.0, 4.5],
+        [75.7804, 11.2588],
+        [74.1114, 14.7564],
+        [53.0, 5.0],
+        [40.1169, -3.2192],
+        [40.7358, -15.0342],
+        [31.5, -29.0],
+        [18.474, -34.3568],
+        [-5.5, -16.0],
+        [-23.5167, 14.9167],
+        [-27.2, 38.65],
+        [-9.2057, 38.6956]
       ],
-      "intermediate_stop_ids": [2],
-      "stop_ids": [1, 2, 3],
-      "vessel_ids": [1, 2, 3],
+      "intermediate_stop_ids": [2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "stop_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "vessel_ids": [1, 2, 3, 4],
       "character_links": [
         { "character_id": 1, "role": "Armada Commander" },
         { "character_id": 2, "role": "Captain (São Rafael)" },
         { "character_id": 3, "role": "Captain (Bérrio)" }
       ],
-      "historical_context": "Commissioned by King Manuel I of Portugal after Bartolomeu Dias rounded the Cape of Good Hope in 1488, Vasco da Gama's 1497-1499 expedition broke the Venetian-Mamluk monopoly on the spice trade by opening a direct maritime corridor between Atlantic Europe and the Indian Ocean.",
+      "historical_context": "Commissioned by King Manuel I following Bartolomeu Dias's 1488 rounding of the Cape of Good Hope, Vasco da Gama's 1497–1499 round-trip voyage solved the wind systems of the South Atlantic via the wide volta do mar and linked Lisbon directly to the Indian Ocean spice trade, bypassing Venetian and Mamluk intermediaries.",
       "primary_source_quote": "And that night we cast anchor two leagues below the city of Calecut, and this was on Sunday, the twentieth day of May, in the year 1498.",
-      "primary_source_ref": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499)",
-      "indigenous_local_perspective": "From the perspective of Malabar Coast rulers and Indian Ocean mercantile guilds (such as the Mappila and Pardesi traders), European arrival did not 'discover' an empty sea, but entered an established, multi-ethnic commercial network governed by monsoon diplomacy and local sovereignty.",
+      "primary_source_ref": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499), Biblioteca Pública Municipal do Porto",
+      "indigenous_local_perspective": "Across southern Africa, the Swahili coast, and the Malabar Coast, the Portuguese entered densely interconnected societies—Khoikhoi pastoralists, Swahili maritime city-states (Mozambique, Mombasa, Malindi), and Cosmopolitan Indian Ocean guilds in Kozhikode (Calicut) operating under monsoon diplomacy.",
       "bibliography_links": [
         {
-          "title": "Roteiro da Primeira Viagem de Vasco da Gama (Biblioteca Nacional Digital)",
+          "title": "Roteiro da Primeira Viagem de Vasco da Gama — Biblioteca Nacional Digital",
           "url": "https://purl.pt/index/geral/PT/index.html"
         },
         {
-          "title": "UNESCO Memory of the World — Portuguese Maritime Route to India",
+          "title": "UNESCO Memory of the World — Roteiro da Primeira Viagem de Vasco da Gama",
           "url": "https://www.unesco.org/en/memory-world"
+        },
+        {
+          "title": "Sanjay Subrahmanyam, The Career and Legend of Vasco da Gama (Cambridge Univ. Press, 1997)",
+          "url": "https://www.cambridge.org/"
         }
       ],
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Primeira Viagem de Vasco da Gama à Índia (1497–1499)",
+          "description": "Expedição oceânica completa de ida e volta (1497–1499) que inaugurou a Rota do Cabo ligando diretamente a Europa atlântica à Costa do Malabar, na Índia.",
+          "historical_context": "Comissionada por D. Manuel I após Bartolomeu Dias dobrar o Cabo da Boa Esperança em 1488, a viagem de Vasco da Gama (1497–1499) dominou os ventos do Atlântico Sul por meio da grande volta do mar e conectou Lisboa diretamente ao mercado de especiarias do Índico, contornando o monopólio veneziano-mameluco.",
+          "primary_source_quote": "E aquela noite pousámos duas léguas abaixo da cidade de Calecute, e isto foi ao domingo, vinte dias de maio, na era de 1498.",
+          "primary_source_ref": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499), Biblioteca Pública Municipal do Porto",
+          "indigenous_local_perspective": "Da África Austral à Costa Suaíli e ao Malabar, os portugueses adentraram sociedades já articuladas: pastores Khoikhoi, cidades-Estado suaílis (Moçambique, Mombaça, Melinde) e corporações mercantis cosmopolitas de Kozhikode (Calecute) regidas pela diplomacia das monções."
+        },
+        "en": {
+          "name": "First Voyage of Vasco da Gama to India (1497–1499)",
+          "description": "Complete outbound and return Portuguese oceanic expedition (1497–1499) that pioneered the direct maritime Cape Route between Atlantic Europe and the Malabar Coast of India.",
+          "historical_context": "Commissioned by King Manuel I following Bartolomeu Dias's 1488 rounding of the Cape of Good Hope, Vasco da Gama's 1497–1499 round-trip voyage solved the wind systems of the South Atlantic via the wide volta do mar and linked Lisbon directly to the Indian Ocean spice trade, bypassing Venetian and Mamluk intermediaries.",
+          "primary_source_quote": "And that night we cast anchor two leagues below the city of Calecut, and this was on Sunday, the twentieth day of May, in the year 1498.",
+          "primary_source_ref": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499), Biblioteca Pública Municipal do Porto",
+          "indigenous_local_perspective": "Across southern Africa, the Swahili coast, and the Malabar Coast, the Portuguese entered densely interconnected societies—Khoikhoi pastoralists, Swahili maritime city-states (Mozambique, Mombasa, Malindi), and Cosmopolitan Indian Ocean guilds in Kozhikode (Calicut) operating under monsoon diplomacy."
+        },
+        "es": {
+          "name": "Primer Viaje de Vasco da Gama a la India (1497–1499)",
+          "description": "Expedición oceánica completa de ida y vuelta (1497–1499) que inauguró la Ruta del Cabo conectando Europa atlántica con la costa de Malabar en la India.",
+          "historical_context": "Encargada por Manuel I tras el cruce del Cabo de Buena Esperanza por Bartolomeu Dias en 1488, la expedición de Vasco da Gama dominó los vientos del Atlántico Sur mediante la volta do mar y conectó Lisboa con el comercio de especias del Índico.",
+          "primary_source_quote": "Y aquella noche fondeamos dos leguas por debajo de la ciudad de Calicut, y esto fue el domingo veinte de mayo del año 1498.",
+          "primary_source_ref": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499)",
+          "indigenous_local_perspective": "Desde el sur de África hasta la costa suajili y Malabar, los portugueses ingresaron en redes comerciales y políticas consolidadas bajo el ritmo de los monzones."
+        }
+      },
       "quiz": [
         {
           "question": "Why did Vasco da Gama's fleet swing wide into the South Atlantic (volta do mar) before turning east toward the Cape of Good Hope?",
@@ -175,6 +1056,143 @@
           ],
           "correctIndex": 2,
           "explanation": "Álvaro Velho, a sailor aboard the expedition, wrote the Roteiro, our primary Portuguese eyewitness account of the 1497–1499 voyage."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Armada of Pedro Álvares Cabral — Brazil & India (1500–1501)",
+      "description": "Second great Portuguese India Armada (13 ships), which made the official European landfall in Brazil in April 1500 before rounding the Cape of Good Hope to Calicut and Cochin.",
+      "start_stop_id": 12,
+      "end_stop_id": 23,
+      "crew_size": 1350,
+      "patron_id": 1,
+      "route_geometry": [
+        [-9.2057, 38.6956],
+        [-16.0, 31.0],
+        [-24.2667, 16.6167],
+        [-32.5, 1.0],
+        [-39.01, -16.36],
+        [-33.0, -27.5],
+        [-12.0, -35.0],
+        [18.5, -34.8],
+        [32.0, -28.5],
+        [40.7358, -15.0342],
+        [39.5, -8.96],
+        [40.1169, -3.2192],
+        [54.0, 4.5],
+        [74.1114, 14.7564],
+        [75.7804, 11.2588],
+        [76.2673, 9.9312],
+        [75.3704, 11.8745],
+        [52.0, 3.0],
+        [40.7358, -15.0342],
+        [31.0, -29.0],
+        [18.474, -34.3568],
+        [-6.0, -15.5],
+        [-24.2667, 16.6167],
+        [-16.5, 31.5],
+        [-9.2057, 38.6956]
+      ],
+      "intermediate_stop_ids": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+      "stop_ids": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+      "vessel_ids": [5, 6, 7, 8],
+      "character_links": [
+        { "character_id": 4, "role": "Armada Commander" },
+        { "character_id": 5, "role": "Captain (Lost at Cape Storm)" },
+        { "character_id": 3, "role": "Captain (Brazil Contact)" },
+        { "character_id": 6, "role": "Fleet Scribe" },
+        { "character_id": 7, "role": "Vice-Commander (El-Rei)" }
+      ],
+      "historical_context": "Dispatched by King Manuel I immediately after Vasco da Gama's return, Cabral's 13-ship armada aimed to establish permanent trading posts in India. Following a broad western Atlantic trajectory, the fleet sighted Monte Pascoal in Brazil (22 April 1500), where Pero Vaz de Caminha wrote his famous letter, before suffering a catastrophic storm at the Cape of Good Hope and forging an enduring spice alliance with Cochin.",
+      "primary_source_quote": "And on this day, at the hour of vespers, we sighted land! That is, first a great mountain, very high and round, and other lower hills to the south of it, and flat land with great groves of trees.",
+      "primary_source_ref": "Pero Vaz de Caminha, Carta a El-Rei D. Manuel (1 May 1500), Arquivo Nacional da Torre do Tombo, Lisbon",
+      "indigenous_local_perspective": "In Porto Seguro, the Tupiniquim peoples interacted actively with Cabral's crew, guiding exchanges of feathers, bows, and food. In India, the clash between Portuguese armed monopoly demands in Calicut and the Zamorin contrasted sharply with the Kingdom of Cochin, which allied with Portugal to counterbalance Calicut's regional power.",
+      "bibliography_links": [
+        {
+          "title": "Carta de Pero Vaz de Caminha — Arquivo Nacional da Torre do Tombo",
+          "url": "https://digitarq.arquivos.pt/"
+        },
+        {
+          "title": "Jaime Cortesão, A Carta de Pero Vaz de Caminha (Biblioteca Nacional)",
+          "url": "https://www.bnportugal.gov.pt/"
+        },
+        {
+          "title": "A. J. R. Russell-Wood, The Portuguese Empire, 1415–1808 (Johns Hopkins Univ. Press, 1998)",
+          "url": "https://www.press.jhu.edu/"
+        }
+      ],
+      "source_locale": "en",
+      "translations": {
+        "pt-BR": {
+          "name": "Armada de Pedro Álvares Cabral — Brasil e Índia (1500–1501)",
+          "description": "Segunda grande Armada da Índia (13 navios), responsável pela chegada oficial ao Brasil em abril de 1500 antes de seguir pelo Cabo da Boa Esperança até Calecute e Cochim.",
+          "historical_context": "Enviada por D. Manuel I logo após o retorno de Vasco da Gama, a armada de 13 navios de Cabral tinha como meta instalar feitorias permanentes na Índia. Seguindo um arco ampliado pelo Atlântico ocidental, avistou o Monte Pascoal no Brasil (22 de abril de 1500), onde Pero Vaz de Caminha escreveu sua célebre carta, enfrentou severa tempestade no Cabo da Boa Esperança e selou aliança estratégica em Cochim.",
+          "primary_source_quote": "E neste dia, a horas de véspera, houvemos vista de terra! Primeiramente dum grande monte, mui alto e redondo, e doutras serras mais baixas ao sul dele, e de terra chã, com grandes arvoredos.",
+          "primary_source_ref": "Pero Vaz de Caminha, Carta a El-Rei D. Manuel (1º de maio de 1500), Arquivo Nacional da Torre do Tombo, Lisboa",
+          "indigenous_local_perspective": "Em Porto Seguro, os povos Tupiniquim interagiram ativamente com a tripulação de Cabral em trocas de arcos, adornos e alimentos. Na Índia, o conflito armado em Calecute contrastou com o Reino de Cochim, que buscou a aliança portuguesa para equilibrar a hegemonia regional do Samorim."
+        },
+        "en": {
+          "name": "Armada of Pedro Álvares Cabral — Brazil & India (1500–1501)",
+          "description": "Second great Portuguese India Armada (13 ships), which made the official European landfall in Brazil in April 1500 before rounding the Cape of Good Hope to Calicut and Cochin.",
+          "historical_context": "Dispatched by King Manuel I immediately after Vasco da Gama's return, Cabral's 13-ship armada aimed to establish permanent trading posts in India. Following a broad western Atlantic trajectory, the fleet sighted Monte Pascoal in Brazil (22 April 1500), where Pero Vaz de Caminha wrote his famous letter, before suffering a catastrophic storm at the Cape of Good Hope and forging an enduring spice alliance with Cochin.",
+          "primary_source_quote": "And on this day, at the hour of vespers, we sighted land! That is, first a great mountain, very high and round, and other lower hills to the south of it, and flat land with great groves of trees.",
+          "primary_source_ref": "Pero Vaz de Caminha, Carta a El-Rei D. Manuel (1 May 1500), Arquivo Nacional da Torre do Tombo, Lisbon",
+          "indigenous_local_perspective": "In Porto Seguro, the Tupiniquim peoples interacted actively with Cabral's crew, guiding exchanges of feathers, bows, and food. In India, the clash between Portuguese armed monopoly demands in Calicut and the Zamorin contrasted sharply with the Kingdom of Cochin, which allied with Portugal to counterbalance Calicut's regional power."
+        },
+        "es": {
+          "name": "Armada de Pedro Álvares Cabral — Brasil e India (1500–1501)",
+          "description": "Segunda gran Armada de la India (13 naves), protagonista del desembarco portugués en Brasil en abril de 1500 antes de cruzar el Cabo hacia Calicut y Cochín.",
+          "historical_context": "Enviada por Manuel I tras el regreso de Vasco da Gama, la armada de 13 buques buscaba establecer factorías permanentes en la India. Tras avistar Monte Pascoal en Brasil (22 de abril de 1500), donde Pero Vaz de Caminha escribió su carta, sufrió una grave tormenta en el Cabo y selló una alianza en Cochín.",
+          "primary_source_quote": "Y en este día, a la hora de vísperas, ¡avistamos tierra! Primeramente un gran monte muy alto y redondo, y otras sierras más bajas al sur.",
+          "primary_source_ref": "Pero Vaz de Caminha, Carta al Rey Manuel I (1 de mayo de 1500), Torre do Tombo, Lisboa",
+          "indigenous_local_perspective": "En Porto Seguro, los pueblos tupiniquim dialogaron e intercambiaron con la tripulación de Cabral; en la India, Cochín aprovechó la alianza portuguesa frente a la hegemonía de Calicut."
+        }
+      },
+      "quiz": [
+        {
+          "question": "Which primary document written during Cabral's stop in Baía Cabrália (Porto Seguro) describes the first encounter between the Portuguese and the Tupiniquim peoples?",
+          "options": [
+            "Roteiro da Primeira Viagem by Álvaro Velho",
+            "Carta a El-Rei D. Manuel by Pero Vaz de Caminha",
+            "Os Lusíadas by Luís de Camões",
+            "Tratado de Tordesilhas"
+          ],
+          "correctIndex": 1,
+          "explanation": "Pero Vaz de Caminha, the fleet's scribe, wrote his detailed letter to King Manuel I on 1 May 1500, sent back to Lisbon aboard Gaspar de Lemos's supply ship."
+        },
+        {
+          "question": "Which famous navigator perished during the May 1500 storm off the Cape of Good Hope while sailing in Cabral's armada?",
+          "options": [
+            "Vasco da Gama",
+            "Nicolau Coelho",
+            "Bartolomeu Dias",
+            "Afonso de Albuquerque"
+          ],
+          "correctIndex": 2,
+          "explanation": "Bartolomeu Dias, who had first rounded the Cape of Good Hope in 1488, drowned when four ships of Cabral's fleet sank in the May 1500 tempest."
+        },
+        {
+          "question": "Why did the Raja of Cochin welcome an alliance with Cabral's fleet after the conflict in Calicut?",
+          "options": [
+            "Cochin sought Portuguese support to counter Calicut's regional hegemony",
+            "Cochin was an uninhabited island used only for ship repairs",
+            "Calicut had no access to black pepper or spices",
+            "The Treaty of Tordesillas assigned Cochin exclusively to Portugal"
+          ],
+          "correctIndex": 0,
+          "explanation": "Cochin was subordinate to the Zamorin of Calicut and used the Portuguese alliance to gain political autonomy and become the main Malabar spice hub."
+        },
+        {
+          "question": "Which captain sailed in BOTH Vasco da Gama's 1497–1499 voyage and Cabral's 1500–1501 armada?",
+          "options": [
+            "Pero Vaz de Caminha",
+            "Nicolau Coelho",
+            "Sancho de Tovar",
+            "Paulo da Gama"
+          ],
+          "correctIndex": 1,
+          "explanation": "Nicolau Coelho captained the Bérrio in 1497–1499 and commanded one of Cabral's ships in 1500, leading the first shore contact in Brazil."
         }
       ]
     }
