@@ -17,6 +17,7 @@ interface ExpeditionMapProps {
   onSelectStop?: (stop: Stop, expeditionId?: number) => void;
   projection?: 'globe' | 'mercator';
   onProjectionChange?: (projection: 'globe' | 'mercator') => void;
+  playbackCoord?: [number, number] | null;
 }
 
 interface ActiveStopItem {
@@ -55,6 +56,7 @@ export default function ExpeditionMap({
   onSelectStop,
   projection: controlledProjection,
   onProjectionChange,
+  playbackCoord = null,
 }: ExpeditionMapProps) {
   const mapRef = useRef<any>(null);
 
@@ -439,6 +441,25 @@ export default function ExpeditionMap({
             </div>
           </Marker>
         ))}
+
+        {/* Animated Ship Playback Marker */}
+        {playbackCoord && (
+          <Marker
+            longitude={playbackCoord[0]}
+            latitude={playbackCoord[1]}
+            anchor="center"
+          >
+            <div
+              aria-label="Active expedition vessel"
+              className="relative flex h-9 w-9 items-center justify-center pointer-events-none select-none"
+            >
+              <span className="absolute inset-0 rounded-full bg-amber-400/35 animate-ping" />
+              <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/90 border-2 border-amber-400 text-sm shadow-lg">
+                ⛵
+              </span>
+            </div>
+          </Marker>
+        )}
 
         {/* Interactive Popup on Marker Click */}
         {selectedStop && (

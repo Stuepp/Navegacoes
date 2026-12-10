@@ -3,7 +3,6 @@
 import type { Expedition } from "@/types/api";
 import type { FilterState } from "@/components/FilterPanel";
 import type { TranslationDict } from "@/lib/i18n";
-import RangeSlider from "@/components/RangeSlider";
 
 interface ExplorerDrawerProps {
   t: TranslationDict;
@@ -169,14 +168,6 @@ export default function ExplorerDrawer({
             )}
           </div>
         )}
-
-        <div className="pt-1">
-          <RangeSlider
-            minVal={yearBounds.min}
-            maxVal={yearBounds.max}
-            onChange={onYearRangeChange}
-          />
-        </div>
       </div>
 
       {/* Expedition List */}

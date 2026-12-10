@@ -69,6 +69,15 @@ export interface TranslationDict {
     save: string;
     unknown: string;
   };
+  timeline: {
+    play: string;
+    pause: string;
+    reset: string;
+    speed: string;
+    periodFilter: string;
+    voyagePlayback: string;
+    allYears: string;
+  };
 }
 
 export const translations: Record<Locale, TranslationDict> = {
@@ -139,6 +148,15 @@ export const translations: Record<Locale, TranslationDict> = {
       save: "Salvar",
       unknown: "Não informado",
     },
+    timeline: {
+      play: "Reproduzir",
+      pause: "Pausar",
+      reset: "Reiniciar",
+      speed: "Velocidade",
+      periodFilter: "Período histórico",
+      voyagePlayback: "Animação da rota",
+      allYears: "Todos os anos",
+    },
   },
   en: {
     app: {
@@ -206,6 +224,15 @@ export const translations: Record<Locale, TranslationDict> = {
       cancel: "Cancel",
       save: "Save",
       unknown: "Unknown",
+    },
+    timeline: {
+      play: "Play",
+      pause: "Pause",
+      reset: "Reset",
+      speed: "Speed",
+      periodFilter: "Historical period",
+      voyagePlayback: "Route playback",
+      allYears: "All years",
     },
   },
 };
