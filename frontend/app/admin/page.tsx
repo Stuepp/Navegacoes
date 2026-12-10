@@ -7,6 +7,8 @@ import {
   StopCreate,
   Character,
   CharacterCreate,
+  Patron,
+  PatronCreate,
   Vessel,
   VesselCreate,
   VesselClass,
@@ -18,6 +20,7 @@ import * as api from '@/services/api';
 
 import StopsManager from '@/components/admin/StopsManager';
 import CharactersManager from '@/components/admin/CharactersManager';
+import PatronsManager from '@/components/admin/PatronsManager';
 import VesselsManager from '@/components/admin/VesselsManager';
 import ExpeditionsManager from '@/components/admin/ExpeditionsManager';
 import {
@@ -25,6 +28,7 @@ import {
   INITIAL_CLASSES,
   INITIAL_VESSELS,
   INITIAL_CHARACTERS,
+  INITIAL_PATRONS,
   INITIAL_EXPEDITIONS,
 } from '@/lib/mockData';
 import {
@@ -34,7 +38,7 @@ import {
   type OutboxItem,
 } from '@/lib/adminOutbox';
 
-type TabType = 'expeditions' | 'characters' | 'vessels' | 'stops';
+type TabType = 'expeditions' | 'characters' | 'patrons' | 'vessels' | 'stops';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<TabType>('expeditions');
@@ -42,6 +46,7 @@ export default function AdminPage() {
   // Main State
   const [stops, setStops] = useState<Stop[]>(INITIAL_STOPS);
   const [characters, setCharacters] = useState<Character[]>(INITIAL_CHARACTERS);
+  const [patrons, setPatrons] = useState<Patron[]>(INITIAL_PATRONS);
   const [vesselClasses, setVesselClasses] = useState<VesselClass[]>(INITIAL_CLASSES);
   const [vessels, setVessels] = useState<Vessel[]>(INITIAL_VESSELS);
   const [expeditions, setExpeditions] = useState<Expedition[]>(INITIAL_EXPEDITIONS);
@@ -82,9 +87,10 @@ export default function AdminPage() {
 
     try {
       setIsLoading(true);
-      const [stopsData, charsData, classesData, vesselsData, expsData] = await Promise.all([
+      const [stopsData, charsData, patronsData, classesData, vesselsData, expsData] = await Promise.all([
         api.fetchStops(),
         api.fetchCharacters(),
+        api.fetchPatrons(),
         api.fetchVesselClasses(),
         api.fetchVessels(),
         api.fetchExpeditions(),
@@ -93,6 +99,7 @@ export default function AdminPage() {
       // If backend returns lists, update state; otherwise keep fallback
       setStops(stopsData.length > 0 ? stopsData : INITIAL_STOPS);
       setCharacters(charsData.length > 0 ? charsData : INITIAL_CHARACTERS);
+      setPatrons(patronsData.length > 0 ? patronsData : INITIAL_PATRONS);
       setVesselClasses(classesData.length > 0 ? classesData : INITIAL_CLASSES);
       setVessels(vesselsData.length > 0 ? vesselsData : INITIAL_VESSELS);
       if (expsData.length > 0) {
@@ -190,6 +197,15 @@ export default function AdminPage() {
           case 'delete_character':
             await api.deleteCharacter(item.targetId);
             break;
+          case 'create_patron':
+            await api.createPatron(item.payload);
+            break;
+          case 'update_patron':
+            await api.updatePatron(item.targetId, item.payload);
+            break;
+          case 'delete_patron':
+            await api.deletePatron(item.targetId);
+            break;
           case 'create_vessel':
             await api.createVessel(item.payload);
             break;
@@ -227,6 +243,51 @@ export default function AdminPage() {
       );
     } else {
       showToast('Could not sync pending changes. Check server connection or sign in.');
+    }
+  };
+
+  // ==========================================
+  // PATRONS HANDLERS
+  // ==========================================
+  const handleAddPatron = async (patronData: PatronCreate) => {
+    try {
+      const created = await api.createPatron(patronData);
+      setPatrons((prev) => [...prev, created]);
+      showToast(`Patron "${created.name}" registered!`);
+    } catch (err: unknown) {
+      console.error('Error creating patron:', err);
+      const fallbackPatron: Patron = { id: Date.now(), ...patronData };
+      setPatrons((prev) => [...prev, fallbackPatron]);
+      setOutboxCount(enqueueAdminOutbox({ kind: 'create_patron', payload: patronData }).length);
+      showToast('Patron saved locally & queued for sync.');
+    }
+  };
+
+  const handleUpdatePatron = async (id: number, patronData: PatronCreate) => {
+    try {
+      const updated = await api.updatePatron(id, patronData);
+      setPatrons((prev) => prev.map((p) => (p.id === id ? updated : p)));
+      showToast(`Patron #${id} updated!`);
+    } catch (err: unknown) {
+      console.error('Error updating patron:', err);
+      setPatrons((prev) => prev.map((p) => (p.id === id ? { ...p, ...patronData } : p)));
+      setOutboxCount(
+        enqueueAdminOutbox({ kind: 'update_patron', targetId: id, payload: patronData }).length
+      );
+      showToast('Patron updated locally & queued for sync.');
+    }
+  };
+
+  const handleDeletePatron = async (id: number) => {
+    try {
+      await api.deletePatron(id);
+      setPatrons((prev) => prev.filter((p) => p.id !== id));
+      showToast('Patron deleted.');
+    } catch (err: unknown) {
+      console.error('Error deleting patron:', err);
+      setPatrons((prev) => prev.filter((p) => p.id !== id));
+      setOutboxCount(enqueueAdminOutbox({ kind: 'delete_patron', targetId: id }).length);
+      showToast('Patron removed locally & queued for sync.');
     }
   };
 
@@ -832,6 +893,21 @@ export default function AdminPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab('patrons')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              activeTab === 'patrons'
+                ? 'bg-amber-600 text-white shadow'
+                : 'bg-slate-800/80 text-gray-400 hover:text-white hover:bg-slate-800'
+            }`}
+          >
+            <span>👑</span>
+            <span>Patrons</span>
+            <span className="text-xs bg-slate-900/60 px-2 py-0.5 rounded-full">
+              {patrons.length}
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('vessels')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
               activeTab === 'vessels'
@@ -870,6 +946,7 @@ export default function AdminPage() {
               stops={stops}
               vessels={vessels}
               characters={characters}
+              patrons={patrons}
               onAddExpedition={handleAddExpedition}
               onUpdateExpedition={handleUpdateExpedition}
               onDeleteExpedition={handleDeleteExpedition}
@@ -885,9 +962,19 @@ export default function AdminPage() {
           {activeTab === 'characters' && (
             <CharactersManager
               characters={characters}
+              patrons={patrons}
               onAddCharacter={handleAddCharacter}
               onUpdateCharacter={handleUpdateCharacter}
               onDeleteCharacter={handleDeleteCharacter}
+            />
+          )}
+
+          {activeTab === 'patrons' && (
+            <PatronsManager
+              patrons={patrons}
+              onAddPatron={handleAddPatron}
+              onUpdatePatron={handleUpdatePatron}
+              onDeletePatron={handleDeletePatron}
             />
           )}
 

@@ -1,21 +1,30 @@
 import os
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from stops.router import router as stops_router
 from expeditions.router import router as expeditions_router
 from vessels.router import router as vessels_router
 from characters.router import router as characters_router
+from patrons.router import router as patrons_router
+from uploads.router import router as uploads_router
 from auth.router import router as auth_router
 from ai.router import router as ai_router
 
 import stops.models
 import vessels.models
 import characters.models
+import patrons.models
 import expeditions.models
 from db import create_table
 from seed import seed
 
 app = FastAPI(title="Navegacoes API")
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+(STATIC_DIR / "uploads").mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.on_event("startup")
 def on_startup():
@@ -35,6 +44,8 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(ai_router)
+app.include_router(uploads_router)
+app.include_router(patrons_router)
 app.include_router(stops_router)
 app.include_router(expeditions_router)
 app.include_router(vessels_router)

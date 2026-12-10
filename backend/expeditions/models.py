@@ -39,9 +39,11 @@ class Expedition(Base):
   primary_source_ref = Column(String, nullable=True)
   indigenous_local_perspective = Column(Text, nullable=True)
   bibliography_links = Column(JSON, nullable=True)
+  patron_id = Column(Integer, ForeignKey("Patrons.id", ondelete="SET NULL"), nullable=True)
   
   start = relationship("Stop", foreign_keys=[start_stop_id])
   stops = relationship("Stop", secondary=expedition_stops_association)
   end = relationship("Stop", foreign_keys=[end_stop_id])
   vessels = relationship("Vessel", secondary=expedition_vessels_association)
   character_links = relationship("ExpeditionCharacter")
+  patron = relationship("Patron")

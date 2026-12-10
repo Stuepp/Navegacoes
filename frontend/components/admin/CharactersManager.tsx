@@ -1,10 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Character, CharacterCreate } from '@/types/api';
+import { Character, CharacterCreate, Patron } from '@/types/api';
+import { resolveMediaUrl } from '@/services/api';
+import ImageUploader from '@/components/admin/ImageUploader';
 
 interface CharactersManagerProps {
   characters: Character[];
+  patrons: Patron[];
   onAddCharacter: (character: CharacterCreate) => Promise<void> | void;
   onUpdateCharacter: (id: number, character: CharacterCreate) => Promise<void> | void;
   onDeleteCharacter: (id: number) => Promise<void> | void;
@@ -12,6 +15,7 @@ interface CharactersManagerProps {
 
 export default function CharactersManager({
   characters,
+  patrons,
   onAddCharacter,
   onUpdateCharacter,
   onDeleteCharacter,
@@ -25,8 +29,10 @@ export default function CharactersManager({
     age: 35,
     gender: 'Male',
     patron: '',
+    patron_id: null,
     char_class: 'Navigator',
     description: '',
+    image_url: '',
   });
 
   const handleOpenAdd = () => {
@@ -36,8 +42,10 @@ export default function CharactersManager({
       age: 35,
       gender: 'Male',
       patron: '',
+      patron_id: null,
       char_class: 'Navigator',
       description: '',
+      image_url: '',
     });
     setIsModalOpen(true);
   };
@@ -49,8 +57,10 @@ export default function CharactersManager({
       age: c.age,
       gender: c.gender,
       patron: c.patron,
+      patron_id: c.patron_id ?? c.patron_entity?.id ?? null,
       char_class: c.char_class,
       description: c.description,
+      image_url: c.image_url ?? '',
     });
     setIsModalOpen(true);
   };
@@ -122,7 +132,23 @@ export default function CharactersManager({
                 filteredCharacters.map((char) => (
                   <tr key={char.id} className="hover:bg-slate-700/30 transition">
                     <td className="px-6 py-4 font-mono text-xs text-gray-400">#{char.id}</td>
-                    <td className="px-6 py-4 font-semibold text-white">{char.name}</td>
+                    <td className="px-6 py-4 font-semibold text-white">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                          {char.image_url ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={resolveMediaUrl(char.image_url)}
+                              alt={char.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-xs text-slate-500">👤</span>
+                          )}
+                        </div>
+                        <span>{char.name}</span>
+                      </div>
+                    </td>
                     <td className="px-6 py-4">
                       <span className="px-2.5 py-1 rounded bg-slate-900 text-xs font-semibold text-blue-300 border border-slate-700">
                         {char.char_class}
@@ -131,7 +157,9 @@ export default function CharactersManager({
                     <td className="px-6 py-4 text-xs text-gray-300">
                       {char.age} yrs • {char.gender}
                     </td>
-                    <td className="px-6 py-4 text-xs text-gray-300">{char.patron || '—'}</td>
+                    <td className="px-6 py-4 text-xs text-amber-300/90">
+                      {char.patron_entity?.name || char.patron || '—'}
+                    </td>
                     <td className="px-6 py-4 max-w-xs truncate text-gray-400" title={char.description}>
                       {char.description || '—'}
                     </td>
@@ -174,6 +202,12 @@ export default function CharactersManager({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <ImageUploader
+                label="Character Portrait"
+                value={formData.image_url}
+                onChange={(url) => setFormData({ ...formData, image_url: url })}
+              />
+
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
                   Full Name *
@@ -226,14 +260,28 @@ export default function CharactersManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Patron / Monarch</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. King Manuel I"
-                    value={formData.patron}
-                    onChange={(e) => setFormData({ ...formData, patron: e.target.value })}
+                  <label className="block text-xs font-medium text-gray-300 mb-1">Patron / Sponsor</label>
+                  <select
+                    value={formData.patron_id ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value ? Number(e.target.value) : null;
+                      const selected = patrons.find((p) => p.id === val);
+                      setFormData({
+                        ...formData,
+                        patron_id: val,
+                        patron: selected ? selected.name : formData.patron,
+                      });
+                    }}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
-                  />
+                  >
+                    <option value="">None / Custom text</option>
+                    {patrons.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.title ? ` (${p.title})` : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

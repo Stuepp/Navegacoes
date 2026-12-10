@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Expedition, Stop } from "@/types/api";
 import type { TranslationDict } from "@/lib/i18n";
+import { resolveMediaUrl } from "@/services/api";
 
 interface PresentationOverlayProps {
   t: TranslationDict;
@@ -158,9 +159,21 @@ export default function PresentationOverlay({
             </div>
           </div>
 
-          <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
-            {currentStop.description || selectedExpedition.description}
-          </p>
+          <div className="flex flex-col sm:flex-row gap-4 items-start">
+            {currentStop.image_url && (
+              <div className="w-full sm:w-44 h-28 rounded-xl overflow-hidden border border-slate-700/80 bg-slate-900 shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveMediaUrl(currentStop.image_url)}
+                  alt={currentStop.location}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
+              {currentStop.description || selectedExpedition.description}
+            </p>
+          </div>
 
           <p className="text-xs text-slate-400">{t.classroom.keyboardHint}</p>
         </div>

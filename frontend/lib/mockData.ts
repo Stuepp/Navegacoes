@@ -1,7 +1,11 @@
 import seedData from '../../shared/seed-data.json';
-import { Stop, VesselClass, Vessel, Character, Expedition } from '@/types/api';
+import { Stop, VesselClass, Vessel, Character, Expedition, Patron } from '@/types/api';
 
 export const INITIAL_STOPS: Stop[] = seedData.stops;
+
+export const INITIAL_PATRONS: Patron[] = (seedData as { patrons?: Patron[] }).patrons ?? [];
+
+const patronById = new Map<number, Patron>(INITIAL_PATRONS.map((p) => [p.id, p]));
 
 export const INITIAL_CLASSES: VesselClass[] = seedData.vessel_classes;
 
@@ -14,7 +18,10 @@ export const INITIAL_VESSELS: Vessel[] = seedData.vessels.map((v) => ({
   vessel_class: classById.get(v.vessel_class_id),
 }));
 
-export const INITIAL_CHARACTERS: Character[] = seedData.characters;
+export const INITIAL_CHARACTERS: Character[] = seedData.characters.map((ch) => ({
+  ...ch,
+  patron_entity: ch.patron_id ? patronById.get(ch.patron_id) ?? null : null,
+}));
 
 const stopById = new Map<number, Stop>(INITIAL_STOPS.map((s) => [s.id, s]));
 const vesselById = new Map<number, Vessel>(INITIAL_VESSELS.map((v) => [v.id, v]));
@@ -34,6 +41,8 @@ export const INITIAL_EXPEDITIONS: Expedition[] = seedData.expeditions.map((exp) 
   primary_source_quote: exp.primary_source_quote ?? null,
   primary_source_ref: exp.primary_source_ref ?? null,
   bibliography_links: exp.bibliography_links ?? null,
+  patron_id: exp.patron_id ?? null,
+  patron: exp.patron_id ? patronById.get(exp.patron_id) ?? null : null,
   quiz: exp.quiz ?? null,
   start: stopById.get(exp.start_stop_id) ?? INITIAL_STOPS[0],
   end: stopById.get(exp.end_stop_id) ?? INITIAL_STOPS[INITIAL_STOPS.length - 1],

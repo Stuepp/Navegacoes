@@ -2,6 +2,7 @@ import math
 from stops.schemas import Stop
 from vessels.schemas import Vessel
 from characters.schemas import Character
+from patrons.schemas import Patron
 from pydantic import BaseModel, field_validator
 
 class BibliographyLink(BaseModel):
@@ -28,6 +29,7 @@ class ExpeditionBase(BaseModel):
   primary_source_ref: str | None = None
   indigenous_local_perspective: str | None = None
   bibliography_links: list[BibliographyLink] | None = None
+  patron_id: int | None = None
 
   @field_validator("route_geometry")
   @classmethod
@@ -53,6 +55,7 @@ class Expedition(ExpeditionBase):
   stops: list[Stop] = []
   vessels: list[Vessel] = []
   character_links: list[ExpeditionCharacterSchema] = []
+  patron: Patron | None = None
 
   class Config:
     from_attributes = True

@@ -1,4 +1,5 @@
-from sqlalchemy import Integer, Column, String
+from sqlalchemy import Integer, Column, String, ForeignKey
+from sqlalchemy.orm import relationship
 from db import Base
 
 class Character(Base):
@@ -7,6 +8,10 @@ class Character(Base):
     name = Column(String, index=True)
     age = Column(Integer)
     gender = Column(String)
-    patron = Column(String)
+    patron = Column(String, default="")
+    patron_id = Column(Integer, ForeignKey("Patrons.id", ondelete="SET NULL"), nullable=True)
     char_class = Column(String) # class is a reserved keyword in python!
     description = Column(String)
+    image_url = Column(String, nullable=True)
+
+    patron_entity = relationship("Patron")

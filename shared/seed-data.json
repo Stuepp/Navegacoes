@@ -50,6 +50,17 @@
     { "id": 2, "name": "São Rafael", "vessel_class_id": 1 },
     { "id": 3, "name": "Bérrio", "vessel_class_id": 2 }
   ],
+  "patrons": [
+    {
+      "id": 1,
+      "name": "D. Manuel I",
+      "title": "King of Portugal and the Algarves",
+      "kingdom_or_institution": "Kingdom of Portugal",
+      "era": "1495–1521",
+      "description": "Monarch of Portugal who financed and commissioned the maritime expeditions to India (1497) and Brazil (1500), transforming Lisbon into the center of global spice trade.",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png/480px-D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png"
+    }
+  ],
   "characters": [
     {
       "id": 1,
@@ -57,6 +68,7 @@
       "age": 38,
       "gender": "Male",
       "patron": "King Manuel I",
+      "patron_id": 1,
       "char_class": "Navigator & Explorer",
       "description": "Commander of the pioneering Portuguese armada to India. Born in Sines, he was appointed by King Manuel I to discover the maritime route to the spices of the East.",
       "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Vasco_da_Gama_-_1838.png/480px-Vasco_da_Gama_-_1838.png"
@@ -67,6 +79,7 @@
       "age": 40,
       "gender": "Male",
       "patron": "King Manuel I",
+      "patron_id": 1,
       "char_class": "Captain",
       "description": "Older brother of Vasco da Gama, captained the São Rafael. Beloved by the sailors for his gentle leadership, he fell ill on the return journey.",
       "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vasco_da_Gama_dictating_his_will.jpg/480px-Vasco_da_Gama_dictating_his_will.jpg"
@@ -77,6 +90,7 @@
       "age": 35,
       "gender": "Male",
       "patron": "King Manuel I",
+      "patron_id": 1,
       "char_class": "Pilot & Captain",
       "description": "Experienced navigator, captained the caravel Bérrio and was the first to return to Lisbon with news of India.",
       "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pedro_%C3%81lvares_Cabral_-_1903.png/480px-Pedro_%C3%81lvares_Cabral_-_1903.png"
@@ -90,6 +104,7 @@
       "start_stop_id": 1,
       "end_stop_id": 3,
       "crew_size": 170,
+      "patron_id": 1,
       "route_geometry": [
         [-9.1393, 38.7223],
         [-14.5, 29.0],

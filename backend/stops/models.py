@@ -10,3 +10,4 @@ class Stop(Base):
   latitude = Column(Float, nullable=True, default=0.0)
   longitude = Column(Float, nullable=True, default=0.0)
   indigenous_local_perspective = Column(Text, nullable=True)
+  image_url = Column(String, nullable=True)

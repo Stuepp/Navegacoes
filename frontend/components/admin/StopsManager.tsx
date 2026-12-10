@@ -5,6 +5,7 @@ import '@/lib/maplibre';
 import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Stop, StopCreate } from '@/types/api';
+import ImageUploader from '@/components/admin/ImageUploader';
 
 interface StopsManagerProps {
   stops: Stop[];
@@ -37,6 +38,7 @@ export default function StopsManager({
     latitude: 38.7223,
     longitude: -9.1393,
     indigenous_local_perspective: '',
+    image_url: '',
   });
 
   // Geocoding Search State
@@ -55,6 +57,7 @@ export default function StopsManager({
       latitude: 38.7223,
       longitude: -9.1393,
       indigenous_local_perspective: '',
+      image_url: '',
     });
     setGeoQuery('');
     setGeoSuggestions([]);
@@ -70,6 +73,7 @@ export default function StopsManager({
       latitude: stop.latitude ?? 38.7223,
       longitude: stop.longitude ?? -9.1393,
       indigenous_local_perspective: stop.indigenous_local_perspective ?? '',
+      image_url: stop.image_url ?? '',
     });
     setGeoQuery(stop.location);
     setGeoSuggestions([]);
@@ -439,6 +443,12 @@ export default function StopsManager({
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
+
+              <ImageUploader
+                label="Waypoint / Port Image"
+                value={formData.image_url}
+                onChange={(url) => setFormData({ ...formData, image_url: url })}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
