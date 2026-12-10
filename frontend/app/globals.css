@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #020617;
+  --foreground: #f1f5f9;
+  --atlas-gold: #f59e0b;
+  --atlas-surface: rgba(2, 6, 23, 0.82);
+  --atlas-border: rgba(245, 158, 11, 0.22);
 }
 
 @theme inline {
@@ -10,23 +13,42 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-serif: var(--font-serif);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Enlarge Mapbox & MapLibre popup close button */
-.mapboxgl-popup-close-button,
+.atlas-panel {
+  background-color: var(--atlas-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--atlas-border);
+}
+
+/* Subtle nautical scrollbars for floating drawers */
+.atlas-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.atlas-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.atlas-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.35);
+  border-radius: 9999px;
+}
+
+.atlas-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.55);
+}
+
+/* Enlarge MapLibre popup close button */
 .maplibregl-popup-close-button {
   font-size: 20px !important;
   width: 28px !important;
@@ -40,7 +62,6 @@ body {
   cursor: pointer !important;
 }
 
-.mapboxgl-popup-close-button:hover,
 .maplibregl-popup-close-button:hover {
   background-color: #f1f5f9 !important;
   color: #0f172a !important;
