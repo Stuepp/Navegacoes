@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from stops.router import router as stops_router
@@ -19,10 +20,8 @@ def on_startup():
     create_table()
     seed()
 
-origens = [
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-]
+raw_origins = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+origens = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
 app.add_middleware(
   CORSMiddleware,

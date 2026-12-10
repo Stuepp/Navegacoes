@@ -1,7 +1,8 @@
+import math
 from stops.schemas import Stop
 from vessels.schemas import Vessel
 from characters.schemas import Character
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 class ExpeditionCharacterSchema(BaseModel):
   role: str
@@ -17,6 +18,19 @@ class ExpeditionBase(BaseModel):
   end_stop_id: int
   crew_size: int = 0
   route_geometry: list[list[float]] = []
+
+  @field_validator("route_geometry")
+  @classmethod
+  def validate_route_geometry(cls, v: list[list[float]]) -> list[list[float]]:
+    for idx, coord in enumerate(v):
+      if len(coord) != 2:
+        raise ValueError(f"route_geometry[{idx}] must be a [longitude, latitude] pair")
+      lng, lat = coord
+      if not math.isfinite(lng) or not (-180.0 <= lng <= 180.0):
+        raise ValueError(f"route_geometry[{idx}] longitude must be between -180 and 180")
+      if not math.isfinite(lat) or not (-90.0 <= lat <= 90.0):
+        raise ValueError(f"route_geometry[{idx}] latitude must be between -90 and 90")
+    return v
 
 
 class ExpeditionCreate(ExpeditionBase):
