@@ -1,47 +1,67 @@
+import json
+from pathlib import Path
+
 from db import SessionLocal, create_table
-import stops.models
-import vessels.models
-import characters.models
-import expeditions.models
+import stops.models  # noqa: F401
+import vessels.models  # noqa: F401
+import characters.models  # noqa: F401
+import expeditions.models  # noqa: F401
 
 from stops.models import Stop
 from vessels.models import VesselClass, Vessel
 from characters.models import Character
 from expeditions.models import Expedition, ExpeditionCharacter
 
+SEED_DATA_PATH = Path(__file__).resolve().parent.parent / "shared" / "seed-data.json"
+
+
+def load_seed_data() -> dict:
+    with SEED_DATA_PATH.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def seed():
     create_table()
+    data = load_seed_data()
     db = SessionLocal()
     try:
         # 1. Stops
         if db.query(Stop).count() == 0 or not db.query(Stop).filter(Stop.id == 1).first():
-            stops_data = [
-                Stop(id=1, location="Lisbon, Portugal", data="1497-07-08", description="Departure from Restelo beach along the Tagus river.", latitude=38.7223, longitude=-9.1393),
-                Stop(id=2, location="Cape of Good Hope, South Africa", data="1497-11-22", description="Rounded the southern tip of Africa after enduring stormy ocean currents.", latitude=-34.3568, longitude=18.474),
-                Stop(id=3, location="Calicut, India", data="1498-05-20", description="Arrival at the Malabar Coast, pioneering the direct sea route from Europe to India.", latitude=11.2588, longitude=75.7804),
-            ]
-            for s in stops_data:
-                existing = db.query(Stop).filter(Stop.id == s.id).first()
+            for s_data in data.get("stops", []):
+                existing = db.query(Stop).filter(Stop.id == s_data["id"]).first()
                 if not existing:
-                    db.add(s)
+                    db.add(
+                        Stop(
+                            id=s_data["id"],
+                            location=s_data["location"],
+                            data=s_data["data"],
+                            description=s_data["description"],
+                            latitude=s_data["latitude"],
+                            longitude=s_data["longitude"],
+                        )
+                    )
                 else:
-                    existing.location = s.location
-                    existing.data = s.data
-                    existing.description = s.description
-                    existing.latitude = s.latitude
-                    existing.longitude = s.longitude
+                    existing.location = s_data["location"]
+                    existing.data = s_data["data"]
+                    existing.description = s_data["description"]
+                    existing.latitude = s_data["latitude"]
+                    existing.longitude = s_data["longitude"]
             db.commit()
             print("Stops seeded.")
 
         # 2. Vessel Classes
         if db.query(VesselClass).count() == 0:
-            classes = [
-                VesselClass(id=1, name="Nau (Carrack)", size="Large (100–120 tons)", description="Sturdy oceanic cargo and flag vessels designed for high-seas navigation.", model_3d="/models/nau.glb"),
-                VesselClass(id=2, name="Caravela Redonda", size="Medium (50–70 tons)", description="Fast, agile exploration vessels with lateen sails capable of sailing close to the wind.", model_3d="/models/berrio.glb"),
-            ]
-            for c in classes:
-                if not db.query(VesselClass).filter(VesselClass.id == c.id).first():
-                    db.add(c)
+            for vc_data in data.get("vessel_classes", []):
+                if not db.query(VesselClass).filter(VesselClass.id == vc_data["id"]).first():
+                    db.add(
+                        VesselClass(
+                            id=vc_data["id"],
+                            name=vc_data["name"],
+                            size=vc_data["size"],
+                            description=vc_data["description"],
+                            model_3d=vc_data["model_3d"],
+                        )
+                    )
             db.commit()
             print("VesselClasses seeded.")
         else:
@@ -54,82 +74,77 @@ def seed():
 
         # 3. Vessels
         if db.query(Vessel).count() == 0:
-            vessels = [
-                Vessel(id=1, name="São Gabriel", vessel_class_id=1),
-                Vessel(id=2, name="São Rafael", vessel_class_id=1),
-                Vessel(id=3, name="Bérrio", vessel_class_id=2),
-            ]
-            for v in vessels:
-                if not db.query(Vessel).filter(Vessel.id == v.id).first():
-                    db.add(v)
+            for v_data in data.get("vessels", []):
+                if not db.query(Vessel).filter(Vessel.id == v_data["id"]).first():
+                    db.add(
+                        Vessel(
+                            id=v_data["id"],
+                            name=v_data["name"],
+                            vessel_class_id=v_data["vessel_class_id"],
+                        )
+                    )
             db.commit()
             print("Vessels seeded.")
 
         # 4. Characters
         if db.query(Character).count() == 0:
-            characters = [
-                Character(id=1, name="Vasco da Gama", age=38, gender="Male", patron="King Manuel I", char_class="Navigator & Explorer", description="Commander of the pioneering Portuguese armada to India."),
-                Character(id=2, name="Paulo da Gama", age=40, gender="Male", patron="King Manuel I", char_class="Captain", description="Older brother of Vasco da Gama, captained the São Rafael."),
-                Character(id=3, name="Nicolau Coelho", age=35, gender="Male", patron="King Manuel I", char_class="Pilot & Captain", description="Experienced navigator, captained the caravel Bérrio and was the first to return to Lisbon."),
-            ]
-            for ch in characters:
-                if not db.query(Character).filter(Character.id == ch.id).first():
-                    db.add(ch)
+            for ch_data in data.get("characters", []):
+                if not db.query(Character).filter(Character.id == ch_data["id"]).first():
+                    db.add(
+                        Character(
+                            id=ch_data["id"],
+                            name=ch_data["name"],
+                            age=ch_data["age"],
+                            gender=ch_data["gender"],
+                            patron=ch_data["patron"],
+                            char_class=ch_data["char_class"],
+                            description=ch_data["description"],
+                        )
+                    )
             db.commit()
             print("Characters seeded.")
 
         # 5. Expeditions
         if db.query(Expedition).count() == 0:
-            route_geometry = [
-                [-9.1393, 38.7223],
-                [-14.5, 29.0],
-                [-23.6, 15.1],
-                [-32.0, -2.0],
-                [-35.0, -18.0],
-                [-28.0, -32.0],
-                [0.0, -36.5],
-                [18.474, -34.3568],
-                [32.5, -28.0],
-                [40.1, -12.5],
-                [39.8, -4.0],
-                [52.0, 5.0],
-                [75.7804, 11.2588]
-            ]
-            exp = Expedition(
-                id=1,
-                name="First Voyage to India",
-                description="Pioneering Portuguese sea journey connecting Europe to India via the Cape Route.",
-                start_stop_id=1,
-                end_stop_id=3,
-                crew_size=170,
-                route_geometry=route_geometry,
-            )
-            # Link middle stop
-            mid_stop = db.query(Stop).filter(Stop.id == 2).first()
-            if mid_stop:
-                exp.stops.append(mid_stop)
-            # Link vessels
-            all_vessels = db.query(Vessel).all()
-            for v in all_vessels:
-                exp.vessels.append(v)
-            db.add(exp)
-            db.commit()
+            for exp_data in data.get("expeditions", []):
+                exp = Expedition(
+                    id=exp_data["id"],
+                    name=exp_data["name"],
+                    description=exp_data["description"],
+                    start_stop_id=exp_data["start_stop_id"],
+                    end_stop_id=exp_data["end_stop_id"],
+                    crew_size=exp_data["crew_size"],
+                    route_geometry=exp_data["route_geometry"],
+                )
+                for stop_id in exp_data.get("intermediate_stop_ids", []):
+                    mid_stop = db.query(Stop).filter(Stop.id == stop_id).first()
+                    if mid_stop:
+                        exp.stops.append(mid_stop)
 
-            # Link characters
-            links = [
-                ExpeditionCharacter(expedition_id=1, character_id=1, role="Armada Commander"),
-                ExpeditionCharacter(expedition_id=1, character_id=2, role="Captain (São Rafael)"),
-                ExpeditionCharacter(expedition_id=1, character_id=3, role="Captain (Bérrio)"),
-            ]
-            for lk in links:
-                db.add(lk)
-            db.commit()
-            print("Expedition 1 seeded with volta do mar route geometry!")
+                for vessel_id in exp_data.get("vessel_ids", []):
+                    vessel = db.query(Vessel).filter(Vessel.id == vessel_id).first()
+                    if vessel:
+                        exp.vessels.append(vessel)
+
+                db.add(exp)
+                db.commit()
+
+                for link in exp_data.get("character_links", []):
+                    db.add(
+                        ExpeditionCharacter(
+                            expedition_id=exp.id,
+                            character_id=link["character_id"],
+                            role=link["role"],
+                        )
+                    )
+                db.commit()
+            print("Expeditions seeded from shared/seed-data.json!")
         else:
             print("Expeditions already present.")
 
     finally:
         db.close()
+
 
 if __name__ == "__main__":
     seed()

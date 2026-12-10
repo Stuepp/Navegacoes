@@ -25,7 +25,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 ## Phase 0 — Engineering Foundations & AI-Readiness
 *Goal: remove technical debt, establish automated verification (`pytest` + `vitest` + `verify.ps1`), add Alembic, and unify seed data before redesigning UX.*
 
-### [ ] Task 0.1 — Remove `mapbox-gl` and verify build
+### [x] Task 0.1 — Remove `mapbox-gl` and verify build
 - **Branch:** `chore/remove-mapbox-gl`
 - **Scope:**
   1. Check for any remaining imports/references to `mapbox-gl` in `frontend/`.
@@ -34,7 +34,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 - **Out of scope:** visual changes in `Map.tsx` or backend files.
 - **Verification:** `Push-Location frontend; npm run build; Pop-Location` exits with `0`.
 
-### [ ] Task 0.2 — Backend WGS84 Geo Validation & Configurable CORS
+### [x] Task 0.2 — Backend WGS84 Geo Validation & Configurable CORS
 - **Branch:** `fix/backend-geo-validation`
 - **Target files:** `backend/stops/schemas.py`, `backend/expeditions/schemas.py`, `backend/main.py`
 - **Scope:**
@@ -43,7 +43,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Read `CORS_ORIGINS` from `os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")` in `backend/main.py`.
 - **Verification:** `Push-Location backend; python -m py_compile main.py stops/schemas.py expeditions/schemas.py; Pop-Location`.
 
-### [ ] Task 0.3 — Initial Test Suite (`pytest` + `vitest`) & `scripts/verify.ps1`
+### [x] Task 0.3 — Initial Test Suite (`pytest` + `vitest`) & `scripts/verify.ps1`
 - **Branch:** `test/setup-automated-verification`
 - **Target files:** `backend/tests/test_api.py`, `backend/requirements.txt`, `frontend/vitest.config.ts`, `frontend/lib/__tests__/vesselModels.test.ts`, `scripts/verify.ps1`
 - **Scope:**
@@ -52,7 +52,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Create `scripts/verify.ps1` at repo root running backend `pytest`, frontend `vitest run`, and `npm run build`.
 - **Verification:** `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 0.4 — Configure Alembic Migrations in Backend
+### [x] Task 0.4 — Configure Alembic Migrations in Backend
 - **Branch:** `chore/setup-alembic`
 - **Target files:** `backend/alembic.ini`, `backend/alembic/env.py`, `backend/alembic/versions/*`, `backend/requirements.txt`
 - **Scope:**
@@ -62,7 +62,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 - **Out of scope:** keep `create_table()` working for zero-config local startup.
 - **Verification:** `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 0.5 — Single Source of Truth for Seed Data (`shared/seed-data.json`)
+### [x] Task 0.5 — Single Source of Truth for Seed Data (`shared/seed-data.json`)
 - **Branch:** `refactor/shared-seed-data`
 - **Target files:** `shared/seed-data.json`, `backend/seed.py`, `frontend/lib/mockData.ts`
 - **Scope:**
