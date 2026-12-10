@@ -11,6 +11,12 @@ import {
   Vessel,
   Character,
 } from '@/types/api';
+import {
+  parseExpeditionBundle,
+  parseRouteFile,
+  serializeExpeditionBundle,
+  serializeRouteToGeoJson,
+} from '@/lib/routeFormats';
 
 interface ExpeditionsManagerProps {
   expeditions: Expedition[];
@@ -49,6 +55,7 @@ export default function ExpeditionsManager({
   const [search, setSearch] = useState('');
   const [routeGeometry, setRouteGeometry] = useState<number[][]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bundleInputRef = useRef<HTMLInputElement>(null);
   const [isSteeringMode, setIsSteeringMode] = useState(false);
 
   const [canvasViewState, setCanvasViewState] = useState({
@@ -178,33 +185,87 @@ export default function ExpeditionsManager({
       e.description.toLowerCase().includes(search.toLowerCase())
   );
 
+  const downloadTextFile = (filename: string, content: string, mime = 'application/json') => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const handleImportTrackFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if(!file) return;
+    if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (event) => {
-      try{
-        const json = JSON.parse(event.target?.result as string);
-        let coords: number[][] = [];
-
-        if (json.type === 'FeatureCollection' && json.features?.length > 0) {
-          coords = json.features[0].geometry.coordinates;
-        } else if (json.type === 'Feature' && json.geometry?.coordinates) {
-          coords = json.geometry.coordinates;
-        } else if (json.type === 'LineString' && Array.isArray(json.coordinates)) {
-          coords = json.coordinates;
-        } else if (Array.isArray(json)) {
-          coords = json; // Direct array of [lng, lat]
-        }
-
-        if (coords.length > 0) {
-          setRouteGeometry(coords);
-        } else {
-          alert('Could not find LineString coordinates in this file.');
-        }
+      try {
+        const coords = parseRouteFile((event.target?.result as string) ?? '', file.name);
+        setRouteGeometry(coords);
       } catch (err) {
-        alert('Invalid JSON/GeoJSON file format.');
+        alert(err instanceof Error ? err.message : 'Invalid route file format.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleExportRouteGeoJson = () => {
+    if (routeGeometry.length === 0) return;
+    try {
+      const geojson = serializeRouteToGeoJson(
+        routeGeometry,
+        formData.name.trim() || 'Expedition Route'
+      );
+      const slug = (formData.name.trim() || 'expedition-route')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
+      downloadTextFile(`${slug}.geojson`, geojson, 'application/geo+json');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not export route.');
+    }
+  };
+
+  const handleExportBundle = () => {
+    const json = serializeExpeditionBundle(expeditions);
+    downloadTextFile('navegacoes-expeditions-bundle.json', json);
+  };
+
+  const handleImportBundleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const imported = parseExpeditionBundle((event.target?.result as string) ?? '');
+        const fallbackStopId = stops[0]?.id ?? 1;
+        let createdCount = 0;
+
+        for (const item of imported) {
+          const payload: ExpeditionCreate = {
+            name: item.name,
+            description: item.description ?? '',
+            start_stop_id: item.start_stop_id || fallbackStopId,
+            end_stop_id: item.end_stop_id || fallbackStopId,
+            crew_size: item.crew_size ?? 0,
+            route_geometry: item.route_geometry ?? [],
+            historical_context: item.historical_context ?? null,
+            primary_source_quote: item.primary_source_quote ?? null,
+            primary_source_ref: item.primary_source_ref ?? null,
+            bibliography_links: item.bibliography_links ?? null,
+          };
+          const waypointIds = (item.stops ?? []).map((s) => s.id).filter(Boolean);
+          await onAddExpedition(payload, waypointIds);
+          createdCount += 1;
+        }
+        alert(`Imported ${createdCount} expedition(s) from bundle.`);
+      } catch (err) {
+        alert(err instanceof Error ? err.message : 'Invalid expedition bundle.');
       }
     };
     reader.readAsText(file);
@@ -265,13 +326,38 @@ export default function ExpeditionsManager({
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-500"
           />
         </div>
-        <button
-          onClick={handleOpenCreate}
-          className="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2"
-        >
-          <span>+</span>
-          <span>New Expedition</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleExportBundle}
+            className="px-3 py-2 bg-slate-700/80 hover:bg-slate-600 text-gray-200 text-xs font-medium rounded-lg border border-slate-600 transition cursor-pointer"
+            title="Export all expeditions as a JSON bundle"
+          >
+            ⬇ Export Bundle
+          </button>
+          <button
+            type="button"
+            onClick={() => bundleInputRef.current?.click()}
+            className="px-3 py-2 bg-slate-700/80 hover:bg-slate-600 text-gray-200 text-xs font-medium rounded-lg border border-slate-600 transition cursor-pointer"
+            title="Import expeditions from a JSON bundle"
+          >
+            ⬆ Import Bundle
+          </button>
+          <input
+            ref={bundleInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleImportBundleFile}
+            className="hidden"
+          />
+          <button
+            onClick={handleOpenCreate}
+            className="flex-1 sm:flex-initial px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium rounded-lg transition shadow flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>+</span>
+            <span>New Expedition</span>
+          </button>
+        </div>
       </div>
 
       {/* Table list */}
@@ -776,18 +862,27 @@ export default function ExpeditionsManager({
                       </>
                     )}
 
-                    {/* Upload .geojson file button */}
+                    {/* Upload KML / GPX / GeoJSON file button */}
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-gray-200 transition cursor-pointer"
                     >
-                      📁 Upload .geojson
+                      📁 Import KML/GPX/GeoJSON
                     </button>
+                    {routeGeometry.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleExportRouteGeoJson}
+                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-emerald-300 transition cursor-pointer"
+                      >
+                        ⬇ Export GeoJSON
+                      </button>
+                    )}
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".geojson,.json"
+                      accept=".geojson,.json,.kml,.gpx"
                       onChange={handleImportTrackFile}
                       className="hidden"
                     />

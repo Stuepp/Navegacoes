@@ -124,6 +124,41 @@
           "title": "UNESCO Memory of the World — Portuguese Maritime Route to India",
           "url": "https://www.unesco.org/en/memory-world"
         }
+      ],
+      "quiz": [
+        {
+          "question": "Why did Vasco da Gama's fleet swing wide into the South Atlantic (volta do mar) before turning east toward the Cape of Good Hope?",
+          "options": [
+            "To avoid unfavorable coastal currents and headwinds along southwestern Africa",
+            "To search for a western passage directly to China",
+            "To evade Spanish galleons patrolling the Mediterranean",
+            "To resupply in Brazilian ports before crossing the Atlantic"
+          ],
+          "correctIndex": 0,
+          "explanation": "Sailing southwest into the open Atlantic allowed the fleet to catch the Westerlies (ventos do oeste) that propelled them cleanly around the Cape of Good Hope."
+        },
+        {
+          "question": "Which maritime trade monopoly was broken when Vasco da Gama reached Calicut in May 1498?",
+          "options": [
+            "The Dutch East India Company spice monopoly",
+            "The Venetian-Mamluk overland and Red Sea spice monopoly",
+            "The Hanseatic League Baltic grain monopoly",
+            "The English Channel wool monopoly"
+          ],
+          "correctIndex": 1,
+          "explanation": "Opening an all-water route around Africa bypassed Ottoman, Mamluk, and Venetian intermediaries who controlled Red Sea and Levantine spice routes."
+        },
+        {
+          "question": "Who authored the famous eyewitness chronicle 'Roteiro da Primeira Viagem de Vasco da Gama'?",
+          "options": [
+            "Bartolomeu Dias",
+            "Pero Vaz de Caminha",
+            "Álvaro Velho",
+            "Fernão de Magalhães"
+          ],
+          "correctIndex": 2,
+          "explanation": "Álvaro Velho, a sailor aboard the expedition, wrote the Roteiro, our primary Portuguese eyewitness account of the 1497–1499 voyage."
+        }
       ]
     }
   ]

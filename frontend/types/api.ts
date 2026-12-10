@@ -52,6 +52,13 @@ export interface BibliographyLink {
   url: string;
 }
 
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface Expedition {
   id: number;
   name: string;
@@ -64,6 +71,7 @@ export interface Expedition {
   primary_source_quote?: string | null;
   primary_source_ref?: string | null;
   bibliography_links?: BibliographyLink[] | null;
+  quiz?: QuizQuestion[] | null;
   start?: Stop;
   end?: Stop;
   stops?: Stop[];
