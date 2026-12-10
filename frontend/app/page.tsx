@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ExpeditionMap from "@/components/Map";
 import TopBar from "@/components/explorer/TopBar";
 import ExplorerDrawer from "@/components/explorer/ExplorerDrawer";
 import ExpeditionInspector, {
   type InspectorTab,
 } from "@/components/explorer/ExpeditionInspector";
+import TimelineBar, {
+  type PlaybackSpeed,
+} from "@/components/explorer/TimelineBar";
+import PresentationOverlay from "@/components/explorer/PresentationOverlay";
 import { useExpeditions } from "@/hooks/useExpeditions";
 import { useLocale } from "@/hooks/useLocale";
+import {
+  getExpeditionProgressCoords,
+  interpolateRoutePoint,
+} from "@/lib/geoUtils";
 import type { Stop } from "@/types/api";
 
 export default function Home() {
@@ -35,11 +43,108 @@ export default function Home() {
     null
   );
   const [projection, setProjection] = useState<"globe" | "mercator">("globe");
+  const [classroomMode, setClassroomMode] = useState(false);
+  const [flyToTarget, setFlyToTarget] = useState<{
+    longitude: number;
+    latitude: number;
+    zoom?: number;
+    key: number;
+  } | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
+  const [playbackProgress, setPlaybackProgress] = useState(0);
+  const lastFrameTimeRef = useRef<number | null>(null);
 
   const selectedExpedition = useMemo(
     () => expeditions.find((e) => e.id === selectedExpeditionId) ?? null,
     [expeditions, selectedExpeditionId]
   );
+
+  const playbackCoords = useMemo(
+    () => getExpeditionProgressCoords(selectedExpedition),
+    [selectedExpedition]
+  );
+
+  const playbackCoord = useMemo(() => {
+    if (!selectedExpedition || playbackCoords.length < 2) return null;
+    if (!isPlaying && playbackProgress === 0) return null;
+    return interpolateRoutePoint(playbackCoords, playbackProgress)?.coord ?? null;
+  }, [selectedExpedition, playbackCoords, isPlaying, playbackProgress]);
+
+  useEffect(() => {
+    setIsPlaying(false);
+    setPlaybackProgress(0);
+    lastFrameTimeRef.current = null;
+  }, [selectedExpeditionId]);
+
+  // Hydrate classroom / expedition query params on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("classroom") === "1") {
+      setClassroomMode(true);
+      setIsDrawerOpen(false);
+    }
+    const expParam = params.get("expedition");
+    if (expParam) {
+      const parsedId = Number(expParam);
+      if (Number.isFinite(parsedId) && parsedId > 0) {
+        setSelectedExpeditionId(parsedId);
+      }
+    }
+  }, []);
+
+  // Keep URL query params synced for shareable classroom links
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (classroomMode) {
+      url.searchParams.set("classroom", "1");
+    } else {
+      url.searchParams.delete("classroom");
+    }
+    if (selectedExpeditionId !== null) {
+      url.searchParams.set("expedition", String(selectedExpeditionId));
+    } else {
+      url.searchParams.delete("expedition");
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, [classroomMode, selectedExpeditionId]);
+
+  useEffect(() => {
+    if (!isPlaying || playbackCoords.length < 2) {
+      lastFrameTimeRef.current = null;
+      return;
+    }
+
+    let rafId = 0;
+    const BASE_DURATION_MS = 18000;
+
+    const tick = (now: number) => {
+      if (lastFrameTimeRef.current === null) {
+        lastFrameTimeRef.current = now;
+      }
+      const deltaMs = now - lastFrameTimeRef.current;
+      lastFrameTimeRef.current = now;
+
+      setPlaybackProgress((prev) => {
+        const next = prev + (deltaMs * playbackSpeed) / BASE_DURATION_MS;
+        if (next >= 1) {
+          setIsPlaying(false);
+          return 1;
+        }
+        return next;
+      });
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lastFrameTimeRef.current = null;
+    };
+  }, [isPlaying, playbackSpeed, playbackCoords.length]);
 
   const handleSelectExpedition = (id: number) => {
     setSelectedExpeditionId(id);
@@ -84,6 +189,8 @@ export default function Home() {
           onSelectStop={handleSelectStop}
           projection={projection}
           onProjectionChange={setProjection}
+          playbackCoord={playbackCoord}
+          flyToTarget={flyToTarget}
         />
       </div>
 
@@ -103,33 +210,82 @@ export default function Home() {
         onToggleProjection={() =>
           setProjection((p) => (p === "globe" ? "mercator" : "globe"))
         }
+        classroomMode={classroomMode}
+        onToggleClassroomMode={() => setClassroomMode((prev) => !prev)}
       />
 
-      {/* Collapsible Left Explorer & Filters Drawer */}
-      <ExplorerDrawer
-        t={t}
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        expeditions={filteredExpeditions}
-        selectedExpeditionId={selectedExpeditionId}
-        onSelectExpedition={handleSelectExpedition}
-        activeFilters={activeFilters}
-        onFilterChange={setActiveFilters}
-        yearBounds={yearBounds}
-        yearRange={yearRange}
-        onYearRangeChange={(min, max) => setYearRange({ min, max })}
-        onClearFilters={clearFilters}
-      />
+      {!classroomMode && (
+        <>
+          {/* Collapsible Left Explorer & Filters Drawer */}
+          <ExplorerDrawer
+            t={t}
+            isOpen={isDrawerOpen}
+            onClose={() => setIsDrawerOpen(false)}
+            expeditions={filteredExpeditions}
+            selectedExpeditionId={selectedExpeditionId}
+            onSelectExpedition={handleSelectExpedition}
+            activeFilters={activeFilters}
+            onFilterChange={setActiveFilters}
+            yearBounds={yearBounds}
+            yearRange={yearRange}
+            onYearRangeChange={(min, max) => setYearRange({ min, max })}
+            onClearFilters={clearFilters}
+          />
 
-      {/* Right Slide-Over Expedition Inspector */}
-      <ExpeditionInspector
-        t={t}
-        expedition={selectedExpedition}
-        onClose={() => setSelectedExpeditionId(null)}
-        onFocusMap={() => setFocusRequestKey((k) => k + 1)}
-        requestedTab={inspectorTab}
-        highlightedStopId={highlightedStopId}
-      />
+          {/* Right Slide-Over Expedition Inspector */}
+          <ExpeditionInspector
+            t={t}
+            expedition={selectedExpedition}
+            onClose={() => setSelectedExpeditionId(null)}
+            onFocusMap={() => setFocusRequestKey((k) => k + 1)}
+            requestedTab={inspectorTab}
+            highlightedStopId={highlightedStopId}
+          />
+
+          {/* Dynamic Floating Timeline & Route Playback */}
+          <TimelineBar
+            t={t}
+            yearBounds={yearBounds}
+            yearRange={yearRange}
+            onYearRangeChange={(min, max) => setYearRange({ min, max })}
+            selectedExpedition={selectedExpedition}
+            isPlaying={isPlaying}
+            onTogglePlay={() => {
+              if (playbackProgress >= 1) setPlaybackProgress(0);
+              setIsPlaying((prev) => !prev);
+            }}
+            onResetPlayback={() => {
+              setIsPlaying(false);
+              setPlaybackProgress(0);
+            }}
+            playbackProgress={playbackProgress}
+            onSeekPlayback={(p) => {
+              setIsPlaying(false);
+              setPlaybackProgress(p);
+            }}
+            playbackSpeed={playbackSpeed}
+            onChangeSpeed={setPlaybackSpeed}
+          />
+        </>
+      )}
+
+      {classroomMode && (
+        <PresentationOverlay
+          t={t}
+          expeditions={filteredExpeditions}
+          selectedExpedition={selectedExpedition}
+          onSelectExpedition={handleSelectExpedition}
+          onFlyToStop={(stop) =>
+            setFlyToTarget({
+              longitude: stop.longitude,
+              latitude: stop.latitude,
+              zoom: 4.5,
+              key: Date.now(),
+            })
+          }
+          onExitClassroomMode={() => setClassroomMode(false)}
+        />
+      )}
     </main>
   );
 }

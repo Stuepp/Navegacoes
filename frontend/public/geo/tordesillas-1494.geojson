@@ -1,0 +1,48 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tordesillas-1494",
+        "name": "Tratado de Tordesilhas (1494)",
+        "year": 1494,
+        "meridian": "46°30'W"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-46.5, -60],
+          [-46.5, -40],
+          [-46.5, -20],
+          [-46.5, 0],
+          [-46.5, 20],
+          [-46.5, 40],
+          [-46.5, 60],
+          [-46.5, 72]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zaragoza-1529",
+        "name": "Tratado de Saragoça (1529)",
+        "year": 1529,
+        "meridian": "144°36'E"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [144.6, -55],
+          [144.6, -35],
+          [144.6, -15],
+          [144.6, 5],
+          [144.6, 25],
+          [144.6, 45],
+          [144.6, 65]
+        ]
+      }
+    }
+  ]
+}

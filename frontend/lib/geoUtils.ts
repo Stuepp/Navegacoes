@@ -151,3 +151,103 @@ export function getRouteBounds(
     [maxLng, maxLat],
   ];
 }
+
+/**
+ * Extract ordered [lng, lat] coordinates for an expedition, falling back to stops when route_geometry is absent.
+ */
+export function getExpeditionProgressCoords(expedition: Expedition | null): number[][] {
+  if (!expedition) return [];
+  if (Array.isArray(expedition.route_geometry) && expedition.route_geometry.length >= 2) {
+    return expedition.route_geometry;
+  }
+  const stopPoints: number[][] = [];
+  const candidates = [
+    expedition.start,
+    ...(expedition.stops ?? []),
+    expedition.end,
+  ];
+  for (const stop of candidates) {
+    if (
+      stop &&
+      Number.isFinite(stop.longitude) &&
+      Number.isFinite(stop.latitude)
+    ) {
+      stopPoints.push([stop.longitude, stop.latitude]);
+    }
+  }
+  return stopPoints;
+}
+
+/**
+ * Interpolate [lng, lat] along a route coordinate array at normalized progress in [0, 1],
+ * weighted by Haversine segment distance and handling antimeridian crossings cleanly.
+ */
+export function interpolateRoutePoint(
+  coords: number[][],
+  progress: number
+): { coord: [number, number]; segmentIndex: number } | null {
+  if (!Array.isArray(coords) || coords.length === 0) return null;
+
+  const valid = coords.filter(
+    (pt) =>
+      Array.isArray(pt) &&
+      pt.length >= 2 &&
+      Number.isFinite(pt[0]) &&
+      Number.isFinite(pt[1])
+  );
+  if (valid.length === 0) return null;
+  if (valid.length === 1) {
+    return { coord: [valid[0][0], valid[0][1]], segmentIndex: 0 };
+  }
+
+  const clamped = Math.max(0, Math.min(1, progress));
+  if (clamped <= 0) {
+    return { coord: [valid[0][0], valid[0][1]], segmentIndex: 0 };
+  }
+  if (clamped >= 1) {
+    const last = valid[valid.length - 1];
+    return { coord: [last[0], last[1]], segmentIndex: valid.length - 2 };
+  }
+
+  const segmentDistances: number[] = [];
+  let totalDistance = 0;
+  for (let i = 0; i < valid.length - 1; i++) {
+    const d = calculateHaversineKm(
+      [valid[i][0], valid[i][1]],
+      [valid[i + 1][0], valid[i + 1][1]]
+    );
+    segmentDistances.push(d);
+    totalDistance += d;
+  }
+
+  if (totalDistance <= 0) {
+    return { coord: [valid[0][0], valid[0][1]], segmentIndex: 0 };
+  }
+
+  const targetDistance = clamped * totalDistance;
+  let accumulated = 0;
+
+  for (let i = 0; i < segmentDistances.length; i++) {
+    const segLen = segmentDistances[i];
+    if (accumulated + segLen >= targetDistance || i === segmentDistances.length - 1) {
+      const localT = segLen > 0 ? (targetDistance - accumulated) / segLen : 0;
+      const [lng1, lat1] = valid[i];
+      const [lng2, lat2] = valid[i + 1];
+
+      let dLng = lng2 - lng1;
+      if (dLng > 180) dLng -= 360;
+      else if (dLng < -180) dLng += 360;
+
+      let lng = lng1 + dLng * localT;
+      if (lng > 180) lng -= 360;
+      if (lng < -180) lng += 360;
+
+      const lat = lat1 + (lat2 - lat1) * localT;
+      return { coord: [lng, lat], segmentIndex: i };
+    }
+    accumulated += segLen;
+  }
+
+  const last = valid[valid.length - 1];
+  return { coord: [last[0], last[1]], segmentIndex: valid.length - 2 };
+}

@@ -69,6 +69,24 @@ export interface TranslationDict {
     save: string;
     unknown: string;
   };
+  timeline: {
+    play: string;
+    pause: string;
+    reset: string;
+    speed: string;
+    periodFilter: string;
+    voyagePlayback: string;
+    allYears: string;
+  };
+  classroom: {
+    badge: string;
+    exit: string;
+    previousStop: string;
+    nextStop: string;
+    stopOf: string;
+    selectExpedition: string;
+    keyboardHint: string;
+  };
 }
 
 export const translations: Record<Locale, TranslationDict> = {
@@ -139,6 +157,24 @@ export const translations: Record<Locale, TranslationDict> = {
       save: "Salvar",
       unknown: "Não informado",
     },
+    timeline: {
+      play: "Reproduzir",
+      pause: "Pausar",
+      reset: "Reiniciar",
+      speed: "Velocidade",
+      periodFilter: "Período histórico",
+      voyagePlayback: "Animação da rota",
+      allYears: "Todos os anos",
+    },
+    classroom: {
+      badge: "Modo Aula",
+      exit: "Sair do Modo Aula",
+      previousStop: "Escala Anterior",
+      nextStop: "Próxima Escala",
+      stopOf: "de",
+      selectExpedition: "Escolha uma expedição para apresentar em sala:",
+      keyboardHint: "Use ← e → para navegar pelas escalas",
+    },
   },
   en: {
     app: {
@@ -206,6 +242,24 @@ export const translations: Record<Locale, TranslationDict> = {
       cancel: "Cancel",
       save: "Save",
       unknown: "Unknown",
+    },
+    timeline: {
+      play: "Play",
+      pause: "Pause",
+      reset: "Reset",
+      speed: "Speed",
+      periodFilter: "Historical period",
+      voyagePlayback: "Route playback",
+      allYears: "All years",
+    },
+    classroom: {
+      badge: "Classroom Mode",
+      exit: "Exit Classroom Mode",
+      previousStop: "Previous Stop",
+      nextStop: "Next Stop",
+      stopOf: "of",
+      selectExpedition: "Select an expedition to present:",
+      keyboardHint: "Use ← and → arrow keys to step through stops",
     },
   },
 };

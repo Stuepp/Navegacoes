@@ -7,6 +7,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
 import { Expedition, Stop } from '@/types/api';
 import { getRouteBounds } from '@/lib/geoUtils';
+import LayerControl, {
+  type HistoricalLayerState,
+} from '@/components/explorer/LayerControl';
 
 interface ExpeditionMapProps {
   filters?: FilterState;
@@ -17,6 +20,8 @@ interface ExpeditionMapProps {
   onSelectStop?: (stop: Stop, expeditionId?: number) => void;
   projection?: 'globe' | 'mercator';
   onProjectionChange?: (projection: 'globe' | 'mercator') => void;
+  playbackCoord?: [number, number] | null;
+  flyToTarget?: { longitude: number; latitude: number; zoom?: number; key: number } | null;
 }
 
 interface ActiveStopItem {
@@ -55,6 +60,8 @@ export default function ExpeditionMap({
   onSelectStop,
   projection: controlledProjection,
   onProjectionChange,
+  playbackCoord = null,
+  flyToTarget = null,
 }: ExpeditionMapProps) {
   const mapRef = useRef<any>(null);
 
@@ -76,6 +83,10 @@ export default function ExpeditionMap({
 
   // Colored map style state (Default to CARTO Voyager)
   const [activeStyleKey, setActiveStyleKey] = useState<MapStyleKey>('voyager');
+  const [historicalLayers, setHistoricalLayers] = useState<HistoricalLayerState>({
+    tordesillas: false,
+    windsAndCurrents: false,
+  });
 
   // Smoothly fit bounds when selectedExpeditionId changes or focus is requested
   useEffect(() => {
@@ -108,6 +119,19 @@ export default function ExpeditionMap({
       }
     }
   }, [selectedExpeditionId, focusRequestKey, expeditions]);
+
+  useEffect(() => {
+    if (!flyToTarget || !mapRef.current) return;
+    try {
+      mapRef.current.flyTo({
+        center: [flyToTarget.longitude, flyToTarget.latitude],
+        zoom: flyToTarget.zoom ?? 4.5,
+        duration: 1100,
+      });
+    } catch {
+      // Ignore if map not ready
+    }
+  }, [flyToTarget]);
 
   const applySky = useCallback((mapInstance: any) => {
     if (mapInstance && typeof mapInstance.setSky === 'function') {
@@ -350,6 +374,9 @@ export default function ExpeditionMap({
             );
           })}
         </div>
+
+        {/* Historical Layers Toggle */}
+        <LayerControl layers={historicalLayers} onChange={setHistoricalLayers} />
       </div>
 
       <Map
@@ -375,6 +402,46 @@ export default function ExpeditionMap({
         onStyleData={(e) => applySky(e.target)}
       >
         <NavigationControl position="bottom-right" />
+
+        {/* Historical Map Overlays: Treaty of Tordesillas & Zaragoza */}
+        {historicalLayers.tordesillas && (
+          <Source
+            id="tordesillas-layer"
+            type="geojson"
+            data="/geo/tordesillas-1494.geojson"
+          >
+            <Layer
+              id="tordesillas-line"
+              type="line"
+              paint={{
+                'line-color': ['case', ['==', ['get', 'id'], 'tordesillas-1494'], '#f43f5e', '#fb923c'],
+                'line-width': 2.5,
+                'line-dasharray': [4, 3],
+                'line-opacity': 0.85,
+              }}
+            />
+          </Source>
+        )}
+
+        {/* Historical Map Overlays: Atlantic Trade Winds & Volta do Mar */}
+        {historicalLayers.windsAndCurrents && (
+          <Source
+            id="atlantic-winds-layer"
+            type="geojson"
+            data="/geo/atlantic-winds-currents.geojson"
+          >
+            <Layer
+              id="atlantic-winds-line"
+              type="line"
+              paint={{
+                'line-color': ['case', ['==', ['get', 'kind'], 'wind'], '#38bdf8', '#2dd4bf'],
+                'line-width': 2.2,
+                'line-dasharray': [3, 2],
+                'line-opacity': 0.78,
+              }}
+            />
+          </Source>
+        )}
 
         {/* GeoJSON Nautical Routes */}
         <Source id="expeditions-routes" type="geojson" data={routesGeoJSON}>
@@ -439,6 +506,25 @@ export default function ExpeditionMap({
             </div>
           </Marker>
         ))}
+
+        {/* Animated Ship Playback Marker */}
+        {playbackCoord && (
+          <Marker
+            longitude={playbackCoord[0]}
+            latitude={playbackCoord[1]}
+            anchor="center"
+          >
+            <div
+              aria-label="Active expedition vessel"
+              className="relative flex h-9 w-9 items-center justify-center pointer-events-none select-none"
+            >
+              <span className="absolute inset-0 rounded-full bg-amber-400/35 animate-ping" />
+              <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/90 border-2 border-amber-400 text-sm shadow-lg">
+                ⛵
+              </span>
+            </div>
+          </Marker>
+        )}
 
         {/* Interactive Popup on Marker Click */}
         {selectedStop && (

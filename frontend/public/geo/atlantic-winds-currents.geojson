@@ -1,0 +1,95 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ne-trade-winds",
+        "name": "NE Trade Winds (Alísios de Nordeste)",
+        "kind": "wind"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-16.0, 28.0],
+          [-26.0, 23.0],
+          [-38.0, 18.0],
+          [-50.0, 15.0],
+          [-62.0, 14.0]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "se-trade-winds",
+        "name": "SE Trade Winds (Alísios de Sudeste)",
+        "kind": "wind"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [8.0, -24.0],
+          [-4.0, -19.0],
+          [-16.0, -14.0],
+          [-28.0, -10.0],
+          [-36.0, -7.0]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "north-atlantic-volta-do-mar",
+        "name": "Volta do Mar (North Atlantic Gyre)",
+        "kind": "current"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-18.0, 18.0],
+          [-32.0, 24.0],
+          [-42.0, 32.0],
+          [-34.0, 39.0],
+          [-24.0, 41.0],
+          [-12.0, 39.0]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "south-atlantic-gyre",
+        "name": "Volta do Mar (South Atlantic Gyre)",
+        "kind": "current"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-22.0, -10.0],
+          [-32.0, -20.0],
+          [-26.0, -32.0],
+          [-8.0, -37.0],
+          [12.0, -35.0]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "north-atlantic-westerlies",
+        "name": "North Atlantic Westerlies",
+        "kind": "wind"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-62.0, 39.0],
+          [-46.0, 43.0],
+          [-28.0, 45.0],
+          [-14.0, 44.0]
+        ]
+      }
+    }
+  ]
+}

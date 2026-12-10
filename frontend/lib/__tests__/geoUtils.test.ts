@@ -4,6 +4,7 @@ import {
   calculateRouteDistanceKm,
   getDynamicYearBounds,
   getRouteBounds,
+  interpolateRoutePoint,
   kmToNauticalMiles,
 } from "../geoUtils";
 import type { Expedition } from "@/types/api";
@@ -75,5 +76,28 @@ describe("geoUtils", () => {
       [75.78, 38.72],
     ]);
     expect(getRouteBounds([])).toBeNull();
+  });
+
+  it("interpolates route coordinates smoothly including antimeridian crossings", () => {
+    const coords = [
+      [0, 0],
+      [10, 10],
+    ];
+    expect(interpolateRoutePoint(coords, 0)?.coord).toEqual([0, 0]);
+    expect(interpolateRoutePoint(coords, 1)?.coord).toEqual([10, 10]);
+    const mid = interpolateRoutePoint(coords, 0.5);
+    expect(mid?.coord[0]).toBeCloseTo(5, 0);
+    expect(mid?.coord[1]).toBeCloseTo(5, 0);
+
+    // Antimeridian crossing: 170 to -170 should pass through +/-180, not 0
+    const pacific = interpolateRoutePoint(
+      [
+        [170, 0],
+        [-170, 0],
+      ],
+      0.5
+    );
+    expect(Math.abs(pacific?.coord[0] ?? 0)).toBeCloseTo(180, 1);
+    expect(interpolateRoutePoint([], 0.5)).toBeNull();
   });
 });
