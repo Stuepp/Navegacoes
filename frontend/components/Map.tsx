@@ -1,19 +1,27 @@
 'use client';
 
-import React, { useMemo, useState, useRef, useCallback } from 'react';
+import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
 import '@/lib/maplibre';
 import Map, { NavigationControl, Source, Layer, Marker, Popup } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
 import { Expedition, Stop } from '@/types/api';
+import { getRouteBounds } from '@/lib/geoUtils';
 
 interface ExpeditionMapProps {
   filters?: FilterState;
   expeditions: Expedition[];
+  selectedExpeditionId?: number | null;
+  focusRequestKey?: number;
+  onSelectExpedition?: (id: number) => void;
+  onSelectStop?: (stop: Stop, expeditionId?: number) => void;
+  projection?: 'globe' | 'mercator';
+  onProjectionChange?: (projection: 'globe' | 'mercator') => void;
 }
 
 interface ActiveStopItem {
   stop: Stop;
+  expId: number;
   expName: string;
   isStart: boolean;
   isEnd: boolean;
@@ -39,7 +47,15 @@ const MAP_STYLES = {
 
 type MapStyleKey = keyof typeof MAP_STYLES;
 
-export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapProps) {
+export default function ExpeditionMap({
+  expeditions,
+  selectedExpeditionId = null,
+  focusRequestKey = 0,
+  onSelectExpedition,
+  onSelectStop,
+  projection: controlledProjection,
+  onProjectionChange,
+}: ExpeditionMapProps) {
   const mapRef = useRef<any>(null);
 
   const [selectedStop, setSelectedStop] = useState<{
@@ -47,11 +63,51 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
     expeditionName?: string;
   } | null>(null);
 
-  // Globe vs Flat map projection state
-  const [projection, setProjection] = useState<'globe' | 'mercator'>('globe');
+  // Globe vs Flat map projection state (supports controlled or uncontrolled mode)
+  const [internalProjection, setInternalProjection] = useState<'globe' | 'mercator'>('globe');
+  const projection = controlledProjection ?? internalProjection;
+  const updateProjection = useCallback(
+    (next: 'globe' | 'mercator') => {
+      setInternalProjection(next);
+      onProjectionChange?.(next);
+    },
+    [onProjectionChange]
+  );
 
   // Colored map style state (Default to CARTO Voyager)
   const [activeStyleKey, setActiveStyleKey] = useState<MapStyleKey>('voyager');
+
+  // Smoothly fit bounds when selectedExpeditionId changes or focus is requested
+  useEffect(() => {
+    if (selectedExpeditionId == null || !mapRef.current) return;
+    const targetExp = expeditions.find((e) => e.id === selectedExpeditionId);
+    if (!targetExp) return;
+
+    let coords: number[][] = [];
+    if (targetExp.route_geometry && targetExp.route_geometry.length >= 2) {
+      coords = targetExp.route_geometry;
+    } else {
+      const pts = [
+        targetExp.start,
+        ...(targetExp.stops ?? []),
+        targetExp.end,
+      ].filter((s): s is Stop => Boolean(s && (s.longitude !== 0 || s.latitude !== 0)));
+      coords = pts.map((s) => [s.longitude, s.latitude]);
+    }
+
+    const bounds = getRouteBounds(coords);
+    if (bounds) {
+      try {
+        mapRef.current.fitBounds(bounds, {
+          padding: { top: 96, bottom: 80, left: 80, right: 80 },
+          duration: 1000,
+          maxZoom: 5.5,
+        });
+      } catch {
+        // Ignore if map not ready
+      }
+    }
+  }, [selectedExpeditionId, focusRequestKey, expeditions]);
 
   const applySky = useCallback((mapInstance: any) => {
     if (mapInstance && typeof mapInstance.setSky === 'function') {
@@ -70,7 +126,7 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
   }, []);
 
   const handleSwitchToGlobe = () => {
-    setProjection('globe');
+    updateProjection('globe');
     mapRef.current?.flyTo({
       center: [-20, 5],
       zoom: 1.35,
@@ -80,7 +136,7 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
   };
 
   const handleSwitchToFlat = () => {
-    setProjection('mercator');
+    updateProjection('mercator');
     mapRef.current?.flyTo({
       center: [-20, 15],
       zoom: 2.2,
@@ -165,6 +221,7 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
       if (startStop && (startStop.longitude !== 0 || startStop.latitude !== 0)) {
         stopDict[startStop.id] = {
           stop: startStop,
+          expId: exp.id,
           expName: exp.name,
           isStart: true,
           isEnd: false,
@@ -182,6 +239,7 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
           if (!stopDict[stop.id]) {
             stopDict[stop.id] = {
               stop,
+              expId: exp.id,
               expName: exp.name,
               isStart: false,
               isEnd: false,
@@ -197,6 +255,7 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
         if (endStop.id !== startStop?.id) {
           stopDict[endStop.id] = {
             stop: endStop,
+            expId: exp.id,
             expName: exp.name,
             isStart: false,
             isEnd: true,
@@ -208,9 +267,12 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
     return Object.values(stopDict);
   }, [expeditions]);
 
+  const hasSelection = selectedExpeditionId !== null;
+  const activeIdExpr = selectedExpeditionId ?? -1;
+
   return (
     <div
-      className="w-full h-150 rounded-lg overflow-hidden border border-slate-700 shadow-2xl relative bg-[#030712]"
+      className="w-full h-full relative bg-[#030712]"
       style={{
         backgroundImage: `
           radial-gradient(1.2px 1.2px at 30px 40px, rgba(255, 255, 255, 0.95) 100%, transparent),
@@ -224,8 +286,8 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
         backgroundSize: '360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 100% 100%',
       }}
     >
-      {/* Top Controls: 3D Globe / 2D Flat + Recenter + Style Switcher */}
-      <div className="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
+      {/* Bottom-center Controls: 3D Globe / 2D Flat + Recenter + Style Switcher */}
+      <div className="hidden md:flex absolute bottom-4 right-14 z-10 flex-wrap items-center gap-2">
         {/* Projection Mode Switcher */}
         <div className="bg-slate-900/90 backdrop-blur-md p-1 rounded-lg border border-slate-700 shadow-lg flex items-center gap-1">
           <button
@@ -301,10 +363,18 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
         projection={projection === 'globe' ? { type: 'globe' } as any : { type: 'mercator' } as any}
         mapStyle={MAP_STYLES[activeStyleKey].url}
         style={{ width: '100%', height: '100%' }}
+        interactiveLayerIds={['routes-line', 'routes-glow']}
+        onClick={(e) => {
+          const feature = e.features?.[0];
+          const expId = feature?.properties?.id;
+          if (expId !== undefined && onSelectExpedition) {
+            onSelectExpedition(Number(expId));
+          }
+        }}
         onLoad={(e) => applySky(e.target)}
         onStyleData={(e) => applySky(e.target)}
       >
-        <NavigationControl position="top-right" />
+        <NavigationControl position="bottom-right" />
 
         {/* GeoJSON Nautical Routes */}
         <Source id="expeditions-routes" type="geojson" data={routesGeoJSON}>
@@ -313,9 +383,11 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
             id="routes-glow"
             type="line"
             paint={{
-              'line-color': '#d97706',
-              'line-width': 7,
-              'line-opacity': 0.35,
+              'line-color': ['case', ['==', ['get', 'id'], activeIdExpr], '#fbbf24', '#d97706'],
+              'line-width': ['case', ['==', ['get', 'id'], activeIdExpr], 11, 7],
+              'line-opacity': hasSelection
+                ? ['case', ['==', ['get', 'id'], activeIdExpr], 0.55, 0.12]
+                : 0.35,
               'line-blur': 3,
             }}
           />
@@ -325,16 +397,22 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
             id="routes-line"
             type="line"
             paint={{
-              'line-color': activeStyleKey === 'dark' ? '#fbbf24' : '#b45309',
-              'line-width': 3.5,
-              'line-opacity': 0.95,
+              'line-color': hasSelection
+                ? ['case', ['==', ['get', 'id'], activeIdExpr], '#fbbf24', '#94a3b8']
+                : activeStyleKey === 'dark'
+                ? '#fbbf24'
+                : '#b45309',
+              'line-width': ['case', ['==', ['get', 'id'], activeIdExpr], 4.5, 3.2],
+              'line-opacity': hasSelection
+                ? ['case', ['==', ['get', 'id'], activeIdExpr], 1, 0.28]
+                : 0.95,
               'line-dasharray': [2, 1.5],
             }}
           />
         </Source>
 
         {/* Waypoint Markers */}
-        {activeStops.map(({ stop, expName, isStart, isEnd }) => (
+        {activeStops.map(({ stop, expId, expName, isStart, isEnd }) => (
           <Marker
             key={stop.id}
             longitude={stop.longitude}
@@ -343,6 +421,8 @@ export default function ExpeditionMap({ filters, expeditions }: ExpeditionMapPro
             onClick={(e) => {
               e.originalEvent.stopPropagation();
               setSelectedStop({ stop, expeditionName: expName });
+              onSelectStop?.(stop, expId);
+              onSelectExpedition?.(expId);
             }}
           >
             <div

@@ -4,9 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import ExpeditionMap from "@/components/Map";
 import TopBar from "@/components/explorer/TopBar";
 import ExplorerDrawer from "@/components/explorer/ExplorerDrawer";
-import ExpeditionInspector from "@/components/explorer/ExpeditionInspector";
+import ExpeditionInspector, {
+  type InspectorTab,
+} from "@/components/explorer/ExpeditionInspector";
 import { useExpeditions } from "@/hooks/useExpeditions";
 import { useLocale } from "@/hooks/useLocale";
+import type { Stop } from "@/types/api";
 
 export default function Home() {
   const { locale, toggleLocale, t } = useLocale();
@@ -26,11 +29,32 @@ export default function Home() {
   const [selectedExpeditionId, setSelectedExpeditionId] = useState<
     number | null
   >(null);
+  const [focusRequestKey, setFocusRequestKey] = useState(0);
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("overview");
+  const [highlightedStopId, setHighlightedStopId] = useState<number | null>(
+    null
+  );
+  const [projection, setProjection] = useState<"globe" | "mercator">("globe");
 
   const selectedExpedition = useMemo(
     () => expeditions.find((e) => e.id === selectedExpeditionId) ?? null,
     [expeditions, selectedExpeditionId]
   );
+
+  const handleSelectExpedition = (id: number) => {
+    setSelectedExpeditionId(id);
+    setInspectorTab("overview");
+    setHighlightedStopId(null);
+    setFocusRequestKey((k) => k + 1);
+  };
+
+  const handleSelectStop = (stop: Stop, expeditionId?: number) => {
+    if (expeditionId !== undefined) {
+      setSelectedExpeditionId(expeditionId);
+    }
+    setHighlightedStopId(stop.id);
+    setInspectorTab("itinerary");
+  };
 
   // Close inspector (or drawer on narrow screens) with Escape
   useEffect(() => {
@@ -54,6 +78,12 @@ export default function Home() {
         <ExpeditionMap
           filters={activeFilters}
           expeditions={filteredExpeditions}
+          selectedExpeditionId={selectedExpeditionId}
+          focusRequestKey={focusRequestKey}
+          onSelectExpedition={handleSelectExpedition}
+          onSelectStop={handleSelectStop}
+          projection={projection}
+          onProjectionChange={setProjection}
         />
       </div>
 
@@ -69,6 +99,10 @@ export default function Home() {
         isDrawerOpen={isDrawerOpen}
         onToggleDrawer={() => setIsDrawerOpen((prev) => !prev)}
         connectionStatus={connectionStatus}
+        projection={projection}
+        onToggleProjection={() =>
+          setProjection((p) => (p === "globe" ? "mercator" : "globe"))
+        }
       />
 
       {/* Collapsible Left Explorer & Filters Drawer */}
@@ -78,7 +112,7 @@ export default function Home() {
         onClose={() => setIsDrawerOpen(false)}
         expeditions={filteredExpeditions}
         selectedExpeditionId={selectedExpeditionId}
-        onSelectExpedition={(id) => setSelectedExpeditionId(id)}
+        onSelectExpedition={handleSelectExpedition}
         activeFilters={activeFilters}
         onFilterChange={setActiveFilters}
         yearBounds={yearBounds}
@@ -92,6 +126,9 @@ export default function Home() {
         t={t}
         expedition={selectedExpedition}
         onClose={() => setSelectedExpeditionId(null)}
+        onFocusMap={() => setFocusRequestKey((k) => k + 1)}
+        requestedTab={inspectorTab}
+        highlightedStopId={highlightedStopId}
       />
     </main>
   );

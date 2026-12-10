@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Expedition, Stop } from "@/types/api";
 import type { TranslationDict } from "@/lib/i18n";
 import {
@@ -23,6 +23,8 @@ interface ExpeditionInspectorProps {
   expedition: Expedition | null;
   onClose: () => void;
   onFocusMap?: (expeditionId: number) => void;
+  requestedTab?: InspectorTab;
+  highlightedStopId?: number | null;
 }
 
 export default function ExpeditionInspector({
@@ -30,8 +32,16 @@ export default function ExpeditionInspector({
   expedition,
   onClose,
   onFocusMap,
+  requestedTab,
+  highlightedStopId = null,
 }: ExpeditionInspectorProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>("overview");
+
+  useEffect(() => {
+    if (requestedTab) {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab, expedition?.id]);
 
   if (!expedition) return null;
 
@@ -197,7 +207,11 @@ export default function ExpeditionInspector({
               allStops.map(({ stop, kind }, idx) => (
                 <div
                   key={`${stop.id}-${idx}`}
-                  className="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-1.5"
+                  className={`rounded-xl border p-3 space-y-1.5 transition ${
+                    highlightedStopId === stop.id
+                      ? "bg-amber-500/15 border-amber-400/60"
+                      : "bg-slate-900/70 border-slate-800"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-amber-100">
