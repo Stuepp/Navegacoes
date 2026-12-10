@@ -99,6 +99,21 @@ npm run dev
 ```
 *The web application will be available at `http://localhost:3000`.*
 
+### 4. One-Command Docker Compose Setup
+To spin up PostgreSQL, FastAPI, and Next.js together with a single command:
+```bash
+docker compose up --build
+```
+Optional environment overrides (such as `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `JWT_SECRET`, and `GEMINI_API_KEY`) can be placed in a root `.env` file (never committed to Git).
+
+### 5. Syncing TypeScript Types from FastAPI OpenAPI
+With the backend running on `http://localhost:8000`, regenerate TypeScript definitions from the live OpenAPI schema:
+```bash
+cd frontend
+npm run sync:types
+```
+This writes `frontend/types/openapi.generated.ts` using `openapi-typescript`.
+
 ---
 
 ## 🏛️ Professor & Curator Guide: Admin Portal (`/admin`)
