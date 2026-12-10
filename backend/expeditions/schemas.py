@@ -4,6 +4,11 @@ from vessels.schemas import Vessel
 from characters.schemas import Character
 from pydantic import BaseModel, field_validator
 
+class BibliographyLink(BaseModel):
+  title: str
+  url: str
+
+
 class ExpeditionCharacterSchema(BaseModel):
   role: str
   character: Character
@@ -18,6 +23,10 @@ class ExpeditionBase(BaseModel):
   end_stop_id: int
   crew_size: int = 0
   route_geometry: list[list[float]] = []
+  historical_context: str | None = None
+  primary_source_quote: str | None = None
+  primary_source_ref: str | None = None
+  bibliography_links: list[BibliographyLink] | None = None
 
   @field_validator("route_geometry")
   @classmethod

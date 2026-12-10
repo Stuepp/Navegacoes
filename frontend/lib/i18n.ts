@@ -60,6 +60,9 @@ export interface TranslationDict {
     emptyFleet: string;
     emptyCrew: string;
     emptySources: string;
+    contextHeading: string;
+    primarySourceHeading: string;
+    bibliographyHeading: string;
     noDescription: string;
     viewOnMap: string;
   };
@@ -148,6 +151,9 @@ export const translations: Record<Locale, TranslationDict> = {
       emptyFleet: "Nenhuma embarcação vinculada a esta expedição.",
       emptyCrew: "Nenhum personagem histórico vinculado.",
       emptySources: "Fontes históricas e citações primárias serão exibidas aqui.",
+      contextHeading: "Contexto Histórico",
+      primarySourceHeading: "Fonte Primária",
+      bibliographyHeading: "Bibliografia e Acervos",
       noDescription: "Sem descrição registrada.",
       viewOnMap: "Centralizar no mapa",
     },
@@ -234,6 +240,9 @@ export const translations: Record<Locale, TranslationDict> = {
       emptyFleet: "No vessels linked to this expedition.",
       emptyCrew: "No historical characters linked.",
       emptySources: "Historical sources and primary quotes will appear here.",
+      contextHeading: "Historical Context",
+      primarySourceHeading: "Primary Source",
+      bibliographyHeading: "Bibliography & Archives",
       noDescription: "No description recorded.",
       viewOnMap: "Focus on map",
     },

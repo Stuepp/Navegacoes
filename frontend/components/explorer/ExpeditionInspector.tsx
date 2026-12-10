@@ -318,8 +318,68 @@ export default function ExpeditionInspector({
         )}
 
         {activeTab === "sources" && (
-          <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
-            {t.inspector.emptySources}
+          <div className="space-y-4">
+            {!expedition.historical_context &&
+            !expedition.primary_source_quote &&
+            (!expedition.bibliography_links ||
+              expedition.bibliography_links.length === 0) ? (
+              <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
+                {t.inspector.emptySources}
+              </div>
+            ) : (
+              <>
+                {expedition.historical_context && (
+                  <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 space-y-1.5">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                      {t.inspector.contextHeading}
+                    </h4>
+                    <p className="text-xs text-amber-50/90 leading-relaxed">
+                      {expedition.historical_context}
+                    </p>
+                  </div>
+                )}
+
+                {expedition.primary_source_quote && (
+                  <blockquote className="rounded-xl bg-gradient-to-br from-amber-950/50 to-stone-900/80 border border-amber-400/30 p-4 space-y-2 shadow-inner">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                      📜 {t.inspector.primarySourceHeading}
+                    </div>
+                    <p className="font-serif italic text-sm text-amber-100 leading-relaxed">
+                      “{expedition.primary_source_quote}”
+                    </p>
+                    {expedition.primary_source_ref && (
+                      <footer className="text-[11px] text-amber-300/80 font-medium pt-1 border-t border-amber-500/15">
+                        — {expedition.primary_source_ref}
+                      </footer>
+                    )}
+                  </blockquote>
+                )}
+
+                {expedition.bibliography_links &&
+                  expedition.bibliography_links.length > 0 && (
+                    <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+                      <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                        {t.inspector.bibliographyHeading}
+                      </h4>
+                      <ul className="space-y-1.5">
+                        {expedition.bibliography_links.map((link, idx) => (
+                          <li key={`${link.url}-${idx}`}>
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs text-amber-200 hover:text-amber-100 underline decoration-amber-500/40 underline-offset-2"
+                            >
+                              <span>↗</span>
+                              <span>{link.title || link.url}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+              </>
+            )}
           </div>
         )}
       </div>

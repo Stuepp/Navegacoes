@@ -47,6 +47,11 @@ export interface ExpeditionCharacterLink {
   character: Character;
 }
 
+export interface BibliographyLink {
+  title: string;
+  url: string;
+}
+
 export interface Expedition {
   id: number;
   name: string;
@@ -55,6 +60,10 @@ export interface Expedition {
   end_stop_id: number;
   crew_size?: number;
   route_geometry?: number[][];
+  historical_context?: string | null;
+  primary_source_quote?: string | null;
+  primary_source_ref?: string | null;
+  bibliography_links?: BibliographyLink[] | null;
   start?: Stop;
   end?: Stop;
   stops?: Stop[];
@@ -70,4 +79,8 @@ export interface ExpeditionCreate {
   crew_size?: number;
   route_geometry?:  number[][];
   intermediate_stop_ids?: number[];
+  historical_context?: string | null;
+  primary_source_quote?: string | null;
+  primary_source_ref?: string | null;
+  bibliography_links?: BibliographyLink[] | null;
 }

@@ -30,6 +30,10 @@ export const INITIAL_EXPEDITIONS: Expedition[] = seedData.expeditions.map((exp) 
   end_stop_id: exp.end_stop_id,
   crew_size: exp.crew_size,
   route_geometry: exp.route_geometry,
+  historical_context: exp.historical_context ?? null,
+  primary_source_quote: exp.primary_source_quote ?? null,
+  primary_source_ref: exp.primary_source_ref ?? null,
+  bibliography_links: exp.bibliography_links ?? null,
   start: stopById.get(exp.start_stop_id) ?? INITIAL_STOPS[0],
   end: stopById.get(exp.end_stop_id) ?? INITIAL_STOPS[INITIAL_STOPS.length - 1],
   stops: exp.stop_ids
