@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Expedition, Stop } from "@/types/api";
 import type { TranslationDict } from "@/lib/i18n";
 import {
@@ -52,6 +52,11 @@ export default function ExpeditionInspector({
   onExportNoteMarkdown,
 }: ExpeditionInspectorProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>("overview");
+  const tabsRef = useRef<HTMLElement | null>(null);
+
+  const scrollTabs = (delta: number) => {
+    tabsRef.current?.scrollBy({ left: delta, behavior: "smooth" });
+  };
 
   useEffect(() => {
     if (requestedTab) {
@@ -154,28 +159,47 @@ export default function ExpeditionInspector({
       </div>
 
       {/* Tabs */}
-      <nav
-        aria-label="Expedition sections"
-        className="flex border-b border-amber-500/15 px-2 pt-2 gap-1 overflow-x-auto atlas-scrollbar bg-slate-900/40"
-      >
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 px-3 py-2 text-xs font-medium rounded-t-lg border-b-2 transition cursor-pointer ${
-                isActive
-                  ? "border-amber-400 text-amber-200 bg-amber-500/10"
-                  : "border-transparent text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </nav>
+      <div className="relative flex items-center border-b border-amber-500/15 bg-slate-900/40 pt-1.5">
+        <button
+          type="button"
+          onClick={() => scrollTabs(-140)}
+          aria-label="Scroll tabs left"
+          className="shrink-0 px-1.5 py-2 text-xs text-slate-400 hover:text-amber-300 transition cursor-pointer"
+        >
+          ‹
+        </button>
+        <nav
+          ref={tabsRef}
+          aria-label="Expedition sections"
+          className="flex flex-1 gap-1 overflow-x-auto nautical-tabs-scroll px-1"
+        >
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`shrink-0 px-2.5 py-2 text-xs font-medium rounded-t-lg border-b-2 transition cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? "border-amber-400 text-amber-200 bg-amber-500/10"
+                    : "border-transparent text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+        <button
+          type="button"
+          onClick={() => scrollTabs(140)}
+          aria-label="Scroll tabs right"
+          className="shrink-0 px-1.5 py-2 text-xs text-slate-400 hover:text-amber-300 transition cursor-pointer"
+        >
+          ›
+        </button>
+      </div>
 
       {/* Body */}
       <div className="flex-1 overflow-y-auto atlas-scrollbar p-4 space-y-4">
