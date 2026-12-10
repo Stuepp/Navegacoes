@@ -5,6 +5,7 @@ from stops.router import router as stops_router
 from expeditions.router import router as expeditions_router
 from vessels.router import router as vessels_router
 from characters.router import router as characters_router
+from auth.router import router as auth_router
 
 import stops.models
 import vessels.models
@@ -31,6 +32,7 @@ app.add_middleware(
   allow_headers=["*"] # Allows all headers
 )
 
+app.include_router(auth_router)
 app.include_router(stops_router)
 app.include_router(expeditions_router)
 app.include_router(vessels_router)

@@ -44,6 +44,14 @@ export default function AdminPage() {
   const [connectionStatus, setConnectionStatus] = useState<'connected' | 'offline' | 'idle'>('idle');
   const [notification, setNotification] = useState<string | null>(null);
 
+  // Admin JWT Auth State
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authenticatedUser, setAuthenticatedUser] = useState<string | null>(null);
+  const [loginUsername, setLoginUsername] = useState('admin');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
   const showToast = (msg: string) => {
     setNotification(msg);
     setTimeout(() => setNotification(null), 3500);
@@ -98,6 +106,52 @@ export default function AdminPage() {
   useEffect(() => {
     loadAllData();
   }, [loadAllData]);
+
+  useEffect(() => {
+    let active = true;
+    const verifySession = async () => {
+      const token = api.getAdminToken();
+      if (!token) {
+        if (active) setAuthChecking(false);
+        return;
+      }
+      try {
+        const me = await api.fetchCurrentAdmin();
+        if (active) setAuthenticatedUser(me.username);
+      } catch {
+        api.logoutAdmin();
+        if (active) setAuthenticatedUser(null);
+      } finally {
+        if (active) setAuthChecking(false);
+      }
+    };
+    verifySession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setIsLoggingIn(true);
+    try {
+      const data = await api.loginAdmin(loginUsername.trim(), loginPassword);
+      setAuthenticatedUser(data.username);
+      setLoginPassword('');
+      showToast(`Signed in as ${data.username}.`);
+    } catch (err: unknown) {
+      setLoginError(err instanceof Error ? err.message : 'Authentication failed');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    api.logoutAdmin();
+    setAuthenticatedUser(null);
+    showToast('Signed out.');
+  };
 
   // ==========================================
   // STOPS HANDLERS
@@ -482,6 +536,83 @@ export default function AdminPage() {
     }
   };
 
+  if (connectionStatus === 'connected' && !authenticatedUser) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase tracking-wider font-semibold px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              Admin Center
+            </span>
+            <Link
+              href="/"
+              className="text-xs text-gray-400 hover:text-white transition"
+            >
+              ← Back to Explorer
+            </Link>
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-bold">Sign in to Manage Data</h1>
+            <p className="text-sm text-gray-400 mt-1">
+              Enter your administrator credentials to create, edit, or delete historical records.
+            </p>
+          </div>
+
+          {authChecking ? (
+            <div className="py-6 text-center text-sm text-gray-400">
+              Verifying session...
+            </div>
+          ) : (
+            <form onSubmit={handleLoginSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                  Username
+                </label>
+                <input
+                  type="text"
+                  value={loginUsername}
+                  onChange={(e) => setLoginUsername(e.target.value)}
+                  required
+                  autoComplete="username"
+                  className="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  className="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              {loginError && (
+                <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                  {loginError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isLoggingIn}
+                className="w-full py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-sm font-semibold text-white transition disabled:opacity-50"
+              >
+                {isLoggingIn ? 'Signing in...' : 'Sign In'}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-900 text-white p-8">
       <main className="max-w-6xl mx-auto space-y-6">
@@ -518,6 +649,14 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {authenticatedUser && (
+              <button
+                onClick={handleLogout}
+                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-gray-300 hover:text-white border border-slate-700 transition"
+              >
+                Sign Out ({authenticatedUser})
+              </button>
+            )}
             <button
               onClick={loadAllData}
               disabled={isLoading}
