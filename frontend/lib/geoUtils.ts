@@ -251,3 +251,39 @@ export function interpolateRoutePoint(
   const last = valid[valid.length - 1];
   return { coord: [last[0], last[1]], segmentIndex: valid.length - 2 };
 }
+
+/**
+ * Forward azimuth bearing in degrees [0, 360) from point a to point b (WGS84 [lng, lat]).
+ * 0 = North, 90 = East, 180 = South, 270 = West.
+ */
+export function calculateBearingDegrees(
+  a: [number, number],
+  b: [number, number]
+): number {
+  const [lng1, lat1] = a;
+  const [lng2, lat2] = b;
+  if (
+    !Number.isFinite(lng1) ||
+    !Number.isFinite(lat1) ||
+    !Number.isFinite(lng2) ||
+    !Number.isFinite(lat2) ||
+    (lng1 === lng2 && lat1 === lat2)
+  ) {
+    return 0;
+  }
+
+  const phi1 = toRadians(lat1);
+  const phi2 = toRadians(lat2);
+  let dLng = lng2 - lng1;
+  if (dLng > 180) dLng -= 360;
+  else if (dLng < -180) dLng += 360;
+  const dLambda = toRadians(dLng);
+
+  const y = Math.sin(dLambda) * Math.cos(phi2);
+  const x =
+    Math.cos(phi1) * Math.sin(phi2) -
+    Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+
+  const deg = (Math.atan2(y, x) * 180) / Math.PI;
+  return (deg + 360) % 360;
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  calculateBearingDegrees,
   calculateDurationDays,
   calculateRouteDistanceKm,
   getDynamicYearBounds,
@@ -99,5 +100,15 @@ describe("geoUtils", () => {
     );
     expect(Math.abs(pacific?.coord[0] ?? 0)).toBeCloseTo(180, 1);
     expect(interpolateRoutePoint([], 0.5)).toBeNull();
+  });
+
+  it("calculates cardinal and antimeridian bearings accurately", () => {
+    expect(calculateBearingDegrees([0, 0], [0, 10])).toBeCloseTo(0, 1);
+    expect(calculateBearingDegrees([0, 0], [10, 0])).toBeCloseTo(90, 1);
+    expect(calculateBearingDegrees([0, 10], [0, 0])).toBeCloseTo(180, 1);
+    expect(calculateBearingDegrees([10, 0], [0, 0])).toBeCloseTo(270, 1);
+    // Antimeridian eastward crossing: 170 -> -170 is due East (~90 deg)
+    expect(calculateBearingDegrees([170, 0], [-170, 0])).toBeCloseTo(90, 1);
+    expect(calculateBearingDegrees([0, 0], [0, 0])).toBe(0);
   });
 });

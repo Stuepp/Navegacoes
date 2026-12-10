@@ -19,6 +19,7 @@ import { useExpeditions } from "@/hooks/useExpeditions";
 import { useLocale } from "@/hooks/useLocale";
 import { useStudyNotes } from "@/hooks/useStudyNotes";
 import {
+  calculateBearingDegrees,
   getExpeditionProgressCoords,
   interpolateRoutePoint,
 } from "@/lib/geoUtils";
@@ -86,11 +87,28 @@ export default function Home() {
     [selectedExpedition]
   );
 
-  const playbackCoord = useMemo(() => {
-    if (!selectedExpedition || playbackCoords.length < 2) return null;
-    if (!isPlaying && playbackProgress === 0) return null;
-    return interpolateRoutePoint(playbackCoords, playbackProgress)?.coord ?? null;
+  const playbackState = useMemo(() => {
+    if (!selectedExpedition || playbackCoords.length < 2) {
+      return { coord: null as [number, number] | null, bearing: 0 };
+    }
+    if (!isPlaying && playbackProgress === 0) {
+      return { coord: null as [number, number] | null, bearing: 0 };
+    }
+    const point = interpolateRoutePoint(playbackCoords, playbackProgress);
+    if (!point) {
+      return { coord: null as [number, number] | null, bearing: 0 };
+    }
+    const p1 = playbackCoords[point.segmentIndex];
+    const p2 = playbackCoords[point.segmentIndex + 1];
+    const bearing =
+      p1 && p2
+        ? calculateBearingDegrees([p1[0], p1[1]], [p2[0], p2[1]])
+        : 0;
+    return { coord: point.coord, bearing };
   }, [selectedExpedition, playbackCoords, isPlaying, playbackProgress]);
+
+  const playbackCoord = playbackState.coord;
+  const playbackBearing = playbackState.bearing;
 
   useEffect(() => {
     setIsPlaying(false);
@@ -211,6 +229,7 @@ export default function Home() {
           projection={projection}
           onProjectionChange={setProjection}
           playbackCoord={playbackCoord}
+          playbackBearing={playbackBearing}
           flyToTarget={flyToTarget}
           compareIds={compareOpen ? compareIds : null}
           isInspectorOpen={Boolean(selectedExpedition && !classroomMode)}

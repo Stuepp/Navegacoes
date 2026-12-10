@@ -12,6 +12,7 @@ import { resolveMediaUrl } from '@/services/api';
 import LayerControl, {
   type HistoricalLayerState,
 } from '@/components/explorer/LayerControl';
+import Map3DFleetOverlay from '@/components/Map3DFleetOverlay';
 
 interface ExpeditionMapProps {
   filters?: FilterState;
@@ -23,6 +24,7 @@ interface ExpeditionMapProps {
   projection?: 'globe' | 'mercator';
   onProjectionChange?: (projection: 'globe' | 'mercator') => void;
   playbackCoord?: [number, number] | null;
+  playbackBearing?: number;
   flyToTarget?: { longitude: number; latitude: number; zoom?: number; key: number } | null;
   compareIds?: [number | null, number | null] | null;
   isInspectorOpen?: boolean;
@@ -65,6 +67,7 @@ export default function ExpeditionMap({
   projection: controlledProjection,
   onProjectionChange,
   playbackCoord = null,
+  playbackBearing = 0,
   flyToTarget = null,
   compareIds = null,
   isInspectorOpen = false,
@@ -94,6 +97,12 @@ export default function ExpeditionMap({
     windsAndCurrents: false,
     empires: false,
   });
+  const [fleet3DFallback, setFleet3DFallback] = useState(false);
+
+  const playbackVessels = useMemo(
+    () => expeditions.find((e) => e.id === selectedExpeditionId)?.vessels ?? [],
+    [expeditions, selectedExpeditionId]
+  );
 
   // Smoothly fit bounds when selectedExpeditionId changes or focus is requested
   useEffect(() => {
@@ -600,8 +609,8 @@ export default function ExpeditionMap({
           </Marker>
         ))}
 
-        {/* Animated Ship Playback Marker */}
-        {playbackCoord && (
+        {/* Animated Ship Playback Marker (fallback when 3D WebGL overlay is unavailable) */}
+        {playbackCoord && fleet3DFallback && (
           <Marker
             longitude={playbackCoord[0]}
             latitude={playbackCoord[1]}
@@ -678,6 +687,17 @@ export default function ExpeditionMap({
           </Popup>
         )}
       </Map>
+
+      {/* Animated 3D Fleet Playback Overlay (synced to MapLibre globe/mercator projection) */}
+      {playbackCoord && !fleet3DFallback && (
+        <Map3DFleetOverlay
+          mapRef={mapRef}
+          coord={playbackCoord}
+          bearingDeg={playbackBearing}
+          vessels={playbackVessels}
+          onWebGLFallback={setFleet3DFallback}
+        />
+      )}
 
       {/* Floating map legend / status */}
       <div className="absolute bottom-4 left-4 z-10 bg-slate-900/85 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-700 text-xs text-gray-300 flex items-center gap-3 shadow-lg">
