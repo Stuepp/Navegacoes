@@ -36,6 +36,7 @@ export default function StopsManager({
     description: '',
     latitude: 38.7223,
     longitude: -9.1393,
+    indigenous_local_perspective: '',
   });
 
   // Geocoding Search State
@@ -53,6 +54,7 @@ export default function StopsManager({
       description: '',
       latitude: 38.7223,
       longitude: -9.1393,
+      indigenous_local_perspective: '',
     });
     setGeoQuery('');
     setGeoSuggestions([]);
@@ -67,6 +69,7 @@ export default function StopsManager({
       description: stop.description,
       latitude: stop.latitude ?? 38.7223,
       longitude: stop.longitude ?? -9.1393,
+      indigenous_local_perspective: stop.indigenous_local_perspective ?? '',
     });
     setGeoQuery(stop.location);
     setGeoSuggestions([]);
@@ -89,8 +92,8 @@ export default function StopsManager({
         )}&limit=5`
       );
       if (res.ok) {
-        const data = await res.json();
-        const formatted: GeocodeFeature[] = (data || []).map((item: any) => ({
+        const data: Array<{ place_id: string | number; display_name: string; lon: string; lat: string }> = await res.json();
+        const formatted: GeocodeFeature[] = (data || []).map((item) => ({
           id: String(item.place_id),
           place_name: item.display_name,
           center: [parseFloat(item.lon), parseFloat(item.lat)],
@@ -188,7 +191,7 @@ export default function StopsManager({
               {filteredStops.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                    No stops found. Click "Add Stop" to create one.
+                    No stops found. Click &ldquo;Add Stop&rdquo; to create one.
                   </td>
                 </tr>
               ) : (
@@ -415,6 +418,24 @@ export default function StopsManager({
                   placeholder="Significance of this stop or port in the voyage..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  Indigenous / Local Perspective
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Local society, indigenous context or impact at this port..."
+                  value={formData.indigenous_local_perspective ?? ''}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      indigenous_local_perspective: e.target.value,
+                    })
+                  }
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>

@@ -353,3 +353,37 @@ export async function askHistoryAssistant(
   }
   return res.json();
 }
+
+export interface HistoricalDraftSuggestion {
+  historical_context: string;
+  primary_source_quote: string;
+  primary_source_ref: string;
+  indigenous_local_perspective: string;
+  model: string;
+}
+
+export async function suggestHistoricalDraft(params: {
+  name: string;
+  startLocation?: string;
+  endLocation?: string;
+  year?: string;
+  locale?: string;
+}): Promise<HistoricalDraftSuggestion> {
+  const res = await fetch(`${API_BASE_URL}/ai/draft`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      name: params.name,
+      start_location: params.startLocation ?? '',
+      end_location: params.endLocation ?? '',
+      year: params.year ?? '',
+      locale: params.locale ?? 'pt-BR',
+    }),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'Could not generate historical draft');
+  }
+  return res.json();
+}

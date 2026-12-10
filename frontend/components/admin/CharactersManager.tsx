@@ -115,7 +115,7 @@ export default function CharactersManager({
               {filteredCharacters.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-6 py-8 text-center text-gray-400">
-                    No characters found. Click "Add Character" to create one.
+                    No characters found. Click &ldquo;Add Character&rdquo; to create one.
                   </td>
                 </tr>
               ) : (

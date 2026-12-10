@@ -5,6 +5,7 @@ import { useState } from "react";
 export interface HistoricalLayerState {
   tordesillas: boolean;
   windsAndCurrents: boolean;
+  empires: boolean;
 }
 
 interface LayerControlProps {
@@ -16,7 +17,9 @@ export default function LayerControl({ layers, onChange }: LayerControlProps) {
   const [open, setOpen] = useState(false);
 
   const activeCount =
-    Number(layers.tordesillas) + Number(layers.windsAndCurrents);
+    Number(layers.tordesillas) +
+    Number(layers.windsAndCurrents) +
+    Number(layers.empires);
 
   return (
     <div className="relative">
@@ -90,6 +93,25 @@ export default function LayerControl({ layers, onChange }: LayerControlProps) {
               </span>
               <span className="block text-[10px] text-slate-400">
                 Correntes e ventos do Atlântico
+              </span>
+            </span>
+          </label>
+
+          <label className="flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={layers.empires}
+              onChange={(e) =>
+                onChange({ ...layers, empires: e.target.checked })
+              }
+              className="mt-0.5 accent-emerald-400 rounded cursor-pointer"
+            />
+            <span>
+              <span className="block font-medium text-emerald-200">
+                Zonas de Influência (séc. XV–XVI)
+              </span>
+              <span className="block text-[10px] text-slate-400">
+                Impérios Português, Espanhol, Otomano &amp; Ming
               </span>
             </span>
           </label>

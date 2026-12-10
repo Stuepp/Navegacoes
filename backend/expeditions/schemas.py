@@ -26,6 +26,7 @@ class ExpeditionBase(BaseModel):
   historical_context: str | None = None
   primary_source_quote: str | None = None
   primary_source_ref: str | None = None
+  indigenous_local_perspective: str | None = None
   bibliography_links: list[BibliographyLink] | None = None
 
   @field_validator("route_geometry")

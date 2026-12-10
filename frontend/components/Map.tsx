@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
 import '@/lib/maplibre';
-import Map, { NavigationControl, Source, Layer, Marker, Popup } from 'react-map-gl/maplibre';
+import Map, { NavigationControl, Source, Layer, Marker, Popup, type MapRef } from 'react-map-gl/maplibre';
+import type { ProjectionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
 import { Expedition, Stop } from '@/types/api';
@@ -65,7 +66,7 @@ export default function ExpeditionMap({
   flyToTarget = null,
   compareIds = null,
 }: ExpeditionMapProps) {
-  const mapRef = useRef<any>(null);
+  const mapRef = useRef<MapRef | null>(null);
 
   const [selectedStop, setSelectedStop] = useState<{
     stop: Stop;
@@ -88,6 +89,7 @@ export default function ExpeditionMap({
   const [historicalLayers, setHistoricalLayers] = useState<HistoricalLayerState>({
     tordesillas: false,
     windsAndCurrents: false,
+    empires: false,
   });
 
   // Smoothly fit bounds when selectedExpeditionId changes or focus is requested
@@ -135,7 +137,7 @@ export default function ExpeditionMap({
     }
   }, [flyToTarget]);
 
-  const applySky = useCallback((mapInstance: any) => {
+  const applySky = useCallback((mapInstance: { setSky?: (sky: Record<string, unknown>) => void } | null | undefined) => {
     if (mapInstance && typeof mapInstance.setSky === 'function') {
       try {
         mapInstance.setSky({
@@ -392,7 +394,11 @@ export default function ExpeditionMap({
           zoom: 1.35,     // Perfectly centralizes the 3D globe within view
           pitch: 0,
         }}
-        projection={projection === 'globe' ? { type: 'globe' } as any : { type: 'mercator' } as any}
+        projection={
+          (projection === 'globe'
+            ? { type: 'globe' }
+            : { type: 'mercator' }) as unknown as ProjectionSpecification
+        }
         mapStyle={MAP_STYLES[activeStyleKey].url}
         style={{ width: '100%', height: '100%' }}
         interactiveLayerIds={['routes-line', 'routes-glow']}
@@ -407,6 +413,33 @@ export default function ExpeditionMap({
         onStyleData={(e) => applySky(e.target)}
       >
         <NavigationControl position="bottom-right" />
+
+        {/* Historical Map Overlays: Empires & Spheres of Influence (15th-16th c.) */}
+        {historicalLayers.empires && (
+          <Source
+            id="empires-1500-layer"
+            type="geojson"
+            data="/geo/empires-1500.geojson"
+          >
+            <Layer
+              id="empires-1500-fill"
+              type="fill"
+              paint={{
+                'fill-color': ['get', 'color'],
+                'fill-opacity': 0.16,
+              }}
+            />
+            <Layer
+              id="empires-1500-outline"
+              type="line"
+              paint={{
+                'line-color': ['get', 'color'],
+                'line-width': 1.5,
+                'line-opacity': 0.65,
+              }}
+            />
+          </Source>
+        )}
 
         {/* Historical Map Overlays: Treaty of Tordesillas & Zaragoza */}
         {historicalLayers.tordesillas && (

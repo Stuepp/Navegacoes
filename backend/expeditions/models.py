@@ -37,6 +37,7 @@ class Expedition(Base):
   historical_context = Column(Text, nullable=True)
   primary_source_quote = Column(Text, nullable=True)
   primary_source_ref = Column(String, nullable=True)
+  indigenous_local_perspective = Column(Text, nullable=True)
   bibliography_links = Column(JSON, nullable=True)
   
   start = relationship("Stop", foreign_keys=[start_stop_id])

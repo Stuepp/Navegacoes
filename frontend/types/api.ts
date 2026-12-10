@@ -5,6 +5,7 @@ export interface Stop {
   location: string;
   latitude: number;
   longitude: number;
+  indigenous_local_perspective?: string | null;
   image_url?: string;
 }
 
@@ -70,6 +71,7 @@ export interface Expedition {
   historical_context?: string | null;
   primary_source_quote?: string | null;
   primary_source_ref?: string | null;
+  indigenous_local_perspective?: string | null;
   bibliography_links?: BibliographyLink[] | null;
   quiz?: QuizQuestion[] | null;
   start?: Stop;
@@ -90,5 +92,6 @@ export interface ExpeditionCreate {
   historical_context?: string | null;
   primary_source_quote?: string | null;
   primary_source_ref?: string | null;
+  indigenous_local_perspective?: string | null;
   bibliography_links?: BibliographyLink[] | null;
 }

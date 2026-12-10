@@ -17,6 +17,8 @@ import {
   serializeExpeditionBundle,
   serializeRouteToGeoJson,
 } from '@/lib/routeFormats';
+import { createZipBlob } from '@/lib/zipUtils';
+import { suggestHistoricalDraft } from '@/services/api';
 
 interface ExpeditionsManagerProps {
   expeditions: Expedition[];
@@ -57,6 +59,7 @@ export default function ExpeditionsManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bundleInputRef = useRef<HTMLInputElement>(null);
   const [isSteeringMode, setIsSteeringMode] = useState(false);
+  const [isDraftingAi, setIsDraftingAi] = useState(false);
 
   const [canvasViewState, setCanvasViewState] = useState({
     longitude: -20,
@@ -76,6 +79,7 @@ export default function ExpeditionsManager({
     historical_context: '',
     primary_source_quote: '',
     primary_source_ref: '',
+    indigenous_local_perspective: '',
     bibliography_links: [],
   });
 
@@ -122,6 +126,7 @@ export default function ExpeditionsManager({
       historical_context: exp.historical_context ?? '',
       primary_source_quote: exp.primary_source_quote ?? '',
       primary_source_ref: exp.primary_source_ref ?? '',
+      indigenous_local_perspective: exp.indigenous_local_perspective ?? '',
       bibliography_links: exp.bibliography_links ?? [],
     });
     // Extract stops that are neither start nor end
@@ -154,6 +159,37 @@ export default function ExpeditionsManager({
     setIntermediateStopIds(newArr);
   };
 
+  const handleSuggestHistoricalDraft = async () => {
+    if (!formData.name.trim()) {
+      alert('Enter an expedition name first so the AI can draft historical context.');
+      return;
+    }
+    const startStop = stops.find((s) => s.id === formData.start_stop_id);
+    const endStop = stops.find((s) => s.id === formData.end_stop_id);
+    setIsDraftingAi(true);
+    try {
+      const draft = await suggestHistoricalDraft({
+        name: formData.name,
+        startLocation: startStop?.location,
+        endLocation: endStop?.location,
+        year: startStop?.data,
+        locale: 'pt-BR',
+      });
+      setFormData((prev) => ({
+        ...prev,
+        historical_context: draft.historical_context || prev.historical_context,
+        primary_source_quote: draft.primary_source_quote || prev.primary_source_quote,
+        primary_source_ref: draft.primary_source_ref || prev.primary_source_ref,
+        indigenous_local_perspective:
+          draft.indigenous_local_perspective || prev.indigenous_local_perspective,
+      }));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'AI draft unavailable.');
+    } finally {
+      setIsDraftingAi(false);
+    }
+  };
+
   const handleSaveExpedition = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name) return;
@@ -166,6 +202,7 @@ export default function ExpeditionsManager({
       historical_context: formData.historical_context?.trim() || null,
       primary_source_quote: formData.primary_source_quote?.trim() || null,
       primary_source_ref: formData.primary_source_ref?.trim() || null,
+      indigenous_local_perspective: formData.indigenous_local_perspective?.trim() || null,
       bibliography_links: cleanedLinks,
       route_geometry: routeGeometry,
       intermediate_stop_ids: intermediateStopIds,
@@ -235,6 +272,46 @@ export default function ExpeditionsManager({
     downloadTextFile('navegacoes-expeditions-bundle.json', json);
   };
 
+  const handleExportZip = () => {
+    const entries = [
+      {
+        name: 'navegacoes-expeditions-bundle.json',
+        content: serializeExpeditionBundle(expeditions),
+      },
+      {
+        name: 'LESSON_GUIDE.md',
+        content: [
+          '# Navegações — Classroom Expedition Package',
+          '',
+          ...expeditions.map(
+            (exp) =>
+              `## ${exp.name}\n- Route: ${exp.start?.location ?? '?'} -> ${exp.end?.location ?? '?'}\n- Crew: ${exp.crew_size ?? 0}\n- Context: ${exp.historical_context ?? exp.description}\n`
+          ),
+        ].join('\n'),
+      },
+    ];
+
+    for (const exp of expeditions) {
+      if (exp.route_geometry && exp.route_geometry.length >= 2) {
+        const slug = (exp.name || `expedition-${exp.id}`)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-');
+        entries.push({
+          name: `routes/${slug}.geojson`,
+          content: serializeRouteToGeoJson(exp.route_geometry, exp.name),
+        });
+      }
+    }
+
+    const blob = createZipBlob(entries);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'navegacoes-classroom-pack.zip';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleImportBundleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -257,6 +334,7 @@ export default function ExpeditionsManager({
             historical_context: item.historical_context ?? null,
             primary_source_quote: item.primary_source_quote ?? null,
             primary_source_ref: item.primary_source_ref ?? null,
+            indigenous_local_perspective: item.indigenous_local_perspective ?? null,
             bibliography_links: item.bibliography_links ?? null,
           };
           const waypointIds = (item.stops ?? []).map((s) => s.id).filter(Boolean);
@@ -337,6 +415,14 @@ export default function ExpeditionsManager({
           </button>
           <button
             type="button"
+            onClick={handleExportZip}
+            className="px-3 py-2 bg-slate-700/80 hover:bg-slate-600 text-amber-200 text-xs font-medium rounded-lg border border-amber-500/30 transition cursor-pointer"
+            title="Export classroom pack (.zip with JSON, GeoJSON routes and lesson guide)"
+          >
+            📦 Export .ZIP
+          </button>
+          <button
+            type="button"
             onClick={() => bundleInputRef.current?.click()}
             className="px-3 py-2 bg-slate-700/80 hover:bg-slate-600 text-gray-200 text-xs font-medium rounded-lg border border-slate-600 transition cursor-pointer"
             title="Import expeditions from a JSON bundle"
@@ -377,7 +463,7 @@ export default function ExpeditionsManager({
               {filteredExpeditions.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                    No expeditions found. Click "New Expedition" to create one.
+                    No expeditions found. Click &ldquo;New Expedition&rdquo; to create one.
                   </td>
                 </tr>
               ) : (
@@ -696,9 +782,20 @@ export default function ExpeditionsManager({
 
               {/* Historical Context & Primary Sources */}
               <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/80 space-y-3">
-                <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
-                  <span>📜</span> Historical Context & Primary Sources
-                </h4>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
+                    <span>📜</span> Historical Context & Primary Sources
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={handleSuggestHistoricalDraft}
+                    disabled={isDraftingAi}
+                    className="px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-200 border border-amber-500/30 text-xs font-medium transition disabled:opacity-50 cursor-pointer"
+                    title="Generate a draft using Gemini API (review before saving)"
+                  >
+                    {isDraftingAi ? '✨ Drafting...' : '✨ Suggest Historical Draft'}
+                  </button>
+                </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">
                     Historical Context
@@ -742,6 +839,23 @@ export default function ExpeditionsManager({
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                     />
                   </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Indigenous / Local Perspective
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Local societies, indigenous accounts, non-European context..."
+                    value={formData.indigenous_local_perspective ?? ''}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        indigenous_local_perspective: e.target.value,
+                      })
+                    }
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                  />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">

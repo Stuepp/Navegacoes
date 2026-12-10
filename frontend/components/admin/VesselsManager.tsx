@@ -247,7 +247,7 @@ export default function VesselsManager({
                 {filteredVessels.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                      No vessels found. Click "Add Vessel" to create one.
+                      No vessels found. Click &ldquo;Add Vessel&rdquo; to create one.
                     </td>
                   </tr>
                 ) : (
@@ -366,7 +366,7 @@ export default function VesselsManager({
                 <label className="block text-xs font-medium text-gray-300 mb-1">Vessel Class *</label>
                 {vesselClasses.length === 0 ? (
                   <p className="text-xs text-amber-400 mb-2">
-                    Please create a Vessel Class first in the "Vessel Classes" tab.
+                    Please create a Vessel Class first in the &ldquo;Vessel Classes&rdquo; tab.
                   </p>
                 ) : (
                   <select

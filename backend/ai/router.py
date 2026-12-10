@@ -1,8 +1,10 @@
+import json
 import os
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from auth.security import require_admin
 from db import get_db
 from expeditions import services as expeditions_services
 
@@ -22,6 +24,22 @@ class AskRequest(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     expedition_id: int
+    model: str
+
+
+class DraftRequest(BaseModel):
+    name: str
+    start_location: str = ""
+    end_location: str = ""
+    year: str = ""
+    locale: str = "pt-BR"
+
+
+class DraftResponse(BaseModel):
+    historical_context: str
+    primary_source_quote: str
+    primary_source_ref: str
+    indigenous_local_perspective: str
     model: str
 
 
@@ -136,5 +154,71 @@ def ask_history_assistant(payload: AskRequest, db: Session = Depends(get_db)):
     return AskResponse(
         answer=answer_text or "No response generated.",
         expedition_id=payload.expedition_id,
+        model=model_name,
+    )
+
+
+@router.post("/draft", response_model=DraftResponse, dependencies=[Depends(require_admin)])
+def suggest_historical_draft(payload: DraftRequest):
+    """Generate a draft of historical context and sources for human review in /admin."""
+    api_key = _get_gemini_api_key()
+    if not api_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Contextual AI assistant is not configured (GEMINI_API_KEY missing).",
+        )
+
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Expedition name cannot be empty.",
+        )
+
+    try:
+        from google import genai
+        from google.genai import types
+    except ImportError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="google-genai SDK is not installed on the server.",
+        ) from exc
+
+    lang_hint = "Portuguese (pt-BR)" if payload.locale.startswith("pt") else "English"
+    prompt = (
+        f"Prepare an educational historical draft in {lang_hint} for the maritime expedition:\n"
+        f"- Name: {name}\n"
+        f"- Start: {payload.start_location or 'Unknown'}\n"
+        f"- End: {payload.end_location or 'Unknown'}\n"
+        f"- Period/Date: {payload.year or 'Age of Sail (15th-17th c.)'}\n\n"
+        "Return ONLY valid JSON with keys: "
+        '"historical_context", "primary_source_quote", "primary_source_ref", "indigenous_local_perspective". '
+        "Keep each value concise (1-3 sentences) and historically accurate."
+    )
+    model_name = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+
+    try:
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.2,
+            ),
+        )
+        raw_text = (getattr(response, "text", None) or "{}").strip()
+        parsed = json.loads(raw_text)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Gemini API request failed: {exc}",
+        ) from exc
+
+    return DraftResponse(
+        historical_context=str(parsed.get("historical_context") or ""),
+        primary_source_quote=str(parsed.get("primary_source_quote") or ""),
+        primary_source_ref=str(parsed.get("primary_source_ref") or ""),
+        indigenous_local_perspective=str(parsed.get("indigenous_local_perspective") or ""),
         model=model_name,
     )

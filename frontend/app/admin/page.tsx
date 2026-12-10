@@ -27,6 +27,12 @@ import {
   INITIAL_CHARACTERS,
   INITIAL_EXPEDITIONS,
 } from '@/lib/mockData';
+import {
+  enqueueAdminOutbox,
+  loadAdminOutbox,
+  saveAdminOutbox,
+  type OutboxItem,
+} from '@/lib/adminOutbox';
 
 type TabType = 'expeditions' | 'characters' | 'vessels' | 'stops';
 
@@ -43,6 +49,8 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connected' | 'offline' | 'idle'>('idle');
   const [notification, setNotification] = useState<string | null>(null);
+  const [outboxCount, setOutboxCount] = useState<number>(() => loadAdminOutbox().length);
+  const [isSyncingOutbox, setIsSyncingOutbox] = useState(false);
 
   // Admin JWT Auth State
   const [authChecking, setAuthChecking] = useState(true);
@@ -153,6 +161,75 @@ export default function AdminPage() {
     showToast('Signed out.');
   };
 
+  const handleSyncOutbox = async () => {
+    const queue = loadAdminOutbox();
+    if (queue.length === 0) return;
+
+    setIsSyncingOutbox(true);
+    const remaining: OutboxItem[] = [];
+    let syncedCount = 0;
+
+    for (const item of queue) {
+      try {
+        switch (item.kind) {
+          case 'create_stop':
+            await api.createStop(item.payload);
+            break;
+          case 'update_stop':
+            await api.updateStop(item.targetId, item.payload);
+            break;
+          case 'delete_stop':
+            await api.deleteStop(item.targetId);
+            break;
+          case 'create_character':
+            await api.createCharacter(item.payload);
+            break;
+          case 'update_character':
+            await api.updateCharacter(item.targetId, item.payload);
+            break;
+          case 'delete_character':
+            await api.deleteCharacter(item.targetId);
+            break;
+          case 'create_vessel':
+            await api.createVessel(item.payload);
+            break;
+          case 'create_vessel_class':
+            await api.createVesselClass(item.payload);
+            break;
+          case 'create_expedition': {
+            const created = await api.createExpedition(item.payload);
+            for (const sid of item.intermediateStopIds ?? []) {
+              await api.addStopToExpedition(created.id, sid);
+            }
+            break;
+          }
+          case 'update_expedition':
+            await api.updateExpedition(item.targetId, item.payload);
+            break;
+          case 'delete_expedition':
+            await api.deleteExpedition(item.targetId);
+            break;
+        }
+        syncedCount += 1;
+      } catch {
+        remaining.push(item);
+      }
+    }
+
+    saveAdminOutbox(remaining);
+    setOutboxCount(remaining.length);
+    setIsSyncingOutbox(false);
+
+    if (syncedCount > 0) {
+      await loadAllData();
+      showToast(
+        `Synced ${syncedCount} offline change(s)${remaining.length > 0 ? `, ${remaining.length} remaining.` : ' with server!'}`
+      );
+    } else {
+      showToast('Could not sync pending changes. Check server connection or sign in.');
+    }
+  };
+
   // ==========================================
   // STOPS HANDLERS
   // ==========================================
@@ -167,7 +244,8 @@ export default function AdminPage() {
       // Local fallback
       const fallbackStop: Stop = { id: Date.now(), ...stopData };
       setStops((prev) => [...prev, fallbackStop]);
-      showToast(`Saved locally (backend unreachable: ${message})`);
+      setOutboxCount(enqueueAdminOutbox({ kind: 'create_stop', payload: stopData }).length);
+      showToast(`Saved locally & queued for sync (backend unreachable: ${message})`);
     }
   };
 
@@ -179,7 +257,10 @@ export default function AdminPage() {
     } catch (err: unknown) {
       console.error('Error updating stop:', err);
       setStops((prev) => prev.map((s) => (s.id === id ? { ...s, ...stopData } : s)));
-      showToast(`Stop #${id} updated locally.`);
+      setOutboxCount(
+        enqueueAdminOutbox({ kind: 'update_stop', targetId: id, payload: stopData }).length
+      );
+      showToast(`Stop #${id} updated locally & queued for sync.`);
     }
   };
 
@@ -191,7 +272,8 @@ export default function AdminPage() {
     } catch (err: unknown) {
       console.error('Error deleting stop:', err);
       setStops((prev) => prev.filter((s) => s.id !== id));
-      showToast(`Stop #${id} deleted locally.`);
+      setOutboxCount(enqueueAdminOutbox({ kind: 'delete_stop', targetId: id }).length);
+      showToast(`Stop #${id} deleted locally & queued for sync.`);
     }
   };
 
@@ -207,7 +289,10 @@ export default function AdminPage() {
       console.error('Error creating character:', err);
       const fallbackChar: Character = { id: Date.now(), ...charData };
       setCharacters((prev) => [...prev, fallbackChar]);
-      showToast(`Character "${charData.name}" saved locally.`);
+      setOutboxCount(
+        enqueueAdminOutbox({ kind: 'create_character', payload: charData }).length
+      );
+      showToast(`Character "${charData.name}" saved locally & queued for sync.`);
     }
   };
 
@@ -219,7 +304,10 @@ export default function AdminPage() {
     } catch (err: unknown) {
       console.error('Error updating character:', err);
       setCharacters((prev) => prev.map((c) => (c.id === id ? { ...c, ...charData } : c)));
-      showToast(`Character #${id} updated locally.`);
+      setOutboxCount(
+        enqueueAdminOutbox({ kind: 'update_character', targetId: id, payload: charData }).length
+      );
+      showToast(`Character #${id} updated locally & queued for sync.`);
     }
   };
 
@@ -231,7 +319,8 @@ export default function AdminPage() {
     } catch (err: unknown) {
       console.error('Error deleting character:', err);
       setCharacters((prev) => prev.filter((c) => c.id !== id));
-      showToast(`Character #${id} deleted locally.`);
+      setOutboxCount(enqueueAdminOutbox({ kind: 'delete_character', targetId: id }).length);
+      showToast(`Character #${id} deleted locally & queued for sync.`);
     }
   };
 
@@ -257,7 +346,8 @@ export default function AdminPage() {
         vessel_class: vClass,
       };
       setVessels((prev) => [...prev, fallbackVessel]);
-      showToast(`Vessel "${vesselData.name}" registered locally.`);
+      setOutboxCount(enqueueAdminOutbox({ kind: 'create_vessel', payload: vesselData }).length);
+      showToast(`Vessel "${vesselData.name}" registered locally & queued for sync.`);
     }
   };
 
@@ -270,7 +360,10 @@ export default function AdminPage() {
       console.error('Error creating vessel class:', err);
       const fallbackClass: VesselClass = { id: Date.now(), ...classData };
       setVesselClasses((prev) => [...prev, fallbackClass]);
-      showToast(`Vessel Class created locally.`);
+      setOutboxCount(
+        enqueueAdminOutbox({ kind: 'create_vessel_class', payload: classData }).length
+      );
+      showToast(`Vessel Class created locally & queued for sync.`);
     }
   };
 
@@ -332,7 +425,14 @@ export default function AdminPage() {
         try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
         return updated;
       });
-      showToast(`Expedition created locally (saved to browser storage).`);
+      setOutboxCount(
+        enqueueAdminOutbox({
+          kind: 'create_expedition',
+          payload: expData,
+          intermediateStopIds,
+        }).length
+      );
+      showToast(`Expedition created locally & queued for sync.`);
     }
   };
 
@@ -376,7 +476,14 @@ export default function AdminPage() {
         try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
         return updated;
       });
-      showToast(`Expedition #${id} updated locally (saved to browser storage).`);
+      setOutboxCount(
+        enqueueAdminOutbox({
+          kind: 'update_expedition',
+          targetId: id,
+          payload: expData,
+        }).length
+      );
+      showToast(`Expedition #${id} updated locally & queued for sync.`);
     }
   };
 
@@ -396,7 +503,8 @@ export default function AdminPage() {
         try { localStorage.setItem('navegacoes_expeditions', JSON.stringify(updated)); } catch {}
         return updated;
       });
-      showToast(`Expedition #${id} deleted locally.`);
+      setOutboxCount(enqueueAdminOutbox({ kind: 'delete_expedition', targetId: id }).length);
+      showToast(`Expedition #${id} deleted locally & queued for sync.`);
     }
   };
 
@@ -648,7 +756,22 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {outboxCount > 0 && (
+              <button
+                onClick={handleSyncOutbox}
+                disabled={isSyncingOutbox}
+                className="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white border border-amber-400/50 transition flex items-center gap-1.5 disabled:opacity-50"
+                title="Replay locally queued offline mutations to the FastAPI backend"
+              >
+                <span>{isSyncingOutbox ? '⟳' : '⬆'}</span>
+                <span>
+                  {isSyncingOutbox
+                    ? 'Syncing Queue...'
+                    : `Sync with Server (${outboxCount})`}
+                </span>
+              </button>
+            )}
             {authenticatedUser && (
               <button
                 onClick={handleLogout}
