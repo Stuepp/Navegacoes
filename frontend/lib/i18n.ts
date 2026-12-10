@@ -1,0 +1,215 @@
+export type Locale = "pt-BR" | "en";
+
+export const LOCALE_STORAGE_KEY = "navegacoes_locale";
+
+export interface TranslationDict {
+  app: {
+    title: string;
+    subtitle: string;
+    offlineBadge: string;
+    loading: string;
+  };
+  topBar: {
+    searchPlaceholder: string;
+    toggleFilters: string;
+    globeView: string;
+    flatView: string;
+    classroomMode: string;
+    compare: string;
+    admin: string;
+    switchLanguage: string;
+  };
+  drawer: {
+    title: string;
+    expeditionsCount: string;
+    filtersTitle: string;
+    nationLabel: string;
+    allNations: string;
+    yearRangeLabel: string;
+    fromYear: string;
+    toYear: string;
+    personLabel: string;
+    allPeople: string;
+    clearFilters: string;
+    noResults: string;
+    selectHint: string;
+  };
+  inspector: {
+    close: string;
+    tabs: {
+      overview: string;
+      itinerary: string;
+      fleet: string;
+      crew: string;
+      sources: string;
+    };
+    metrics: {
+      distance: string;
+      duration: string;
+      fleet: string;
+      crew: string;
+      departure: string;
+      returnDate: string;
+      patron: string;
+      nation: string;
+      daysUnit: string;
+      vesselsUnit: string;
+      stopsUnit: string;
+    };
+    emptyItinerary: string;
+    emptyFleet: string;
+    emptyCrew: string;
+    emptySources: string;
+    noDescription: string;
+    viewOnMap: string;
+  };
+  common: {
+    close: string;
+    cancel: string;
+    save: string;
+    unknown: string;
+  };
+}
+
+export const translations: Record<Locale, TranslationDict> = {
+  "pt-BR": {
+    app: {
+      title: "Navegações Históricas",
+      subtitle: "Atlas Náutico Interativo",
+      offlineBadge: "Modo Offline",
+      loading: "Carregando atlas náutico...",
+    },
+    topBar: {
+      searchPlaceholder: "Buscar expedição, navegador, porto...",
+      toggleFilters: "Explorador & Filtros",
+      globeView: "Globo 3D",
+      flatView: "Mapa Plano",
+      classroomMode: "Modo Aula",
+      compare: "Comparar",
+      admin: "Admin",
+      switchLanguage: "EN",
+    },
+    drawer: {
+      title: "Expedições",
+      expeditionsCount: "expedições",
+      filtersTitle: "Filtros",
+      nationLabel: "Nação / Coroa",
+      allNations: "Todas as nações",
+      yearRangeLabel: "Período",
+      fromYear: "De",
+      toYear: "Até",
+      personLabel: "Navegador / Mecenas",
+      allPeople: "Todos os personagens",
+      clearFilters: "Limpar filtros",
+      noResults: "Nenhuma expedição encontrada com os filtros atuais.",
+      selectHint: "Selecione uma expedição no painel ou clique em uma rota no mapa.",
+    },
+    inspector: {
+      close: "Fechar inspetor",
+      tabs: {
+        overview: "Visão Geral",
+        itinerary: "Itinerário",
+        fleet: "Frota 3D",
+        crew: "Tripulação",
+        sources: "Fontes",
+      },
+      metrics: {
+        distance: "Distância est.",
+        duration: "Duração",
+        fleet: "Frota",
+        crew: "Tripulação",
+        departure: "Partida",
+        returnDate: "Retorno",
+        patron: "Patrocínio",
+        nation: "Nação",
+        daysUnit: "dias",
+        vesselsUnit: "embarcações",
+        stopsUnit: "escalas",
+      },
+      emptyItinerary: "Nenhuma escala registrada para esta expedição.",
+      emptyFleet: "Nenhuma embarcação vinculada a esta expedição.",
+      emptyCrew: "Nenhum personagem histórico vinculado.",
+      emptySources: "Fontes históricas e citações primárias serão exibidas aqui.",
+      noDescription: "Sem descrição registrada.",
+      viewOnMap: "Centralizar no mapa",
+    },
+    common: {
+      close: "Fechar",
+      cancel: "Cancelar",
+      save: "Salvar",
+      unknown: "Não informado",
+    },
+  },
+  en: {
+    app: {
+      title: "Historical Voyages",
+      subtitle: "Interactive Nautical Atlas",
+      offlineBadge: "Offline Mode",
+      loading: "Loading nautical atlas...",
+    },
+    topBar: {
+      searchPlaceholder: "Search expedition, navigator, port...",
+      toggleFilters: "Explorer & Filters",
+      globeView: "3D Globe",
+      flatView: "Flat Map",
+      classroomMode: "Classroom Mode",
+      compare: "Compare",
+      admin: "Admin",
+      switchLanguage: "PT",
+    },
+    drawer: {
+      title: "Expeditions",
+      expeditionsCount: "expeditions",
+      filtersTitle: "Filters",
+      nationLabel: "Nation / Crown",
+      allNations: "All nations",
+      yearRangeLabel: "Period",
+      fromYear: "From",
+      toYear: "To",
+      personLabel: "Navigator / Patron",
+      allPeople: "All characters",
+      clearFilters: "Clear filters",
+      noResults: "No expeditions match the current filters.",
+      selectHint: "Select an expedition from the list or click a route on the map.",
+    },
+    inspector: {
+      close: "Close inspector",
+      tabs: {
+        overview: "Overview",
+        itinerary: "Itinerary",
+        fleet: "3D Fleet",
+        crew: "Crew",
+        sources: "Sources",
+      },
+      metrics: {
+        distance: "Est. Distance",
+        duration: "Duration",
+        fleet: "Fleet",
+        crew: "Crew",
+        departure: "Departure",
+        returnDate: "Return",
+        patron: "Patron",
+        nation: "Nation",
+        daysUnit: "days",
+        vesselsUnit: "vessels",
+        stopsUnit: "stops",
+      },
+      emptyItinerary: "No stops recorded for this expedition.",
+      emptyFleet: "No vessels linked to this expedition.",
+      emptyCrew: "No historical characters linked.",
+      emptySources: "Historical sources and primary quotes will appear here.",
+      noDescription: "No description recorded.",
+      viewOnMap: "Focus on map",
+    },
+    common: {
+      close: "Close",
+      cancel: "Cancel",
+      save: "Save",
+      unknown: "Unknown",
+    },
+  },
+};
+
+export function getTranslations(locale: Locale): TranslationDict {
+  return translations[locale] ?? translations["pt-BR"];
+}
