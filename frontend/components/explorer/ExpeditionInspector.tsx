@@ -305,6 +305,14 @@ export default function ExpeditionInspector({
                       {stop.description}
                     </p>
                   )}
+                  {stop.indigenous_local_perspective && (
+                    <div className="rounded-lg bg-emerald-950/30 border border-emerald-500/20 p-2 text-[11px] text-emerald-100/90 leading-relaxed">
+                      <span className="font-semibold text-emerald-300">
+                        Perspectiva local/indígena:{' '}
+                      </span>
+                      {stop.indigenous_local_perspective}
+                    </div>
+                  )}
                   <div className="font-mono text-[10px] text-slate-500">
                     {stop.latitude.toFixed(3)}°, {stop.longitude.toFixed(3)}°
                   </div>
@@ -419,6 +427,7 @@ export default function ExpeditionInspector({
           <div className="space-y-4">
             {!expedition.historical_context &&
             !expedition.primary_source_quote &&
+            !expedition.indigenous_local_perspective &&
             (!expedition.bibliography_links ||
               expedition.bibliography_links.length === 0) ? (
               <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
@@ -451,6 +460,17 @@ export default function ExpeditionInspector({
                       </footer>
                     )}
                   </blockquote>
+                )}
+
+                {expedition.indigenous_local_perspective && (
+                  <div className="rounded-xl bg-emerald-950/25 border border-emerald-500/25 p-4 space-y-1.5">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                      🌿 Perspectiva Indígena &amp; Local
+                    </h4>
+                    <p className="text-xs text-emerald-50/90 leading-relaxed">
+                      {expedition.indigenous_local_perspective}
+                    </p>
+                  </div>
                 )}
 
                 {expedition.bibliography_links &&

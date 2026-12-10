@@ -38,6 +38,7 @@ def seed():
                             description=s_data["description"],
                             latitude=s_data["latitude"],
                             longitude=s_data["longitude"],
+                            indigenous_local_perspective=s_data.get("indigenous_local_perspective"),
                         )
                     )
                 else:
@@ -46,6 +47,7 @@ def seed():
                     existing.description = s_data["description"]
                     existing.latitude = s_data["latitude"]
                     existing.longitude = s_data["longitude"]
+                    existing.indigenous_local_perspective = s_data.get("indigenous_local_perspective")
             db.commit()
             print("Stops seeded.")
 
@@ -118,6 +120,7 @@ def seed():
                     historical_context=exp_data.get("historical_context"),
                     primary_source_quote=exp_data.get("primary_source_quote"),
                     primary_source_ref=exp_data.get("primary_source_ref"),
+                    indigenous_local_perspective=exp_data.get("indigenous_local_perspective"),
                     bibliography_links=exp_data.get("bibliography_links"),
                 )
                 for stop_id in exp_data.get("intermediate_stop_ids", []):

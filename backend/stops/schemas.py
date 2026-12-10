@@ -8,6 +8,7 @@ class StopBase(BaseModel):
   location: str
   latitude: float = 0.0
   longitude: float = 0.0
+  indigenous_local_perspective: str | None = None
 
   @field_validator("latitude")
   @classmethod

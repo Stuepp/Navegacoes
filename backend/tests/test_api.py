@@ -117,3 +117,9 @@ def test_ai_assistant_unavailable_without_api_key(monkeypatch):
             json={"expedition_id": 1, "question": "Who led this expedition?", "locale": "en"},
         )
         assert ask_resp.status_code == 503
+
+        unauth_draft = client.post(
+            "/ai/draft",
+            json={"name": "Cabral Voyage", "locale": "pt-BR"},
+        )
+        assert unauth_draft.status_code == 401
