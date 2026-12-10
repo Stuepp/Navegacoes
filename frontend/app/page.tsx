@@ -1,21 +1,25 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import FilterPanel, { FilterState } from '@/components/FilterPanel';
+import FilterPanel from '@/components/FilterPanel';
 import ExpeditionMap from '@/components/Map';
 import RangeSlider from '@/components/RangeSlider';
 import ModelViewer3D from '@/components/admin/ModelViewer3D';
 import FleetViewer3D from '@/components/FleetViewer3D';
-import * as api from '@/services/api';
-import { Expedition, Stop, Character, Vessel } from '@/types/api';
-import { INITIAL_EXPEDITIONS } from '@/lib/mockData';
+import { Stop, Character, Vessel } from '@/types/api';
 import { resolveVesselModelUrl } from '@/lib/vesselModels';
+import { useExpeditions } from '@/hooks/useExpeditions';
 
 export default function Home() {
-  // Start with INITIAL_EXPEDITIONS so routes & markers are immediately visible even offline!
-  const [expeditions, setExpeditions] = useState<Expedition[]>(INITIAL_EXPEDITIONS);
-  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'offline' | 'idle'>('idle');
+  const {
+    expeditions,
+    filteredExpeditions,
+    connectionStatus,
+    activeFilters,
+    setActiveFilters,
+    setYearRange,
+  } = useExpeditions();
 
   // Interactive Detail Modals
   const [selectedCharacterModal, setSelectedCharacterModal] = useState<{
@@ -28,105 +32,6 @@ export default function Home() {
     expeditionName: string;
     vessels: Vessel[];
   } | null>(null);
-
-  // State to hold the current filters selected in the FilterPanel
-  const [activeFilters, setActiveFilters] = useState<FilterState>({
-    expeditionName: '',
-    character: '',
-    characterClass: '',
-    vessel: '',
-    stop: '',
-  });
-
-  const [yearRange, setYearRange] = useState<{ min: number; max: number }>({
-    min: 1490,
-    max: 1550,
-  });
-
-  useEffect(() => {
-    // 1. Immediately check localStorage for locally saved or offline modifications
-    try {
-      const cached = localStorage.getItem('navegacoes_expeditions');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setExpeditions(parsed);
-        }
-      }
-    } catch {}
-
-    // 2. Query backend for live updates
-    async function fetchAll() {
-      try {
-        const data = await api.fetchExpeditions();
-        if (data && data.length > 0) {
-          setExpeditions(data);
-          try {
-            localStorage.setItem('navegacoes_expeditions', JSON.stringify(data));
-          } catch {}
-        }
-        setConnectionStatus('connected');
-      } catch (err) {
-        console.warn('FastAPI backend offline, running in offline demo mode with sample or cached expeditions.');
-        setConnectionStatus('offline');
-      }
-    }
-    fetchAll();
-  }, []);
-
-  const filteredExpeditions = useMemo(() => {
-    return expeditions.filter((exp) => {
-      // 0. Filter by Expedition Name
-      if (activeFilters.expeditionName) {
-        if (!exp.name.toLowerCase().includes(activeFilters.expeditionName.toLowerCase())) {
-          return false;
-        }
-      }
-
-      // 1. Filter by Explorer / Character name
-      if (activeFilters.character) {
-        const hasChar = exp.character_links?.some((link) =>
-          link.character.name.toLowerCase().includes(activeFilters.character.toLowerCase())
-        );
-        if (!hasChar) return false;
-      }
-
-      // 2. Filter by Character Class
-      if (activeFilters.characterClass) {
-        const hasClass = exp.character_links?.some((link) =>
-          link.character.char_class.toLowerCase().includes(activeFilters.characterClass.toLowerCase())
-        );
-        if (!hasClass) return false;
-      }
-
-      // 3. Filter by Vessel name
-      if (activeFilters.vessel) {
-        const hasVessel = exp.vessels?.some((v) =>
-          v.name.toLowerCase().includes(activeFilters.vessel.toLowerCase())
-        );
-        if (!hasVessel) return false;
-      }
-
-      // 4. Filter by Stop / Port location (checks departure, intermediate stops, arrival)
-      if (activeFilters.stop) {
-        const allStops = [exp.start, ...(exp.stops || []), exp.end].filter(Boolean) as Stop[];
-        const hasStop = allStops.some((s) =>
-          s.location?.toLowerCase().includes(activeFilters.stop.toLowerCase())
-        );
-        if (!hasStop) return false;
-      }
-
-      // 5. Filter by Year Range (Checks if start stop year is within slider bounds)
-      if (exp.start?.data) {
-        const expYear = parseInt(exp.start.data.slice(0, 4));
-        if (!isNaN(expYear) && (expYear < yearRange.min || expYear > yearRange.max)) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [expeditions, activeFilters, yearRange]);
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-8">
