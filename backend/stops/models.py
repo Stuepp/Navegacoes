@@ -1,5 +1,5 @@
 from db import Base
-from sqlalchemy import Integer, Column, String, Float, Text
+from sqlalchemy import Integer, Column, String, Float, Text, JSON
 
 class Stop(Base):
   __tablename__ = "Stops"
@@ -11,3 +11,5 @@ class Stop(Base):
   longitude = Column(Float, nullable=True, default=0.0)
   indigenous_local_perspective = Column(Text, nullable=True)
   image_url = Column(String, nullable=True)
+  source_locale = Column(String, nullable=True, default="pt-BR")
+  translations = Column(JSON, nullable=True)

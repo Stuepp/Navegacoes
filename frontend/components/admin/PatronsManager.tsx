@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Patron, PatronCreate } from '@/types/api';
 import { resolveMediaUrl } from '@/services/api';
 import ImageUploader from '@/components/admin/ImageUploader';
+import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
 
 interface PatronsManagerProps {
   patrons: Patron[];
@@ -19,6 +20,8 @@ const EMPTY_FORM: PatronCreate = {
   era: '',
   description: '',
   image_url: '',
+  source_locale: 'pt-BR',
+  translations: {},
 };
 
 export default function PatronsManager({
@@ -47,6 +50,8 @@ export default function PatronsManager({
       era: p.era ?? '',
       description: p.description ?? '',
       image_url: p.image_url ?? '',
+      source_locale: p.source_locale ?? 'pt-BR',
+      translations: p.translations ?? {},
     });
     setIsModalOpen(true);
   };
@@ -263,6 +268,34 @@ export default function PatronsManager({
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 resize-none"
                 />
               </div>
+
+              <TranslationFieldsPanel
+                entityType="patron"
+                entityId={editingPatron?.id}
+                sourceLocale={formData.source_locale ?? 'pt-BR'}
+                onSourceLocaleChange={(loc) =>
+                  setFormData({ ...formData, source_locale: loc })
+                }
+                translations={formData.translations ?? {}}
+                onTranslationsChange={(next) =>
+                  setFormData({ ...formData, translations: next })
+                }
+                fields={[
+                  { key: 'name', label: 'Name', sourceValue: formData.name },
+                  { key: 'title', label: 'Title', sourceValue: formData.title ?? '' },
+                  {
+                    key: 'kingdom_or_institution',
+                    label: 'Kingdom / Institution',
+                    sourceValue: formData.kingdom_or_institution ?? '',
+                  },
+                  {
+                    key: 'description',
+                    label: 'Description',
+                    multiline: true,
+                    sourceValue: formData.description ?? '',
+                  },
+                ]}
+              />
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
                 <button

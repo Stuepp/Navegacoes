@@ -274,6 +274,7 @@ export default function Home() {
           {/* Collapsible Left Explorer & Filters Drawer */}
           <ExplorerDrawer
             t={t}
+            locale={locale}
             isOpen={isDrawerOpen}
             onClose={() => setIsDrawerOpen(false)}
             expeditions={filteredExpeditions}
@@ -290,6 +291,7 @@ export default function Home() {
           {/* Right Slide-Over Expedition Inspector */}
           <ExpeditionInspector
             t={t}
+            locale={locale}
             expedition={selectedExpedition}
             onClose={() => setSelectedExpeditionId(null)}
             onFocusMap={() => setFocusRequestKey((k) => k + 1)}

@@ -1,3 +1,5 @@
+export type EntityTranslations = Record<string, Record<string, string>>;
+
 export interface Stop {
   id: number;
   data: string; // e.g. "1498-05-20"
@@ -7,6 +9,8 @@ export interface Stop {
   longitude: number;
   indigenous_local_perspective?: string | null;
   image_url?: string;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
 }
 
 export type StopCreate = Omit<Stop, 'id'>;
@@ -19,6 +23,8 @@ export interface Patron {
   era?: string | null;
   description?: string | null;
   image_url?: string | null;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
 }
 
 export type PatronCreate = Omit<Patron, 'id'>;
@@ -34,6 +40,8 @@ export interface Character {
   char_class: string;
   description: string;
   image_url?: string | null;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
 }
 
 export type CharacterCreate = Omit<Character, 'id'>;
@@ -44,6 +52,8 @@ export interface VesselClass {
   size: string;
   description: string;
   model_3d: string;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
 }
 
 export type VesselClassCreate = Omit<VesselClass, 'id'>;
@@ -89,6 +99,8 @@ export interface Expedition {
   bibliography_links?: BibliographyLink[] | null;
   patron_id?: number | null;
   patron?: Patron | null;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
   quiz?: QuizQuestion[] | null;
   start?: Stop;
   end?: Stop;
@@ -111,4 +123,6 @@ export interface ExpeditionCreate {
   indigenous_local_perspective?: string | null;
   bibliography_links?: BibliographyLink[] | null;
   patron_id?: number | null;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
 }

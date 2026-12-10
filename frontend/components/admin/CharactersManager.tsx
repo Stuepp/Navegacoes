@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Character, CharacterCreate, Patron } from '@/types/api';
 import { resolveMediaUrl } from '@/services/api';
 import ImageUploader from '@/components/admin/ImageUploader';
+import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
 
 interface CharactersManagerProps {
   characters: Character[];
@@ -33,6 +34,8 @@ export default function CharactersManager({
     char_class: 'Navigator',
     description: '',
     image_url: '',
+    source_locale: 'pt-BR',
+    translations: {},
   });
 
   const handleOpenAdd = () => {
@@ -46,6 +49,8 @@ export default function CharactersManager({
       char_class: 'Navigator',
       description: '',
       image_url: '',
+      source_locale: 'pt-BR',
+      translations: {},
     });
     setIsModalOpen(true);
   };
@@ -61,6 +66,8 @@ export default function CharactersManager({
       char_class: c.char_class,
       description: c.description,
       image_url: c.image_url ?? '',
+      source_locale: c.source_locale ?? 'pt-BR',
+      translations: c.translations ?? {},
     });
     setIsModalOpen(true);
   };
@@ -295,6 +302,33 @@ export default function CharactersManager({
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
+
+              <TranslationFieldsPanel
+                entityType="character"
+                entityId={editingCharacter?.id}
+                sourceLocale={formData.source_locale ?? 'pt-BR'}
+                onSourceLocaleChange={(loc) =>
+                  setFormData({ ...formData, source_locale: loc })
+                }
+                translations={formData.translations ?? {}}
+                onTranslationsChange={(next) =>
+                  setFormData({ ...formData, translations: next })
+                }
+                fields={[
+                  { key: 'name', label: 'Name', sourceValue: formData.name },
+                  {
+                    key: 'char_class',
+                    label: 'Role / Class',
+                    sourceValue: formData.char_class,
+                  },
+                  {
+                    key: 'description',
+                    label: 'Biography / Description',
+                    multiline: true,
+                    sourceValue: formData.description,
+                  },
+                ]}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button

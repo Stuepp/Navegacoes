@@ -6,6 +6,7 @@ import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Stop, StopCreate } from '@/types/api';
 import ImageUploader from '@/components/admin/ImageUploader';
+import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
 
 interface StopsManagerProps {
   stops: Stop[];
@@ -39,6 +40,8 @@ export default function StopsManager({
     longitude: -9.1393,
     indigenous_local_perspective: '',
     image_url: '',
+    source_locale: 'pt-BR',
+    translations: {},
   });
 
   // Geocoding Search State
@@ -58,6 +61,8 @@ export default function StopsManager({
       longitude: -9.1393,
       indigenous_local_perspective: '',
       image_url: '',
+      source_locale: 'pt-BR',
+      translations: {},
     });
     setGeoQuery('');
     setGeoSuggestions([]);
@@ -74,6 +79,8 @@ export default function StopsManager({
       longitude: stop.longitude ?? -9.1393,
       indigenous_local_perspective: stop.indigenous_local_perspective ?? '',
       image_url: stop.image_url ?? '',
+      source_locale: stop.source_locale ?? 'pt-BR',
+      translations: stop.translations ?? {},
     });
     setGeoQuery(stop.location);
     setGeoSuggestions([]);
@@ -448,6 +455,34 @@ export default function StopsManager({
                 label="Waypoint / Port Image"
                 value={formData.image_url}
                 onChange={(url) => setFormData({ ...formData, image_url: url })}
+              />
+
+              <TranslationFieldsPanel
+                entityType="stop"
+                entityId={editingStop?.id}
+                sourceLocale={formData.source_locale ?? 'pt-BR'}
+                onSourceLocaleChange={(loc) =>
+                  setFormData({ ...formData, source_locale: loc })
+                }
+                translations={formData.translations ?? {}}
+                onTranslationsChange={(next) =>
+                  setFormData({ ...formData, translations: next })
+                }
+                fields={[
+                  { key: 'location', label: 'Location', sourceValue: formData.location },
+                  {
+                    key: 'description',
+                    label: 'Description',
+                    multiline: true,
+                    sourceValue: formData.description,
+                  },
+                  {
+                    key: 'indigenous_local_perspective',
+                    label: 'Indigenous / Local Perspective',
+                    multiline: true,
+                    sourceValue: formData.indigenous_local_perspective ?? '',
+                  },
+                ]}
               />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">

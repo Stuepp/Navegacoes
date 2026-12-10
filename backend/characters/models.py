@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, Column, String, ForeignKey
+from sqlalchemy import Integer, Column, String, ForeignKey, JSON
 from sqlalchemy.orm import relationship
 from db import Base
 
@@ -13,5 +13,7 @@ class Character(Base):
     char_class = Column(String) # class is a reserved keyword in python!
     description = Column(String)
     image_url = Column(String, nullable=True)
+    source_locale = Column(String, nullable=True, default="pt-BR")
+    translations = Column(JSON, nullable=True)
 
     patron_entity = relationship("Patron")

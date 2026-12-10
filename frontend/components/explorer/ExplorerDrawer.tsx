@@ -2,10 +2,12 @@
 
 import type { Expedition } from "@/types/api";
 import type { FilterState } from "@/components/FilterPanel";
-import type { TranslationDict } from "@/lib/i18n";
+import type { Locale, TranslationDict } from "@/lib/i18n";
+import { getLocalizedText } from "@/lib/localizeEntity";
 
 interface ExplorerDrawerProps {
   t: TranslationDict;
+  locale?: Locale;
   isOpen: boolean;
   onClose: () => void;
   expeditions: Expedition[];
@@ -21,6 +23,7 @@ interface ExplorerDrawerProps {
 
 export default function ExplorerDrawer({
   t,
+  locale = "pt-BR",
   isOpen,
   onClose,
   expeditions,
@@ -199,7 +202,7 @@ export default function ExplorerDrawer({
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-serif text-sm font-semibold text-amber-50 leading-snug">
-                    {exp.name}
+                    {getLocalizedText(exp, "name", locale)}
                   </h3>
                   <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
                     {startYear}–{endYear}
@@ -208,7 +211,8 @@ export default function ExplorerDrawer({
 
                 {exp.start?.location && exp.end?.location && (
                   <p className="mt-1 text-[11px] text-slate-400 truncate">
-                    {exp.start.location} → {exp.end.location}
+                    {getLocalizedText(exp.start, "location", locale)} →{" "}
+                    {getLocalizedText(exp.end, "location", locale)}
                   </p>
                 )}
 

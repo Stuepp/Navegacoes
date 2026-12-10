@@ -218,3 +218,84 @@ def test_patron_crud_and_character_expedition_links():
         assert refetched_char.json()["patron_id"] is None
         assert refetched_char.json()["patron_entity"] is None
 
+
+def test_multilingual_translations_and_ai_translate_cache(monkeypatch):
+    from ai import router as ai_router
+
+    with TestClient(app) as client:
+        headers = _get_admin_headers(client)
+
+        stop_resp = client.post(
+            "/stops/",
+            headers=headers,
+            json={
+                "data": "1500-04-22",
+                "location": "Porto Seguro, Brasil",
+                "description": "Primeiro desembarque oficial da esquadra de Cabral.",
+                "latitude": -16.4497,
+                "longitude": -39.0647,
+                "source_locale": "pt-BR",
+                "translations": {
+                    "en": {
+                        "location": "Porto Seguro, Brazil",
+                        "description": "First official landing of Cabral's fleet.",
+                    }
+                },
+            },
+        )
+        assert stop_resp.status_code == 200
+        stop = stop_resp.json()
+        assert stop["source_locale"] == "pt-BR"
+        assert stop["translations"]["en"]["location"] == "Porto Seguro, Brazil"
+
+        # Requesting an already-cached locale ('en') succeeds without Gemini API key
+        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+        cached_resp = client.post(
+            "/ai/translate",
+            json={
+                "entity_type": "stop",
+                "entity_id": stop["id"],
+                "source_locale": "pt-BR",
+                "target_locales": ["en"],
+            },
+        )
+        assert cached_resp.status_code == 200
+        assert cached_resp.json()["cached"] is True
+        assert cached_resp.json()["translations"]["en"]["location"] == "Porto Seguro, Brazil"
+
+        # Requesting an uncached locale ('es') calls translator and persists to DB
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        monkeypatch.setattr(
+            ai_router,
+            "_call_gemini_translate",
+            lambda **kwargs: {
+                "es": {
+                    "location": "Porto Seguro, Brasil",
+                    "description": "Primer desembarco oficial de la flota de Cabral.",
+                }
+            },
+        )
+        gen_resp = client.post(
+            "/ai/translate",
+            json={
+                "entity_type": "stop",
+                "entity_id": stop["id"],
+                "source_locale": "pt-BR",
+                "target_locales": ["es"],
+            },
+        )
+        assert gen_resp.status_code == 200
+        gen_body = gen_resp.json()
+        assert gen_body["cached"] is False
+        assert gen_body["translations"]["es"]["description"].startswith("Primer desembarco")
+
+        # Subsequent GET /stops/{id} returns persisted 'en' + 'es' translations
+        fetched = client.get(f"/stops/{stop['id']}")
+        assert fetched.status_code == 200
+        assert "es" in fetched.json()["translations"]
+        assert "en" in fetched.json()["translations"]
+
+        # Clean up created test stop
+        del_stop = client.delete(f"/stops/{stop['id']}", headers=headers)
+        assert del_stop.status_code == 200
+

@@ -4,6 +4,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Vessel, VesselCreate, VesselClass, VesselClassCreate } from '@/types/api';
 import ModelViewer3D from './ModelViewer3D';
 import FleetViewer3D from '@/components/FleetViewer3D';
+import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
 import { resolveVesselModelUrl } from '@/lib/vesselModels';
 
 interface VesselsManagerProps {
@@ -67,6 +68,8 @@ export default function VesselsManager({
     size: DEFAULT_SIZE_OPTIONS[1],
     description: '',
     model_3d: '/models/berrio.glb',
+    source_locale: 'pt-BR',
+    translations: {},
   });
 
   const handleOpenAddVessel = () => {
@@ -83,6 +86,8 @@ export default function VesselsManager({
       size: sizeOptions[1] || sizeOptions[0] || 'Medium (50–100 tons)',
       description: '',
       model_3d: '/models/berrio.glb',
+      source_locale: 'pt-BR',
+      translations: {},
     });
     setUploadedPreviewUrl(null);
     setIsAddingCustomSize(false);
@@ -383,6 +388,27 @@ export default function VesselsManager({
                 )}
               </div>
 
+              <TranslationFieldsPanel
+                entityType="vessel_class"
+                sourceLocale={classForm.source_locale ?? 'pt-BR'}
+                onSourceLocaleChange={(loc) =>
+                  setClassForm({ ...classForm, source_locale: loc })
+                }
+                translations={classForm.translations ?? {}}
+                onTranslationsChange={(next) =>
+                  setClassForm({ ...classForm, translations: next })
+                }
+                fields={[
+                  { key: 'name', label: 'Class Name', sourceValue: classForm.name },
+                  {
+                    key: 'description',
+                    label: 'Description',
+                    multiline: true,
+                    sourceValue: classForm.description,
+                  },
+                ]}
+              />
+
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
                   type="button"
@@ -583,6 +609,27 @@ export default function VesselsManager({
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
+
+              <TranslationFieldsPanel
+                entityType="vessel_class"
+                sourceLocale={classForm.source_locale ?? 'pt-BR'}
+                onSourceLocaleChange={(loc) =>
+                  setClassForm({ ...classForm, source_locale: loc })
+                }
+                translations={classForm.translations ?? {}}
+                onTranslationsChange={(next) =>
+                  setClassForm({ ...classForm, translations: next })
+                }
+                fields={[
+                  { key: 'name', label: 'Class Name', sourceValue: classForm.name },
+                  {
+                    key: 'description',
+                    label: 'Description',
+                    multiline: true,
+                    sourceValue: classForm.description,
+                  },
+                ]}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button

@@ -10,6 +10,8 @@ class StopBase(BaseModel):
   longitude: float = 0.0
   indigenous_local_perspective: str | None = None
   image_url: str | None = None
+  source_locale: str | None = "pt-BR"
+  translations: dict[str, dict[str, str]] | None = None
 
   @field_validator("latitude")
   @classmethod

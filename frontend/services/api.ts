@@ -455,3 +455,38 @@ export async function deletePatron(id: number): Promise<void> {
   handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to delete patron #${id}`);
 }
+
+export interface TranslateContentParams {
+  entityType?: 'expedition' | 'stop' | 'character' | 'patron' | 'vessel_class';
+  entityId?: number;
+  sourceLocale?: string;
+  targetLocales?: string[];
+  fields?: Record<string, string>;
+}
+
+export interface TranslateContentResponse {
+  translations: Record<string, Record<string, string>>;
+  cached: boolean;
+  model: string;
+}
+
+export async function translateEntityContent(
+  params: TranslateContentParams
+): Promise<TranslateContentResponse> {
+  const res = await fetch(`${API_BASE_URL}/ai/translate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      entity_type: params.entityType ?? null,
+      entity_id: params.entityId ?? null,
+      source_locale: params.sourceLocale ?? 'pt-BR',
+      target_locales: params.targetLocales ?? ['en', 'es'],
+      fields: params.fields ?? null,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'Could not translate content');
+  }
+  return res.json();
+}
