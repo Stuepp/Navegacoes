@@ -1,6 +1,7 @@
 import {
   CharacterCreate,
   ExpeditionCreate,
+  PatronCreate,
   StopCreate,
   VesselClassCreate,
   VesselCreate,
@@ -15,6 +16,9 @@ export type OutboxItem =
   | { id: string; createdAt: string; kind: 'create_character'; payload: CharacterCreate }
   | { id: string; createdAt: string; kind: 'update_character'; targetId: number; payload: CharacterCreate }
   | { id: string; createdAt: string; kind: 'delete_character'; targetId: number }
+  | { id: string; createdAt: string; kind: 'create_patron'; payload: PatronCreate }
+  | { id: string; createdAt: string; kind: 'update_patron'; targetId: number; payload: PatronCreate }
+  | { id: string; createdAt: string; kind: 'delete_patron'; targetId: number }
   | { id: string; createdAt: string; kind: 'create_vessel'; payload: VesselCreate }
   | { id: string; createdAt: string; kind: 'create_vessel_class'; payload: VesselClassCreate }
   | {

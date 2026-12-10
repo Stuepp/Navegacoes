@@ -1,18 +1,22 @@
 from pydantic import BaseModel
+from patrons.schemas import Patron
 
 class CharacterBase(BaseModel):
     name: str
     age: int
     gender: str
-    patron: str
+    patron: str = ""
+    patron_id: int | None = None
     char_class: str
     description: str
+    image_url: str | None = None
 
 class CharacterCreate(CharacterBase):
     pass
 
 class Character(CharacterBase):
     id: int
+    patron_entity: Patron | None = None
     
     class Config:
         from_attributes = True

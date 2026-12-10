@@ -9,6 +9,7 @@ import {
   kmToNauticalMiles,
 } from "@/lib/geoUtils";
 import { resolveVesselModelUrl } from "@/lib/vesselModels";
+import { resolveMediaUrl } from "@/services/api";
 import ModelViewer3D from "@/components/admin/ModelViewer3D";
 import Fleet3DModal, { type FleetModalMode } from "@/components/explorer/Fleet3DModal";
 import QuizPanel from "@/components/explorer/QuizPanel";
@@ -265,6 +266,54 @@ export default function ExpeditionInspector({
               {expedition.description || t.inspector.noDescription}
             </div>
 
+            {expedition.patron && (
+              <div className="rounded-xl bg-amber-500/5 border border-amber-500/25 p-3.5 flex items-start gap-3">
+                <div className="w-11 h-11 rounded-full bg-slate-900 border border-amber-500/40 overflow-hidden flex items-center justify-center shrink-0">
+                  {expedition.patron.image_url ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={resolveMediaUrl(expedition.patron.image_url)}
+                      alt={expedition.patron.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-base text-amber-300">👑</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-400">
+                      Patron / Mecenas
+                    </span>
+                    {expedition.patron.era && (
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {expedition.patron.era}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onCrossLink?.({
+                        kind: "patron",
+                        label: expedition.patron!.name,
+                      })
+                    }
+                    className="text-left font-serif text-sm font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
+                  >
+                    {expedition.patron.name}
+                  </button>
+                  {(expedition.patron.title || expedition.patron.kingdom_or_institution) && (
+                    <p className="text-[11px] text-slate-400">
+                      {[expedition.patron.title, expedition.patron.kingdom_or_institution]
+                        .filter(Boolean)
+                        .join(" • ")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             {onChangeStudyNote && (
               <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -330,6 +379,16 @@ export default function ExpeditionInspector({
                       {stop.data}
                     </span>
                   </div>
+                  {stop.image_url && (
+                    <div className="w-full h-32 rounded-lg overflow-hidden border border-slate-800 bg-slate-950">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolveMediaUrl(stop.image_url)}
+                        alt={stop.location}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
                   {stop.description && (
                     <p className="text-xs text-slate-300 leading-relaxed">
                       {stop.description}
@@ -453,37 +512,55 @@ export default function ExpeditionInspector({
                   className="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-1.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onCrossLink?.({
-                            kind: "character",
-                            label: link.character.name,
-                          })
-                        }
-                        title={t.crossLink.clickToFilter}
-                        className="text-left font-serif text-base font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
-                      >
-                        {link.character.name}
-                      </button>
-                      <p className="text-[11px] text-amber-300">
-                        {link.role} • {link.character.char_class}
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                        {link.character.image_url ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={resolveMediaUrl(link.character.image_url)}
+                            alt={link.character.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-sm text-slate-500">👤</span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onCrossLink?.({
+                              kind: "character",
+                              label: link.character.name,
+                            })
+                          }
+                          title={t.crossLink.clickToFilter}
+                          className="text-left font-serif text-base font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
+                        >
+                          {link.character.name}
+                        </button>
+                        <p className="text-[11px] text-amber-300">
+                          {link.role} • {link.character.char_class}
+                        </p>
+                      </div>
                     </div>
-                    {link.character.patron && (
+                    {(link.character.patron_entity?.name || link.character.patron) && (
                       <button
                         type="button"
                         onClick={() =>
                           onCrossLink?.({
                             kind: "patron",
-                            label: link.character.patron,
+                            label:
+                              link.character.patron_entity?.name ||
+                              link.character.patron,
                           })
                         }
                         title={t.crossLink.clickToFilter}
-                        className="rounded bg-slate-800 hover:bg-amber-500/20 hover:text-amber-200 px-2 py-0.5 text-[10px] text-slate-300 transition cursor-pointer"
+                        className="rounded bg-slate-800 hover:bg-amber-500/20 hover:text-amber-200 px-2 py-0.5 text-[10px] text-slate-300 transition cursor-pointer shrink-0"
                       >
-                        {link.character.patron}
+                        👑{" "}
+                        {link.character.patron_entity?.name ||
+                          link.character.patron}
                       </button>
                     )}
                   </div>

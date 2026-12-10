@@ -123,3 +123,98 @@ def test_ai_assistant_unavailable_without_api_key(monkeypatch):
             json={"name": "Cabral Voyage", "locale": "pt-BR"},
         )
         assert unauth_draft.status_code == 401
+
+
+def test_upload_image_and_serve_static():
+    with TestClient(app) as client:
+        # Unauthenticated upload is rejected
+        unauth_resp = client.post(
+            "/uploads/images",
+            files={"file": ("test.png", b"\x89PNG\r\n\x1a\n", "image/png")},
+        )
+        assert unauth_resp.status_code == 401
+
+        headers = _get_admin_headers(client)
+
+        # Unsupported MIME type is rejected
+        bad_mime = client.post(
+            "/uploads/images",
+            headers=headers,
+            files={"file": ("note.txt", b"hello", "text/plain")},
+        )
+        assert bad_mime.status_code == 400
+
+        # Valid PNG upload succeeds and is served under /static/uploads/
+        png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+        ok_resp = client.post(
+            "/uploads/images",
+            headers=headers,
+            files={"file": ("portrait.png", png_bytes, "image/png")},
+        )
+        assert ok_resp.status_code == 200
+        url = ok_resp.json()["url"]
+        assert url.startswith("/static/uploads/")
+        assert url.endswith(".png")
+
+        static_resp = client.get(url)
+        assert static_resp.status_code == 200
+        assert static_resp.content == png_bytes
+
+
+def test_patron_crud_and_character_expedition_links():
+    with TestClient(app) as client:
+        headers = _get_admin_headers(client)
+
+        # Seeded patron exists
+        patrons_resp = client.get("/patrons/")
+        assert patrons_resp.status_code == 200
+        assert len(patrons_resp.json()) >= 1
+
+        # Create patron
+        create_resp = client.post(
+            "/patrons/",
+            headers=headers,
+            json={
+                "name": "Infante D. Henrique",
+                "title": "Duke of Viseu",
+                "kingdom_or_institution": "Order of Christ",
+                "era": "1394-1460",
+                "description": "Early sponsor of Portuguese Atlantic exploration.",
+                "image_url": "/static/uploads/henrique.png",
+            },
+        )
+        assert create_resp.status_code == 200
+        patron = create_resp.json()
+        assert patron["name"] == "Infante D. Henrique"
+        patron_id = patron["id"]
+
+        # Create character linked to patron + image_url
+        char_resp = client.post(
+            "/characters/",
+            headers=headers,
+            json={
+                "name": "Gil Eanes",
+                "age": 39,
+                "gender": "Male",
+                "patron": "Infante D. Henrique",
+                "patron_id": patron_id,
+                "char_class": "Navigator",
+                "description": "First European to sail beyond Cape Bojador.",
+                "image_url": "/static/uploads/gil.png",
+            },
+        )
+        assert char_resp.status_code == 200
+        char_body = char_resp.json()
+        assert char_body["patron_id"] == patron_id
+        assert char_body["patron_entity"]["name"] == "Infante D. Henrique"
+        assert char_body["image_url"] == "/static/uploads/gil.png"
+
+        # Delete patron sets character.patron_id to None cleanly
+        del_resp = client.delete(f"/patrons/{patron_id}", headers=headers)
+        assert del_resp.status_code == 200
+
+        refetched_char = client.get(f"/characters/{char_body['id']}")
+        assert refetched_char.status_code == 200
+        assert refetched_char.json()["patron_id"] is None
+        assert refetched_char.json()["patron_entity"] is None
+

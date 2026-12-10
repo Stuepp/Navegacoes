@@ -12,6 +12,8 @@ import {
   StopCreate,
   Character,
   CharacterCreate,
+  Patron,
+  PatronCreate,
   Vessel,
   VesselCreate,
   VesselClass,
@@ -21,6 +23,30 @@ import {
 } from '@/types/api';
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+export function resolveMediaUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith('/static/')) {
+    return `${API_BASE_URL}${url}`;
+  }
+  return url;
+}
+
+export async function uploadImage(file: File): Promise<{ url: string; filename: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch(`${API_BASE_URL}/uploads/images`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: formData,
+  });
+  handleUnauthorized(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'Failed to upload image');
+  }
+  return res.json();
+}
 
 const ADMIN_TOKEN_KEY = 'navegacoes_admin_token';
 
@@ -386,4 +412,46 @@ export async function suggestHistoricalDraft(params: {
     throw new Error(err.detail || 'Could not generate historical draft');
   }
   return res.json();
+}
+
+// ==========================================
+// 6. PATRONS CRUD
+// Endpoints: /patrons/
+// ==========================================
+
+export async function fetchPatrons(): Promise<Patron[]> {
+  const res = await fetch(`${API_BASE_URL}/patrons/`);
+  if (!res.ok) throw new Error('Failed to fetch patrons');
+  return res.json();
+}
+
+export async function createPatron(payload: PatronCreate): Promise<Patron> {
+  const res = await fetch(`${API_BASE_URL}/patrons/`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) throw new Error('Failed to create patron');
+  return res.json();
+}
+
+export async function updatePatron(id: number, payload: PatronCreate): Promise<Patron> {
+  const res = await fetch(`${API_BASE_URL}/patrons/${id}`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) throw new Error(`Failed to update patron #${id}`);
+  return res.json();
+}
+
+export async function deletePatron(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/patrons/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) throw new Error(`Failed to delete patron #${id}`);
 }

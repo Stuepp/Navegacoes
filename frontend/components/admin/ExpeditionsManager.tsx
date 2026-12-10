@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   Expedition,
   ExpeditionCreate,
+  Patron,
   Stop,
   Vessel,
   Character,
@@ -25,6 +26,7 @@ interface ExpeditionsManagerProps {
   stops: Stop[];
   vessels: Vessel[];
   characters: Character[];
+  patrons: Patron[];
   onAddExpedition: (exp: ExpeditionCreate, intermediateStopIds?: number[]) => Promise<void> | void;
   onUpdateExpedition: (id: number, exp: ExpeditionCreate, intermediateStopIds?: number[]) => Promise<void> | void;
   onDeleteExpedition: (id: number) => Promise<void> | void;
@@ -41,6 +43,7 @@ export default function ExpeditionsManager({
   stops,
   vessels,
   characters,
+  patrons,
   onAddExpedition,
   onUpdateExpedition,
   onDeleteExpedition,
@@ -81,6 +84,7 @@ export default function ExpeditionsManager({
     primary_source_ref: '',
     indigenous_local_perspective: '',
     bibliography_links: [],
+    patron_id: null,
   });
 
   // Intermediate stops selected for this expedition
@@ -107,6 +111,7 @@ export default function ExpeditionsManager({
       primary_source_quote: '',
       primary_source_ref: '',
       bibliography_links: [],
+      patron_id: null,
     });
     setIntermediateStopIds([]);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
@@ -128,6 +133,7 @@ export default function ExpeditionsManager({
       primary_source_ref: exp.primary_source_ref ?? '',
       indigenous_local_perspective: exp.indigenous_local_perspective ?? '',
       bibliography_links: exp.bibliography_links ?? [],
+      patron_id: exp.patron_id ?? exp.patron?.id ?? null,
     });
     // Extract stops that are neither start nor end
     const betweenStops = (exp.stops || [])
@@ -641,24 +647,48 @@ export default function ExpeditionsManager({
                 </div>
               </div>
 
-              {/* Recorded Historical Crew Complement */}
-              <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1 flex items-center justify-between">
-                  <span>Recorded Crew Size (Historical Complement) *</span>
-                  <span className="text-[11px] text-gray-400">Total recorded number of sailors, soldiers, and travelers</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="e.g. 170"
-                  value={formData.crew_size ?? 0}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value);
-                    setFormData({ ...formData, crew_size: isNaN(val) ? 0 : Math.max(0, val) });
-                  }}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
-                />
+              {/* Recorded Historical Crew Complement & Patron */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-300 mb-1 flex items-center justify-between">
+                    <span>Recorded Crew Size *</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    placeholder="e.g. 170"
+                    value={formData.crew_size ?? 0}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value);
+                      setFormData({ ...formData, crew_size: isNaN(val) ? 0 : Math.max(0, val) });
+                    }}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Expedition Patron / Sponsor
+                  </label>
+                  <select
+                    value={formData.patron_id ?? ''}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        patron_id: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                  >
+                    <option value="">None / Unassigned</option>
+                    {patrons.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.kingdom_or_institution ? ` — ${p.kingdom_or_institution}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* STOPS BETWEEN START AND END (INTERMEDIATE WAYPOINTS) */}

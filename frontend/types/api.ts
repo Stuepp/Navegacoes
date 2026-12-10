@@ -11,15 +11,29 @@ export interface Stop {
 
 export type StopCreate = Omit<Stop, 'id'>;
 
+export interface Patron {
+  id: number;
+  name: string;
+  title?: string | null;
+  kingdom_or_institution?: string | null;
+  era?: string | null;
+  description?: string | null;
+  image_url?: string | null;
+}
+
+export type PatronCreate = Omit<Patron, 'id'>;
+
 export interface Character {
   id: number;
   name: string;
   age: number;
   gender: string;
   patron: string;
+  patron_id?: number | null;
+  patron_entity?: Patron | null;
   char_class: string;
   description: string;
-  image_url?: string;
+  image_url?: string | null;
 }
 
 export type CharacterCreate = Omit<Character, 'id'>;
@@ -73,6 +87,8 @@ export interface Expedition {
   primary_source_ref?: string | null;
   indigenous_local_perspective?: string | null;
   bibliography_links?: BibliographyLink[] | null;
+  patron_id?: number | null;
+  patron?: Patron | null;
   quiz?: QuizQuestion[] | null;
   start?: Stop;
   end?: Stop;
@@ -94,4 +110,5 @@ export interface ExpeditionCreate {
   primary_source_ref?: string | null;
   indigenous_local_perspective?: string | null;
   bibliography_links?: BibliographyLink[] | null;
+  patron_id?: number | null;
 }

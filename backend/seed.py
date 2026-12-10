@@ -5,11 +5,13 @@ from db import SessionLocal, create_table
 import stops.models  # noqa: F401
 import vessels.models  # noqa: F401
 import characters.models  # noqa: F401
+import patrons.models  # noqa: F401
 import expeditions.models  # noqa: F401
 
 from stops.models import Stop
 from vessels.models import VesselClass, Vessel
 from characters.models import Character
+from patrons.models import Patron
 from expeditions.models import Expedition, ExpeditionCharacter
 
 SEED_DATA_PATH = Path(__file__).resolve().parent.parent / "shared" / "seed-data.json"
@@ -39,6 +41,7 @@ def seed():
                             latitude=s_data["latitude"],
                             longitude=s_data["longitude"],
                             indigenous_local_perspective=s_data.get("indigenous_local_perspective"),
+                            image_url=s_data.get("image_url"),
                         )
                     )
                 else:
@@ -48,6 +51,8 @@ def seed():
                     existing.latitude = s_data["latitude"]
                     existing.longitude = s_data["longitude"]
                     existing.indigenous_local_perspective = s_data.get("indigenous_local_perspective")
+                    if not existing.image_url and s_data.get("image_url"):
+                        existing.image_url = s_data.get("image_url")
             db.commit()
             print("Stops seeded.")
 
@@ -88,6 +93,24 @@ def seed():
             db.commit()
             print("Vessels seeded.")
 
+        # 3.5 Patrons
+        if db.query(Patron).count() == 0:
+            for p_data in data.get("patrons", []):
+                if not db.query(Patron).filter(Patron.id == p_data["id"]).first():
+                    db.add(
+                        Patron(
+                            id=p_data["id"],
+                            name=p_data["name"],
+                            title=p_data.get("title"),
+                            kingdom_or_institution=p_data.get("kingdom_or_institution"),
+                            era=p_data.get("era"),
+                            description=p_data.get("description"),
+                            image_url=p_data.get("image_url"),
+                        )
+                    )
+            db.commit()
+            print("Patrons seeded.")
+
         # 4. Characters
         if db.query(Character).count() == 0:
             for ch_data in data.get("characters", []):
@@ -99,12 +122,23 @@ def seed():
                             age=ch_data["age"],
                             gender=ch_data["gender"],
                             patron=ch_data["patron"],
+                            patron_id=ch_data.get("patron_id"),
                             char_class=ch_data["char_class"],
                             description=ch_data["description"],
+                            image_url=ch_data.get("image_url"),
                         )
                     )
             db.commit()
             print("Characters seeded.")
+        else:
+            for ch_data in data.get("characters", []):
+                existing_ch = db.query(Character).filter(Character.id == ch_data["id"]).first()
+                if existing_ch:
+                    if not existing_ch.image_url and ch_data.get("image_url"):
+                        existing_ch.image_url = ch_data.get("image_url")
+                    if existing_ch.patron_id is None and ch_data.get("patron_id") is not None:
+                        existing_ch.patron_id = ch_data.get("patron_id")
+            db.commit()
 
         # 5. Expeditions
         if db.query(Expedition).count() == 0:
@@ -122,6 +156,7 @@ def seed():
                     primary_source_ref=exp_data.get("primary_source_ref"),
                     indigenous_local_perspective=exp_data.get("indigenous_local_perspective"),
                     bibliography_links=exp_data.get("bibliography_links"),
+                    patron_id=exp_data.get("patron_id"),
                 )
                 for stop_id in exp_data.get("intermediate_stop_ids", []):
                     mid_stop = db.query(Stop).filter(Stop.id == stop_id).first()
@@ -147,6 +182,11 @@ def seed():
                 db.commit()
             print("Expeditions seeded from shared/seed-data.json!")
         else:
+            for exp_data in data.get("expeditions", []):
+                existing_exp = db.query(Expedition).filter(Expedition.id == exp_data["id"]).first()
+                if existing_exp and existing_exp.patron_id is None and exp_data.get("patron_id") is not None:
+                    existing_exp.patron_id = exp_data.get("patron_id")
+            db.commit()
             print("Expeditions already present.")
 
     finally:

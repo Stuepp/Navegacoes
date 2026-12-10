@@ -8,6 +8,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
 import { Expedition, Stop } from '@/types/api';
 import { getRouteBounds } from '@/lib/geoUtils';
+import { resolveMediaUrl } from '@/services/api';
 import LayerControl, {
   type HistoricalLayerState,
 } from '@/components/explorer/LayerControl';
@@ -650,8 +651,9 @@ export default function ExpeditionMap({
               </div>
               {selectedStop.stop.image_url && (
                 <div className="w-full h-24 rounded-lg overflow-hidden border border-slate-200 mt-1 mb-1 shadow-inner relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={selectedStop.stop.image_url}
+                    src={resolveMediaUrl(selectedStop.stop.image_url)}
                     alt={selectedStop.stop.location}
                     className="w-full h-full object-cover"
                     onError={(e) => {
