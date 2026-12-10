@@ -22,6 +22,73 @@ import {
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
+const ADMIN_TOKEN_KEY = 'navegacoes_admin_token';
+
+export function getAdminToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(ADMIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAdminToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+  } catch {}
+}
+
+function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const token = getAdminToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+}
+
+function handleUnauthorized(res: Response): void {
+  if (res.status === 401) {
+    setAdminToken(null);
+    throw new Error('Unauthorized: please sign in again');
+  }
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  username: string;
+}
+
+export async function loginAdmin(username: string, password: string): Promise<AuthTokenResponse> {
+  const res = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) {
+    throw new Error(res.status === 401 ? 'Invalid username or password' : 'Login failed');
+  }
+  const data: AuthTokenResponse = await res.json();
+  setAdminToken(data.access_token);
+  return data;
+}
+
+export async function fetchCurrentAdmin(): Promise<{ username: string }> {
+  const res = await fetch(`${API_BASE_URL}/auth/me`, {
+    headers: authHeaders(),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) throw new Error('Failed to verify session');
+  return res.json();
+}
+
+export function logoutAdmin(): void {
+  setAdminToken(null);
+}
+
 // ==========================================
 // 1. STOPS CRUD
 // Endpoints: /stops/
@@ -36,9 +103,10 @@ export async function fetchStops(): Promise<Stop[]> {
 export async function createStop(payload: StopCreate): Promise<Stop> {
   const res = await fetch(`${API_BASE_URL}/stops/`, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to create stop');
   return res.json();
 }
@@ -46,9 +114,10 @@ export async function createStop(payload: StopCreate): Promise<Stop> {
 export async function updateStop(id: number, payload: StopCreate): Promise<Stop> {
   const res = await fetch(`${API_BASE_URL}/stops/${id}`, {
     method: 'PUT',
-    headers: {'Content-Type': 'application/json'},
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to update stop #${id}`);
   return res.json();
 }
@@ -56,7 +125,9 @@ export async function updateStop(id: number, payload: StopCreate): Promise<Stop>
 export async function deleteStop(id: number): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/stops/${id}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to delete stop #${id}`);
 }
 
@@ -74,9 +145,10 @@ export async function fetchCharacters(): Promise<Character[]> {
 export async function createCharacter(payload: CharacterCreate): Promise<Character> {
   const res = await fetch(`${API_BASE_URL}/characters/`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to create character');
   return res.json();
 }
@@ -84,9 +156,10 @@ export async function createCharacter(payload: CharacterCreate): Promise<Charact
 export async function updateCharacter(id: number, payload: CharacterCreate): Promise<Character> {
   const res = await fetch(`${API_BASE_URL}/characters/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to update character #${id}`);
   return res.json();
 }
@@ -94,7 +167,9 @@ export async function updateCharacter(id: number, payload: CharacterCreate): Pro
 export async function deleteCharacter(id: number): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/characters/${id}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to delete character #${id}`);
 }
 
@@ -112,9 +187,10 @@ export async function fetchVesselClasses(): Promise<VesselClass[]> {
 export async function createVesselClass(payload: VesselClassCreate): Promise<VesselClass> {
   const res = await fetch(`${API_BASE_URL}/vessels/classes`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to create vessel class');
   return res.json();
 }
@@ -128,9 +204,10 @@ export async function fetchVessels(): Promise<Vessel[]> {
 export async function createVessel(payload: VesselCreate): Promise<Vessel> {
   const res = await fetch(`${API_BASE_URL}/vessels/`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to create vessel');
   return res.json();
 }
@@ -151,9 +228,10 @@ export async function createExpedition(payload: ExpeditionCreate): Promise<Exped
   const { intermediate_stop_ids, ...basePayload } = payload;
   const res = await fetch(`${API_BASE_URL}/expeditions/`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(basePayload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to create expedition');
   return res.json();
 }
@@ -162,9 +240,10 @@ export async function updateExpedition(id: number, payload: ExpeditionCreate): P
   const { intermediate_stop_ids, ...basePayload } = payload;
   const res = await fetch(`${API_BASE_URL}/expeditions/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(basePayload),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to update expedition #${id}`);
   return res.json();
 }
@@ -172,7 +251,9 @@ export async function updateExpedition(id: number, payload: ExpeditionCreate): P
 export async function deleteExpedition(id: number): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/expeditions/${id}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to delete expedition #${id}`);
 }
 
@@ -181,7 +262,9 @@ export async function deleteExpedition(id: number): Promise<void> {
 export async function addStopToExpedition(expeditionId: number, stopId: number): Promise<Expedition> {
   const res = await fetch(`${API_BASE_URL}/expeditions/${expeditionId}/stops/${stopId}`, {
     method: 'POST',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to add stop to expedition');
   return res.json();
 }
@@ -189,7 +272,9 @@ export async function addStopToExpedition(expeditionId: number, stopId: number):
 export async function removeStopFromExpedition(expeditionId: number, stopId: number): Promise<Expedition> {
   const res = await fetch(`${API_BASE_URL}/expeditions/${expeditionId}/stops/${stopId}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to remove stop from expedition');
   return res.json();
 }
@@ -198,7 +283,9 @@ export async function removeStopFromExpedition(expeditionId: number, stopId: num
 export async function addVesselToExpedition(expeditionId: number, vesselId: number): Promise<Expedition> {
   const res = await fetch(`${API_BASE_URL}/expeditions/${expeditionId}/vessels/${vesselId}`, {
     method: 'POST',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to add vessel to expedition');
   return res.json();
 }
@@ -206,7 +293,9 @@ export async function addVesselToExpedition(expeditionId: number, vesselId: numb
 export async function removeVesselFromExpedition(expeditionId: number, vesselId: number): Promise<Expedition> {
   const res = await fetch(`${API_BASE_URL}/expeditions/${expeditionId}/vessels/${vesselId}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to remove vessel from expedition');
   return res.json();
 }
@@ -216,9 +305,10 @@ export async function addCharacterToExpedition(expeditionId: number, characterId
   // FastAPI expects `role: str = Body(...)`, so we pass JSON.stringify(role) with Content-Type application/json
   const res = await fetch(`${API_BASE_URL}/expeditions/${expeditionId}/characters/${characterId}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(role),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to add character to expedition');
   return res.json();
 }
@@ -226,7 +316,40 @@ export async function addCharacterToExpedition(expeditionId: number, characterId
 export async function removeCharacterFromExpedition(expeditionId: number, characterId: number): Promise<Expedition> {
   const res = await fetch(`${API_BASE_URL}/expeditions/${expeditionId}/characters/${characterId}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
+  handleUnauthorized(res);
   if (!res.ok) throw new Error('Failed to remove character from expedition');
+  return res.json();
+}
+
+// ==========================================
+// 5. CONTEXTUAL AI HISTORY ASSISTANT
+// Endpoints: /ai/status, /ai/ask
+// ==========================================
+
+export async function fetchAiStatus(): Promise<{ available: boolean }> {
+  const res = await fetch(`${API_BASE_URL}/ai/status`);
+  if (!res.ok) return { available: false };
+  return res.json();
+}
+
+export async function askHistoryAssistant(
+  expeditionId: number,
+  question: string,
+  locale: string
+): Promise<{ answer: string; expedition_id: number; model: string }> {
+  const res = await fetch(`${API_BASE_URL}/ai/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      expedition_id: expeditionId,
+      question,
+      locale,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to query contextual history assistant');
+  }
   return res.json();
 }
