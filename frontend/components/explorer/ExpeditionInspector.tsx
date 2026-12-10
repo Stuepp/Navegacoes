@@ -11,6 +11,7 @@ import {
 import { resolveVesselModelUrl } from "@/lib/vesselModels";
 import ModelViewer3D from "@/components/admin/ModelViewer3D";
 import QuizPanel from "@/components/explorer/QuizPanel";
+import HistoryAssistant from "@/components/explorer/HistoryAssistant";
 import type { CrossLinkQuery } from "@/components/explorer/CrossLinkDrawer";
 
 export type InspectorTab =
@@ -477,6 +478,11 @@ export default function ExpeditionInspector({
                   )}
               </>
             )}
+
+            <HistoryAssistant
+              expeditionId={expedition.id}
+              expeditionName={expedition.name}
+            />
           </div>
         )}
 

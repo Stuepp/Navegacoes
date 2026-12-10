@@ -103,3 +103,17 @@ def test_seed_is_idempotent():
             assert db.query(Stop).count() == initial_stops
         finally:
             db.close()
+
+
+def test_ai_assistant_unavailable_without_api_key(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with TestClient(app) as client:
+        status_resp = client.get("/ai/status")
+        assert status_resp.status_code == 200
+        assert status_resp.json() == {"available": False}
+
+        ask_resp = client.post(
+            "/ai/ask",
+            json={"expedition_id": 1, "question": "Who led this expedition?", "locale": "en"},
+        )
+        assert ask_resp.status_code == 503

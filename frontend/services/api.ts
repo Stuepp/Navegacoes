@@ -322,3 +322,34 @@ export async function removeCharacterFromExpedition(expeditionId: number, charac
   if (!res.ok) throw new Error('Failed to remove character from expedition');
   return res.json();
 }
+
+// ==========================================
+// 5. CONTEXTUAL AI HISTORY ASSISTANT
+// Endpoints: /ai/status, /ai/ask
+// ==========================================
+
+export async function fetchAiStatus(): Promise<{ available: boolean }> {
+  const res = await fetch(`${API_BASE_URL}/ai/status`);
+  if (!res.ok) return { available: false };
+  return res.json();
+}
+
+export async function askHistoryAssistant(
+  expeditionId: number,
+  question: string,
+  locale: string
+): Promise<{ answer: string; expedition_id: number; model: string }> {
+  const res = await fetch(`${API_BASE_URL}/ai/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      expedition_id: expeditionId,
+      question,
+      locale,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to query contextual history assistant');
+  }
+  return res.json();
+}

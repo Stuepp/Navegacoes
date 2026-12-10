@@ -217,7 +217,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
 ## Phase 5 — `/admin` Security, Docker DevEx & Contextual AI
 *Goal: prepare the platform for real classroom deployments and add optional contextual AI.*
 
-### [ ] Task 5.1 — JWT Authentication Protecting `/admin`
+### [x] Task 5.1 — JWT Authentication Protecting `/admin`
 - **Branch:** `feat/admin-jwt-auth`
 - **Target files:** `backend/auth/router.py`, `backend/auth/security.py`, `backend/main.py`, `frontend/app/admin/page.tsx`, `frontend/services/api.ts`
 - **Scope:**
@@ -226,7 +226,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   3. Add a clean login gate in `/admin` when unauthenticated.
 - **Verification:** `.\scripts\verify.ps1` exits with `0` (including `401` unauthorized and `200` authorized tests).
 
-### [ ] Task 5.2 — `docker-compose.yml` & OpenAPI Type Sync
+### [x] Task 5.2 — `docker-compose.yml` & OpenAPI Type Sync
 - **Branch:** `chore/docker-and-openapi-types`
 - **Target files:** `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/package.json`, `readme.md`
 - **Scope:**
@@ -234,7 +234,7 @@ Before starting any task, read `AGENTS.md`, `backend/AGENTS.md`, and `frontend/A
   2. Add `sync:types` script in `frontend/package.json` using OpenAPI schema generation and document usage in `readme.md`.
 - **Verification:** `docker compose config` succeeds + `.\scripts\verify.ps1` exits with `0`.
 
-### [ ] Task 5.3 — Contextual History Assistant (Gemini API)
+### [x] Task 5.3 — Contextual History Assistant (Gemini API)
 - **Branch:** `feat/contextual-history-assistant`
 - **Target files:** `backend/ai/router.py`, `backend/main.py`, `frontend/components/explorer/HistoryAssistant.tsx`, `frontend/components/explorer/ExpeditionInspector.tsx`
 - **Scope:**
