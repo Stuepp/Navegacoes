@@ -19,4 +19,4 @@
 - [ ] **Fase 3 (Exportação):** Exportação de rotas em GeoJSON e pacote completo da expedição (JSON/ZIP).
 
 ## Governança & Engenharia
-- [ ] **Regras para Agentes:** Definir `AGENTS.md` / `.agents/rules/` para padronizar commits, branches, validações e estilo de código.
+- [x] **Regras para Agentes:** Definidos `AGENTS.md`, `backend/AGENTS.md` e `frontend/AGENTS.md` para padronizar branches, Conventional Commits, validações, arquitetura e padrões geoespaciais/3D.
