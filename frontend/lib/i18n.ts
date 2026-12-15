@@ -33,9 +33,23 @@ export interface TranslationDict {
     clearFilters: string;
     noResults: string;
     selectHint: string;
+    showAllRoutes: string;
+    hideAllRoutes: string;
+    visibleOnMap: string;
+    toggleRouteVisibility: string;
+    stopPlaceholder: string;
+    vesselPlaceholder: string;
+    roles: {
+      Navigator: string;
+      Explorer: string;
+      Admiral: string;
+      Monarch: string;
+      Cartographer: string;
+    };
   };
   inspector: {
     close: string;
+    crewOverviewHeading: string;
     tabs: {
       overview: string;
       itinerary: string;
@@ -127,8 +141,6 @@ export interface TranslationDict {
     officialBordersDesc: string;
     indigenousAndDecentralized: string;
     indigenousAndDecentralizedDesc: string;
-    modernBordersOverlay: string;
-    modernBordersOverlayDesc: string;
     tordesillas: string;
     tordesillasDesc: string;
     windsAndCurrents: string;
@@ -138,11 +150,37 @@ export interface TranslationDict {
     periodLabel: string;
     sourcesHeading: string;
     noDescription: string;
+    sphereBadge: string;
+    sphereHint: string;
+    spheres: Record<string, { name: string; description: string }>;
+    legend: {
+      title: string;
+      activeRoutes: string;
+      departure: string;
+      waypoint: string;
+      arrival: string;
+      officialBorderLine: string;
+      indigenousLine: string;
+      decentralizedLine: string;
+      tordesillasLine: string;
+      zaragozaLine: string;
+      tradeWindsLine: string;
+      oceanCurrentsLine: string;
+      portugueseSphere: string;
+      spanishSphere: string;
+      ottomanSphere: string;
+      mingSphere: string;
+      clickOrHoverHint: string;
+    };
     territoryTypes: {
       official_border: string;
       indigenous_tribe: string;
       decentralized_nation: string;
     };
+    centerView: string;
+    voyagePrefix: string;
+    defaultWaypointDesc: string;
+    closePopup: string;
   };
 }
 
@@ -178,9 +216,23 @@ export const translations: Record<Locale, TranslationDict> = {
       clearFilters: "Limpar filtros",
       noResults: "Nenhuma expedição encontrada com os filtros atuais.",
       selectHint: "Selecione uma expedição no painel ou clique em uma rota no mapa.",
+      showAllRoutes: "Todas no mapa",
+      hideAllRoutes: "Ocultar todas",
+      visibleOnMap: "no mapa",
+      toggleRouteVisibility: "Alternar visibilidade da rota no mapa",
+      stopPlaceholder: "Porto / Escala",
+      vesselPlaceholder: "Navio / Frota",
+      roles: {
+        Navigator: "Navegador",
+        Explorer: "Explorador",
+        Admiral: "Almirante",
+        Monarch: "Monarca",
+        Cartographer: "Cartógrafo",
+      },
     },
     inspector: {
       close: "Fechar inspetor",
+      crewOverviewHeading: "Personagens da Expedição",
       tabs: {
         overview: "Visão Geral",
         itinerary: "Itinerário",
@@ -272,22 +324,63 @@ export const translations: Record<Locale, TranslationDict> = {
       officialBordersDesc: "Coroas, impérios e reinos reconhecidos no período",
       indigenousAndDecentralized: "Tribos & Nações Descentralizadas",
       indigenousAndDecentralizedDesc: "Territórios indígenas, confederações e povos locais",
-      modernBordersOverlay: "Fronteiras Atuais (Sobreposição)",
-      modernBordersOverlayDesc: "Linhas políticas modernas para comparação",
       tordesillas: "Tratado de Tordesilhas (1494)",
       tordesillasDesc: "Meridiano 46°30'W & Saragoça (1529)",
       windsAndCurrents: "Ventos Alísios & Volta do Mar",
       windsAndCurrentsDesc: "Correntes e ventos do Atlântico",
-      empires: "Zonas de Influência (séc. XV–XVI)",
-      empiresDesc: "Camada estática de esferas de influência",
+      empires: "Esferas de Influência (séc. XV–XVI)",
+      empiresDesc: "Áreas de influência marítima e territorial",
       periodLabel: "Período",
       sourcesHeading: "Referências & Fontes",
       noDescription: "Território histórico documentado no período selecionado.",
+      sphereBadge: "Esfera de Influência",
+      sphereHint: "Passe o mouse ou clique para ver detalhes",
+      spheres: {
+        "portuguese-empire": {
+          name: "Império Português (c. 1500–1550)",
+          description: "Rede de feitorias, portos atlânticos, costa do Brasil, África Oriental e Índia sob domínio ou influência comercial da Coroa Portuguesa.",
+        },
+        "spanish-empire": {
+          name: "Império Espanhol (c. 1500–1550)",
+          description: "Esfera de expansão castelhana na Península Ibérica, Caribe, Mesoamérica e costa andina após as viagens colombianas.",
+        },
+        "ottoman-empire": {
+          name: "Império Otomano (séc. XVI)",
+          description: "Potência imperial no Mediterrâneo Oriental, Anatólia e Levante que controlava rotas terrestres rumo ao Oriente.",
+        },
+        "ming-dynasty": {
+          name: "Dinastia Ming (séc. XV–XVI)",
+          description: "Império chinês com forte presença marítima e comercial no Mar da China e no Oceano Índico.",
+        },
+      },
+      legend: {
+        title: "Legenda do Mapa",
+        activeRoutes: "Rotas Ativas",
+        departure: "Partida",
+        waypoint: "Escala",
+        arrival: "Chegada",
+        officialBorderLine: "Fronteiras Oficiais (linha contínua)",
+        indigenousLine: "Tribos Indígenas (tracejado)",
+        decentralizedLine: "Nações Descentralizadas (pontilhado)",
+        tordesillasLine: "Tratado de Tordesilhas (1494 · 46°30'W)",
+        zaragozaLine: "Tratado de Saragoça (1529 · 144°36'E)",
+        tradeWindsLine: "Ventos Alísios / Oeste",
+        oceanCurrentsLine: "Correntes / Volta do Mar",
+        portugueseSphere: "Império Português",
+        spanishSphere: "Império Espanhol",
+        ottomanSphere: "Império Otomano",
+        mingSphere: "Dinastia Ming",
+        clickOrHoverHint: "Clique ou passe o mouse nas áreas para detalhes",
+      },
       territoryTypes: {
         official_border: "Fronteira Oficial",
         indigenous_tribe: "Território Indígena / Tribal",
         decentralized_nation: "Nação Descentralizada",
       },
+      centerView: "Centralizar",
+      voyagePrefix: "Viagem:",
+      defaultWaypointDesc: "Escala histórica ao longo da rota de navegação.",
+      closePopup: "Fechar",
     },
   },
   en: {
@@ -321,9 +414,23 @@ export const translations: Record<Locale, TranslationDict> = {
       clearFilters: "Clear filters",
       noResults: "No expeditions match the current filters.",
       selectHint: "Select an expedition from the list or click a route on the map.",
+      showAllRoutes: "All on map",
+      hideAllRoutes: "Hide all",
+      visibleOnMap: "on map",
+      toggleRouteVisibility: "Toggle route visibility on map",
+      stopPlaceholder: "Port / Waypoint",
+      vesselPlaceholder: "Vessel / Fleet",
+      roles: {
+        Navigator: "Navigator",
+        Explorer: "Explorer",
+        Admiral: "Admiral",
+        Monarch: "Monarch",
+        Cartographer: "Cartographer",
+      },
     },
     inspector: {
       close: "Close inspector",
+      crewOverviewHeading: "Expedition Characters",
       tabs: {
         overview: "Overview",
         itinerary: "Itinerary",
@@ -415,22 +522,63 @@ export const translations: Record<Locale, TranslationDict> = {
       officialBordersDesc: "Crowns, empires, and recognized kingdoms of the period",
       indigenousAndDecentralized: "Tribes & Decentralized Nations",
       indigenousAndDecentralizedDesc: "Indigenous territories, confederacies, and local peoples",
-      modernBordersOverlay: "Modern Borders (Overlay)",
-      modernBordersOverlayDesc: "Current political borders for comparison",
       tordesillas: "Treaty of Tordesillas (1494)",
       tordesillasDesc: "46°30'W Meridian & Zaragoza (1529)",
       windsAndCurrents: "Trade Winds & Volta do Mar",
       windsAndCurrentsDesc: "Atlantic ocean currents and wind belts",
       empires: "Spheres of Influence (15th–16th c.)",
-      empiresDesc: "Static imperial spheres overlay",
+      empiresDesc: "Maritime and territorial spheres of influence",
       periodLabel: "Period",
       sourcesHeading: "References & Sources",
       noDescription: "Historical territory documented in the selected period.",
+      sphereBadge: "Sphere of Influence",
+      sphereHint: "Hover or click for details",
+      spheres: {
+        "portuguese-empire": {
+          name: "Portuguese Empire (c. 1500–1550)",
+          description: "Network of trading posts, Atlantic ports, coastal Brazil, East Africa, and India under Portuguese Crown control or commercial influence.",
+        },
+        "spanish-empire": {
+          name: "Spanish Empire (c. 1500–1550)",
+          description: "Castilian sphere of expansion across Iberia, the Caribbean, Mesoamerica, and the Andean coast following Columbus's voyages.",
+        },
+        "ottoman-empire": {
+          name: "Ottoman Empire (16th c.)",
+          description: "Eastern Mediterranean, Anatolian, and Levantine imperial power controlling overland trade routes to Asia.",
+        },
+        "ming-dynasty": {
+          name: "Ming Dynasty (15th–16th c.)",
+          description: "Chinese empire with major maritime and commercial reach across the South China Sea and Indian Ocean.",
+        },
+      },
+      legend: {
+        title: "Map Legend",
+        activeRoutes: "Active Routes",
+        departure: "Departure",
+        waypoint: "Waypoint",
+        arrival: "Arrival",
+        officialBorderLine: "Official Borders (solid line)",
+        indigenousLine: "Indigenous Tribes (dashed)",
+        decentralizedLine: "Decentralized Nations (dotted)",
+        tordesillasLine: "Treaty of Tordesillas (1494 · 46°30'W)",
+        zaragozaLine: "Treaty of Zaragoza (1529 · 144°36'E)",
+        tradeWindsLine: "Trade Winds / Westerlies",
+        oceanCurrentsLine: "Ocean Currents / Volta do Mar",
+        portugueseSphere: "Portuguese Empire",
+        spanishSphere: "Spanish Empire",
+        ottomanSphere: "Ottoman Empire",
+        mingSphere: "Ming Dynasty",
+        clickOrHoverHint: "Click or hover areas for details",
+      },
       territoryTypes: {
         official_border: "Official Border",
         indigenous_tribe: "Indigenous / Tribal Territory",
         decentralized_nation: "Decentralized Nation",
       },
+      centerView: "Center",
+      voyagePrefix: "Voyage:",
+      defaultWaypointDesc: "Historical waypoint along the navigation route.",
+      closePopup: "Close",
     },
   },
   es: {
@@ -464,9 +612,23 @@ export const translations: Record<Locale, TranslationDict> = {
       clearFilters: "Limpiar filtros",
       noResults: "Ninguna expedición coincide con los filtros actuales.",
       selectHint: "Seleccione una expedición en la lista o haga clic en una ruta del mapa.",
+      showAllRoutes: "Todas en el mapa",
+      hideAllRoutes: "Ocultar todas",
+      visibleOnMap: "en el mapa",
+      toggleRouteVisibility: "Alternar visibilidad de ruta en el mapa",
+      stopPlaceholder: "Puerto / Escala",
+      vesselPlaceholder: "Barco / Flota",
+      roles: {
+        Navigator: "Navegante",
+        Explorer: "Explorador",
+        Admiral: "Almirante",
+        Monarch: "Monarca",
+        Cartographer: "Cartógrafo",
+      },
     },
     inspector: {
       close: "Cerrar inspector",
+      crewOverviewHeading: "Personajes de la Expedición",
       tabs: {
         overview: "Resumen",
         itinerary: "Itinerario",
@@ -558,22 +720,63 @@ export const translations: Record<Locale, TranslationDict> = {
       officialBordersDesc: "Coronas, imperios y reinos reconocidos del período",
       indigenousAndDecentralized: "Tribus y Naciones Descentralizadas",
       indigenousAndDecentralizedDesc: "Territorios indígenas, confederaciones y pueblos locales",
-      modernBordersOverlay: "Fronteras Actuales (Superposición)",
-      modernBordersOverlayDesc: "Límites políticos modernos para comparación",
       tordesillas: "Tratado de Tordesillas (1494)",
       tordesillasDesc: "Meridiano 46°30'O y Zaragoza (1529)",
       windsAndCurrents: "Vientos Alisios y Volta do Mar",
       windsAndCurrentsDesc: "Corrientes y vientos del Atlántico",
-      empires: "Zonas de Influencia (siglos XV–XVI)",
-      empiresDesc: "Capa estática de esferas de influencia",
+      empires: "Esferas de Influencia (siglos XV–XVI)",
+      empiresDesc: "Áreas de influencia marítima y territorial",
       periodLabel: "Período",
       sourcesHeading: "Referencias y Fuentes",
       noDescription: "Territorio histórico documentado en el período seleccionado.",
+      sphereBadge: "Esfera de Influencia",
+      sphereHint: "Pase el cursor o haga clic para ver detalles",
+      spheres: {
+        "portuguese-empire": {
+          name: "Imperio Portugués (c. 1500–1550)",
+          description: "Red de factorías, puertos atlánticos, costa de Brasil, África Oriental e India bajo dominio o influencia comercial de la Corona Portuguesa.",
+        },
+        "spanish-empire": {
+          name: "Imperio Español (c. 1500–1550)",
+          description: "Esfera de expansión castellana en la Península Ibérica, Caribe, Mesoamérica y costa andina tras los viajes colombinos.",
+        },
+        "ottoman-empire": {
+          name: "Imperio Otomano (siglo XVI)",
+          description: "Potencia imperial en el Mediterráneo Oriental, Anatolia y Levante que controlaba rutas terrestres hacia Oriente.",
+        },
+        "ming-dynasty": {
+          name: "Dinastía Ming (siglos XV–XVI)",
+          description: "Imperio chino con fuerte presencia marítima y comercial en el Mar de China Meridional y el Océano Índico.",
+        },
+      },
+      legend: {
+        title: "Leyenda del Mapa",
+        activeRoutes: "Rutas Activas",
+        departure: "Salida",
+        waypoint: "Escala",
+        arrival: "Llegada",
+        officialBorderLine: "Fronteras Oficiales (línea continua)",
+        indigenousLine: "Tribus Indígenas (discontinua)",
+        decentralizedLine: "Naciones Descentralizadas (punteada)",
+        tordesillasLine: "Tratado de Tordesillas (1494 · 46°30'O)",
+        zaragozaLine: "Tratado de Zaragoza (1529 · 144°36'E)",
+        tradeWindsLine: "Vientos Alisios / Oeste",
+        oceanCurrentsLine: "Corrientes / Volta do Mar",
+        portugueseSphere: "Imperio Portugués",
+        spanishSphere: "Imperio Español",
+        ottomanSphere: "Imperio Otomano",
+        mingSphere: "Dinastía Ming",
+        clickOrHoverHint: "Haga clic o pase el cursor sobre las áreas",
+      },
       territoryTypes: {
         official_border: "Frontera Oficial",
         indigenous_tribe: "Territorio Indígena / Tribal",
         decentralized_nation: "Nación Descentralizada",
       },
+      centerView: "Centrar",
+      voyagePrefix: "Viaje:",
+      defaultWaypointDesc: "Escala histórica a lo largo de la ruta de navegación.",
+      closePopup: "Cerrar",
     },
   },
 };

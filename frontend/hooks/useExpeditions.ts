@@ -25,10 +25,10 @@ export function useExpeditions() {
   >("idle");
   const [activeFilters, setActiveFilters] =
     useState<FilterState>(EMPTY_FILTERS);
-  const [yearRange, setYearRange] = useState<{ min: number; max: number }>({
-    min: 1490,
-    max: 1550,
-  });
+  const [customYearRange, setCustomYearRange] = useState<{
+    min: number;
+    max: number;
+  } | null>(null);
 
   useEffect(() => {
     try {
@@ -72,6 +72,27 @@ export function useExpeditions() {
   const yearBounds = useMemo(
     () => getDynamicYearBounds(expeditions),
     [expeditions]
+  );
+
+  const yearRange = useMemo(() => {
+    if (!customYearRange) return yearBounds;
+    const min = Math.max(yearBounds.min, Math.min(customYearRange.min, yearBounds.max));
+    const max = Math.min(yearBounds.max, Math.max(customYearRange.max, min));
+    return { min, max };
+  }, [customYearRange, yearBounds]);
+
+  const setYearRange = useCallback(
+    (next: { min: number; max: number }) => {
+      if (next.min <= yearBounds.min && next.max >= yearBounds.max) {
+        setCustomYearRange(null);
+      } else {
+        setCustomYearRange({
+          min: Math.max(yearBounds.min, Math.min(next.min, next.max)),
+          max: Math.min(yearBounds.max, Math.max(next.max, next.min)),
+        });
+      }
+    },
+    [yearBounds]
   );
 
   const filteredExpeditions = useMemo(() => {
@@ -141,7 +162,7 @@ export function useExpeditions() {
 
   const clearFilters = useCallback(() => {
     setActiveFilters(EMPTY_FILTERS);
-    setYearRange({ min: 1490, max: 1550 });
+    setCustomYearRange(null);
   }, []);
 
   return {

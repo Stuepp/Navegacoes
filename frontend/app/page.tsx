@@ -65,6 +65,9 @@ export default function Home() {
   const [selectedExpeditionId, setSelectedExpeditionId] = useState<
     number | null
   >(null);
+  const [visibleExpeditionIds, setVisibleExpeditionIds] = useState<
+    number[] | null
+  >(null);
   const [focusRequestKey, setFocusRequestKey] = useState(0);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("overview");
   const [highlightedStopId, setHighlightedStopId] = useState<number | null>(
@@ -72,6 +75,7 @@ export default function Home() {
   );
   const [projection, setProjection] = useState<"globe" | "mercator">("globe");
   const [classroomMode, setClassroomMode] = useState(false);
+  const [classroomFocusedStop, setClassroomFocusedStop] = useState<Stop | null>(null);
   const [flyToTarget, setFlyToTarget] = useState<{
     longitude: number;
     latitude: number;
@@ -194,7 +198,8 @@ export default function Home() {
     }
 
     let rafId = 0;
-    const BASE_DURATION_MS = 18000;
+    // 70% of previous 18,000ms base speed so 1x playback is calmer and easier to follow
+    const BASE_DURATION_MS = Math.round(18000 / 0.7);
 
     const tick = (now: number) => {
       if (lastFrameTimeRef.current === null) {
@@ -222,8 +227,33 @@ export default function Home() {
     };
   }, [isPlaying, playbackSpeed, playbackCoords.length]);
 
+  const mapExpeditions = useMemo(() => {
+    if (visibleExpeditionIds === null) return filteredExpeditions;
+    const allowed = new Set(visibleExpeditionIds);
+    if (compareOpen) {
+      if (compareIds[0] !== null) allowed.add(compareIds[0]);
+      if (compareIds[1] !== null) allowed.add(compareIds[1]);
+    }
+    return filteredExpeditions.filter((exp) => allowed.has(exp.id));
+  }, [filteredExpeditions, visibleExpeditionIds, compareOpen, compareIds]);
+
+  const handleToggleExpeditionVisibility = (id: number) => {
+    setVisibleExpeditionIds((prev) => {
+      if (prev === null) {
+        return filteredExpeditions.map((e) => e.id).filter((eid) => eid !== id);
+      }
+      return prev.includes(id)
+        ? prev.filter((eid) => eid !== id)
+        : [...prev, id];
+    });
+  };
+
   const handleSelectExpedition = (id: number) => {
     setSelectedExpeditionId(id);
+    setVisibleExpeditionIds((prev) => {
+      if (prev === null || prev.includes(id)) return prev;
+      return [...prev, id];
+    });
     setInspectorTab("overview");
     setHighlightedStopId(null);
     setFocusRequestKey((k) => k + 1);
@@ -258,7 +288,7 @@ export default function Home() {
       <div className="absolute inset-0">
         <ExpeditionMap
           filters={activeFilters}
-          expeditions={filteredExpeditions}
+          expeditions={mapExpeditions}
           selectedExpeditionId={selectedExpeditionId}
           focusRequestKey={focusRequestKey}
           onSelectExpedition={handleSelectExpedition}
@@ -273,6 +303,7 @@ export default function Home() {
           locale={locale}
           territories={territories}
           activeYear={activeYear}
+          classroomFocusedStop={classroomMode ? classroomFocusedStop : null}
         />
       </div>
 
@@ -293,7 +324,12 @@ export default function Home() {
           setProjection((p) => (p === "globe" ? "mercator" : "globe"))
         }
         classroomMode={classroomMode}
-        onToggleClassroomMode={() => setClassroomMode((prev) => !prev)}
+        onToggleClassroomMode={() =>
+          setClassroomMode((prev) => {
+            if (prev) setClassroomFocusedStop(null);
+            return !prev;
+          })
+        }
         compareMode={compareOpen}
         onToggleCompare={() => {
           setCompareOpen((prev) => {
@@ -326,6 +362,10 @@ export default function Home() {
             yearRange={yearRange}
             onYearRangeChange={(min, max) => setYearRange({ min, max })}
             onClearFilters={clearFilters}
+            visibleExpeditionIds={visibleExpeditionIds}
+            onToggleExpeditionVisibility={handleToggleExpeditionVisibility}
+            onShowAllRoutes={() => setVisibleExpeditionIds(null)}
+            onHideAllRoutes={() => setVisibleExpeditionIds([])}
           />
 
           {/* Right Slide-Over Expedition Inspector */}
@@ -409,18 +449,23 @@ export default function Home() {
       {classroomMode && (
         <PresentationOverlay
           t={t}
+          locale={locale}
           expeditions={filteredExpeditions}
           selectedExpedition={selectedExpedition}
           onSelectExpedition={handleSelectExpedition}
-          onFlyToStop={(stop) =>
+          onFlyToStop={(stop) => {
+            setClassroomFocusedStop(stop);
             setFlyToTarget({
               longitude: stop.longitude,
               latitude: stop.latitude,
               zoom: 4.5,
               key: Date.now(),
-            })
-          }
-          onExitClassroomMode={() => setClassroomMode(false)}
+            });
+          }}
+          onExitClassroomMode={() => {
+            setClassroomMode(false);
+            setClassroomFocusedStop(null);
+          }}
         />
       )}
     </main>
