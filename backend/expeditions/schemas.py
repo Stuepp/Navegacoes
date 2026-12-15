@@ -4,6 +4,7 @@ from vessels.schemas import Vessel
 from characters.schemas import Character
 from patrons.schemas import Patron
 from pydantic import BaseModel, field_validator
+from common.schemas import ReferenceItem
 
 class BibliographyLink(BaseModel):
   title: str
@@ -32,6 +33,7 @@ class ExpeditionBase(BaseModel):
   patron_id: int | None = None
   source_locale: str | None = "pt-BR"
   translations: dict[str, dict[str, str]] | None = None
+  references: list[ReferenceItem] | None = None
 
   @field_validator("route_geometry")
   @classmethod

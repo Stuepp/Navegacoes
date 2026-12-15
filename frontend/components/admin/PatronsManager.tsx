@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Patron, PatronCreate } from '@/types/api';
+import { Patron, PatronCreate, ReferenceItem } from '@/types/api';
 import { resolveMediaUrl } from '@/services/api';
 import ImageUploader from '@/components/admin/ImageUploader';
 import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
 import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import ReferencesEditor, { sanitizeReferences } from '@/components/admin/ReferencesEditor';
 import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 
 const PATRON_TRANSLATABLE_FIELDS = ['name', 'title', 'kingdom_or_institution', 'description'] as const;
@@ -29,6 +30,7 @@ export default function PatronsManager({
   const [search, setSearch] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [sharedData, setSharedData] = useState({ era: '', image_url: '' });
+  const [references, setReferences] = useState<ReferenceItem[]>([]);
 
   const langTabs = useUnifiedLanguageTabs({
     fields: PATRON_TRANSLATABLE_FIELDS,
@@ -39,6 +41,7 @@ export default function PatronsManager({
     setEditingPatron(null);
     setFormError(null);
     setSharedData({ era: '', image_url: '' });
+    setReferences([]);
     langTabs.resetFromEntity(null, 'pt-BR');
     setIsModalOpen(true);
   };
@@ -50,6 +53,7 @@ export default function PatronsManager({
       era: p.era ?? '',
       image_url: p.image_url ?? '',
     });
+    setReferences(p.references ?? []);
     langTabs.resetFromEntity(p, 'pt-BR');
     setIsModalOpen(true);
   };
@@ -65,6 +69,7 @@ export default function PatronsManager({
       image_url: sharedData.image_url || null,
       source_locale: ml.source_locale,
       translations: ml.translations,
+      references: sanitizeReferences(references),
     };
     if (editingPatron) {
       await onUpdatePatron(editingPatron.id, payload);
@@ -295,6 +300,11 @@ export default function PatronsManager({
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 resize-none"
                 />
               </div>
+
+              <ReferencesEditor
+                references={references}
+                onChange={setReferences}
+              />
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
                 <button

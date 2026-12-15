@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Character, CharacterCreate, Patron } from '@/types/api';
+import { Character, CharacterCreate, Patron, ReferenceItem } from '@/types/api';
 import { resolveMediaUrl } from '@/services/api';
 import ImageUploader from '@/components/admin/ImageUploader';
 import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
 import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import ReferencesEditor, { sanitizeReferences } from '@/components/admin/ReferencesEditor';
 import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 
 const CHAR_TRANSLATABLE_FIELDS = ['name', 'char_class', 'patron', 'description'] as const;
@@ -42,6 +43,7 @@ export default function CharactersManager({
     patron_id: null as number | null,
     image_url: '',
   });
+  const [references, setReferences] = useState<ReferenceItem[]>([]);
 
   const handleOpenAdd = () => {
     setEditingCharacter(null);
@@ -52,6 +54,7 @@ export default function CharactersManager({
       patron_id: null,
       image_url: '',
     });
+    setReferences([]);
     langTabs.resetFromEntity(null, 'pt-BR');
     setIsModalOpen(true);
   };
@@ -65,6 +68,7 @@ export default function CharactersManager({
       patron_id: c.patron_id ?? c.patron_entity?.id ?? null,
       image_url: c.image_url ?? '',
     });
+    setReferences(c.references ?? []);
     langTabs.resetFromEntity(c, 'pt-BR');
     setIsModalOpen(true);
   };
@@ -82,6 +86,7 @@ export default function CharactersManager({
       image_url: sharedData.image_url,
       source_locale: ml.source_locale,
       translations: ml.translations,
+      references: sanitizeReferences(references),
     };
 
     if (editingCharacter) {
@@ -358,6 +363,11 @@ export default function CharactersManager({
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
+
+              <ReferencesEditor
+                references={references}
+                onChange={setReferences}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button

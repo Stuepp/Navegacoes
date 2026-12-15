@@ -1,5 +1,6 @@
 import math
 from pydantic import BaseModel, field_validator
+from common.schemas import ReferenceItem
 
 
 class StopBase(BaseModel):
@@ -12,6 +13,7 @@ class StopBase(BaseModel):
   image_url: str | None = None
   source_locale: str | None = "pt-BR"
   translations: dict[str, dict[str, str]] | None = None
+  references: list[ReferenceItem] | None = None
 
   @field_validator("latitude")
   @classmethod

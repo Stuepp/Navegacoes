@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from common.schemas import ReferenceItem
 
 class VesselClassBase(BaseModel):
     name: str
@@ -7,6 +8,7 @@ class VesselClassBase(BaseModel):
     model_3d: str
     source_locale: str | None = "pt-BR"
     translations: dict[str, dict[str, str]] | None = None
+    references: list[ReferenceItem] | None = None
 
 class VesselClassCreate(VesselClassBase):
     pass
@@ -20,6 +22,7 @@ class VesselClass(VesselClassBase):
 class VesselBase(BaseModel):
     name: str
     vessel_class_id: int
+    references: list[ReferenceItem] | None = None
 
 class VesselCreate(VesselBase):
     pass

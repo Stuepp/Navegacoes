@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
 import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import ReferencesEditor, { sanitizeReferences } from '@/components/admin/ReferencesEditor';
 import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 
 const EXPEDITION_TRANSLATABLE_FIELDS = [
@@ -21,6 +22,7 @@ import {
   Expedition,
   ExpeditionCreate,
   Patron,
+  ReferenceItem,
   Stop,
   Vessel,
   Character,
@@ -101,6 +103,7 @@ export default function ExpeditionsManager({
     bibliography_links: [],
     patron_id: null,
   });
+  const [references, setReferences] = useState<ReferenceItem[]>([]);
 
   // Intermediate stops selected for this expedition
   const [intermediateStopIds, setIntermediateStopIds] = useState<number[]>([]);
@@ -124,6 +127,7 @@ export default function ExpeditionsManager({
       bibliography_links: [],
       patron_id: null,
     });
+    setReferences([]);
     langTabs.resetFromEntity(null, 'pt-BR');
     setIntermediateStopIds([]);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
@@ -142,6 +146,15 @@ export default function ExpeditionsManager({
       bibliography_links: exp.bibliography_links ?? [],
       patron_id: exp.patron_id ?? exp.patron?.id ?? null,
     });
+    const initialRefs: ReferenceItem[] =
+      exp.references && exp.references.length > 0
+        ? exp.references
+        : (exp.bibliography_links ?? []).map((link) => ({
+            type: 'article' as const,
+            url: link.url,
+            title: link.title,
+          }));
+    setReferences(initialRefs);
     langTabs.resetFromEntity(exp, 'pt-BR');
     // Extract stops that are neither start nor end
     const betweenStops = (exp.stops || [])
@@ -190,6 +203,7 @@ export default function ExpeditionsManager({
       primary_source_ref: ml.primary_source_ref || null,
       indigenous_local_perspective: ml.indigenous_local_perspective || null,
       bibliography_links: cleanedLinks,
+      references: sanitizeReferences(references),
       route_geometry: routeGeometry,
       intermediate_stop_ids: intermediateStopIds,
       source_locale: ml.source_locale,
@@ -886,67 +900,11 @@ export default function ExpeditionsManager({
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-gray-300">
-                      Bibliography Links
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData({
-                          ...formData,
-                          bibliography_links: [
-                            ...(formData.bibliography_links || []),
-                            { title: '', url: '' },
-                          ],
-                        })
-                      }
-                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs text-amber-300 transition cursor-pointer"
-                    >
-                      + Add Link
-                    </button>
-                  </div>
-                  {(formData.bibliography_links || []).map((link, idx) => (
-                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
-                      <input
-                        type="text"
-                        placeholder="Title"
-                        value={link.title}
-                        onChange={(e) => {
-                          const next = [...(formData.bibliography_links || [])];
-                          next[idx] = { ...next[idx], title: e.target.value };
-                          setFormData({ ...formData, bibliography_links: next });
-                        }}
-                        className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                      />
-                      <input
-                        type="url"
-                        placeholder="https://..."
-                        value={link.url}
-                        onChange={(e) => {
-                          const next = [...(formData.bibliography_links || [])];
-                          next[idx] = { ...next[idx], url: e.target.value };
-                          setFormData({ ...formData, bibliography_links: next });
-                        }}
-                        className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const next = (formData.bibliography_links || []).filter(
-                            (_, i) => i !== idx
-                          );
-                          setFormData({ ...formData, bibliography_links: next });
-                        }}
-                        className="px-2 py-1 rounded bg-red-900/40 hover:bg-red-800 text-red-300 text-xs font-bold transition"
-                        title="Remove link"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                <ReferencesEditor
+                  references={references}
+                  onChange={setReferences}
+                  title="Referências & Fontes"
+                />
               </div>
 
               {/* Oceanic Route Track & Visual Steering Canvas */}

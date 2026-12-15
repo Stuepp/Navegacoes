@@ -1,7 +1,8 @@
 "use client";
 
-import type { Expedition } from "@/types/api";
+import type { Character, Expedition, Patron } from "@/types/api";
 import type { TranslationDict } from "@/lib/i18n";
+import type { DetailEntity } from "@/components/explorer/EntityDetailModal";
 
 export interface CrossLinkQuery {
   kind: "character" | "port" | "patron";
@@ -13,6 +14,7 @@ interface CrossLinkDrawerProps {
   query: CrossLinkQuery | null;
   expeditions: Expedition[];
   onSelectExpedition: (id: number) => void;
+  onOpenDetail?: (detail: DetailEntity) => void;
   onClose: () => void;
 }
 
@@ -45,11 +47,46 @@ export default function CrossLinkDrawer({
   query,
   expeditions,
   onSelectExpedition,
+  onOpenDetail,
   onClose,
 }: CrossLinkDrawerProps) {
   if (!query) return null;
 
   const matches = filterExpeditionsByCrossLink(expeditions, query);
+  const needle = query.label.trim().toLowerCase();
+
+  let resolvedDetail: DetailEntity | null = null;
+  if (query.kind === "character") {
+    for (const exp of expeditions) {
+      const link = (exp.character_links ?? []).find(
+        (l) => l.character.name.trim().toLowerCase() === needle
+      );
+      if (link) {
+        resolvedDetail = {
+          kind: "character",
+          entity: link.character as Character,
+          role: link.role,
+        };
+        break;
+      }
+    }
+  } else if (query.kind === "patron") {
+    for (const exp of expeditions) {
+      if (exp.patron && exp.patron.name.trim().toLowerCase() === needle) {
+        resolvedDetail = { kind: "patron", entity: exp.patron as Patron };
+        break;
+      }
+      const link = (exp.character_links ?? []).find(
+        (l) =>
+          l.character.patron_entity &&
+          l.character.patron_entity.name.trim().toLowerCase() === needle
+      );
+      if (link?.character.patron_entity) {
+        resolvedDetail = { kind: "patron", entity: link.character.patron_entity };
+        break;
+      }
+    }
+  }
   const kindLabel =
     query.kind === "character"
       ? t.crossLink.character
@@ -74,14 +111,28 @@ export default function CrossLinkDrawer({
               {query.label}
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.common.close}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition cursor-pointer"
-          >
-            ✕
-          </button>
+          <div className="flex items-center gap-2">
+            {resolvedDetail && onOpenDetail && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenDetail(resolvedDetail!);
+                  onClose();
+                }}
+                className="rounded-lg bg-amber-600/20 border border-amber-500/40 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-600/30 transition cursor-pointer"
+              >
+                Ver ficha completa →
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.common.close}
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <div className="max-h-[60dvh] overflow-y-auto atlas-scrollbar p-4 space-y-2.5">

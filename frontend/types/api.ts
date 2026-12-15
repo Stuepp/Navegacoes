@@ -1,5 +1,14 @@
 export type EntityTranslations = Record<string, Record<string, string>>;
 
+export type ReferenceType = "book" | "article" | "wikipedia" | "youtube";
+
+export interface ReferenceItem {
+  url: string;
+  type: ReferenceType;
+  title?: string | null;
+  quote?: string | null;
+}
+
 export interface Stop {
   id: number;
   data: string; // e.g. "1498-05-20"
@@ -11,6 +20,7 @@ export interface Stop {
   image_url?: string;
   source_locale?: string | null;
   translations?: EntityTranslations | null;
+  references?: ReferenceItem[] | null;
 }
 
 export type StopCreate = Omit<Stop, 'id'>;
@@ -25,6 +35,7 @@ export interface Patron {
   image_url?: string | null;
   source_locale?: string | null;
   translations?: EntityTranslations | null;
+  references?: ReferenceItem[] | null;
 }
 
 export type PatronCreate = Omit<Patron, 'id'>;
@@ -42,6 +53,7 @@ export interface Character {
   image_url?: string | null;
   source_locale?: string | null;
   translations?: EntityTranslations | null;
+  references?: ReferenceItem[] | null;
 }
 
 export type CharacterCreate = Omit<Character, 'id'>;
@@ -54,6 +66,7 @@ export interface VesselClass {
   model_3d: string;
   source_locale?: string | null;
   translations?: EntityTranslations | null;
+  references?: ReferenceItem[] | null;
 }
 
 export type VesselClassCreate = Omit<VesselClass, 'id'>;
@@ -63,6 +76,7 @@ export interface Vessel {
   name: string;
   vessel_class_id: number;
   vessel_class?: VesselClass;
+  references?: ReferenceItem[] | null;
 }
 
 export type VesselCreate = Omit<Vessel, 'id' | 'vessel_class'>;
@@ -101,6 +115,7 @@ export interface Expedition {
   patron?: Patron | null;
   source_locale?: string | null;
   translations?: EntityTranslations | null;
+  references?: ReferenceItem[] | null;
   quiz?: QuizQuestion[] | null;
   start?: Stop;
   end?: Stop;
@@ -125,4 +140,5 @@ export interface ExpeditionCreate {
   patron_id?: number | null;
   source_locale?: string | null;
   translations?: EntityTranslations | null;
+  references?: ReferenceItem[] | null;
 }

@@ -4,10 +4,11 @@ import React, { useState, useRef } from 'react';
 import '@/lib/maplibre';
 import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Stop, StopCreate } from '@/types/api';
+import { Stop, StopCreate, ReferenceItem } from '@/types/api';
 import ImageUploader from '@/components/admin/ImageUploader';
 import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
 import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import ReferencesEditor, { sanitizeReferences } from '@/components/admin/ReferencesEditor';
 import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 
 const STOP_TRANSLATABLE_FIELDS = ['location', 'description', 'indigenous_local_perspective'] as const;
@@ -49,6 +50,7 @@ export default function StopsManager({
     longitude: -9.1393,
     image_url: '',
   });
+  const [references, setReferences] = useState<ReferenceItem[]>([]);
 
   // Geocoding Search State
   const [geoQuery, setGeoQuery] = useState('');
@@ -66,6 +68,7 @@ export default function StopsManager({
       longitude: -9.1393,
       image_url: '',
     });
+    setReferences([]);
     langTabs.resetFromEntity(null, 'pt-BR');
     setGeoQuery('');
     setGeoSuggestions([]);
@@ -81,6 +84,7 @@ export default function StopsManager({
       longitude: stop.longitude ?? -9.1393,
       image_url: stop.image_url ?? '',
     });
+    setReferences(stop.references ?? []);
     langTabs.resetFromEntity(stop, 'pt-BR');
     setGeoQuery(stop.location);
     setGeoSuggestions([]);
@@ -156,6 +160,7 @@ export default function StopsManager({
       image_url: sharedData.image_url || undefined,
       source_locale: ml.source_locale,
       translations: ml.translations,
+      references: sanitizeReferences(references),
     };
 
     if (editingStop) {
@@ -492,6 +497,11 @@ export default function StopsManager({
                 label="Waypoint / Port Image"
                 value={sharedData.image_url}
                 onChange={(url) => setSharedData({ ...sharedData, image_url: url })}
+              />
+
+              <ReferencesEditor
+                references={references}
+                onChange={setReferences}
               />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
