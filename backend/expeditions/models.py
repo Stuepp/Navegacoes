@@ -1,5 +1,5 @@
 from db import Base
-from sqlalchemy import Integer, Column, String, Text, ForeignKey, Table, JSON
+from sqlalchemy import Integer, Column, String, Text, ForeignKey, Table, JSON, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 expedition_stops_association = Table(
@@ -23,6 +23,19 @@ class ExpeditionCharacter(Base):
   role = Column(String)
   
   character = relationship("Character")
+
+
+class ExpeditionStopMedia(Base):
+  __tablename__ = "ExpeditionStopMedia"
+  __table_args__ = (
+    UniqueConstraint("expedition_id", "stop_id", name="uq_expedition_stop_media"),
+  )
+
+  id = Column(Integer, primary_key=True, index=True)
+  expedition_id = Column(Integer, ForeignKey("Expeditions.id", ondelete="CASCADE"), nullable=False, index=True)
+  stop_id = Column(Integer, ForeignKey("Stops.id", ondelete="CASCADE"), nullable=False, index=True)
+  outbound_image_url = Column(String, nullable=True)
+  return_image_url = Column(String, nullable=True)
   
 class Expedition(Base):
   __tablename__ = "Expeditions"
@@ -50,3 +63,4 @@ class Expedition(Base):
   vessels = relationship("Vessel", secondary=expedition_vessels_association)
   character_links = relationship("ExpeditionCharacter")
   patron = relationship("Patron")
+  stop_media = relationship("ExpeditionStopMedia", cascade="all, delete-orphan")

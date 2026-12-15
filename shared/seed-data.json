@@ -1038,6 +1038,18 @@
       ],
       "intermediate_stop_ids": [2, 3, 4, 5, 6, 7, 8, 9, 10],
       "stop_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "stop_media": [
+        {
+          "stop_id": 1,
+          "outbound_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Partida_de_Vasco_da_Gama_para_a_%C3%8Dndia_em_1497_-_Roque_Gameiro.jpg/640px-Partida_de_Vasco_da_Gama_para_a_%C3%8Dndia_em_1497_-_Roque_Gameiro.jpg",
+          "return_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg/640px-Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg"
+        },
+        {
+          "stop_id": 9,
+          "outbound_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Vasco_da_Gama_before_the_Zamorin_of_Calicut.jpg/640px-Vasco_da_Gama_before_the_Zamorin_of_Calicut.jpg",
+          "return_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Kappad_beach_monument.jpg/640px-Kappad_beach_monument.jpg"
+        }
+      ],
       "vessel_ids": [1, 2, 3, 4],
       "character_links": [
         { "character_id": 1, "role": "Armada Commander" },
@@ -1152,7 +1164,7 @@
       "id": 2,
       "name": "Armada of Pedro Álvares Cabral — Brazil & India (1500–1501)",
       "description": "Second great Portuguese India Armada (13 ships), which made the official European landfall in Brazil in April 1500 before rounding the Cape of Good Hope to Calicut and Cochin.",
-      "start_stop_id": 12,
+      "start_stop_id": 1,
       "end_stop_id": 23,
       "crew_size": 1350,
       "patron_id": 1,
@@ -1184,7 +1196,14 @@
         [-9.2057, 38.6956]
       ],
       "intermediate_stop_ids": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
-      "stop_ids": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+      "stop_ids": [1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+      "stop_media": [
+        {
+          "stop_id": 1,
+          "outbound_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Partida_da_armada_de_Pedro_%C3%81lvares_Cabral_%28Livro_das_Armadas%29.jpg/640px-Partida_da_armada_de_Pedro_%C3%81lvares_Cabral_%28Livro_das_Armadas%29.jpg",
+          "return_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg/640px-Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg"
+        }
+      ],
       "vessel_ids": [5, 6, 7, 8],
       "character_links": [
         { "character_id": 4, "role": "Armada Commander" },

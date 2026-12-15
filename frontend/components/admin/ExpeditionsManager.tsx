@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
 import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
 import ReferencesEditor, { sanitizeReferences } from '@/components/admin/ReferencesEditor';
+import ImageUploader from '@/components/admin/ImageUploader';
 import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 
 const EXPEDITION_TRANSLATABLE_FIELDS = [
@@ -21,6 +22,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   Expedition,
   ExpeditionCreate,
+  ExpeditionStopMediaItem,
   Patron,
   ReferenceItem,
   Stop,
@@ -107,6 +109,10 @@ export default function ExpeditionsManager({
 
   // Intermediate stops selected for this expedition
   const [intermediateStopIds, setIntermediateStopIds] = useState<number[]>([]);
+  const [stopMediaMap, setStopMediaMap] = useState<
+    Record<number, { outbound_image_url: string; return_image_url: string }>
+  >({});
+  const [showStopMediaPanel, setShowStopMediaPanel] = useState(false);
   const [selectedIntermediateCandidate, setSelectedIntermediateCandidate] = useState<number>(
     stops[0]?.id || 0
   );
@@ -130,6 +136,8 @@ export default function ExpeditionsManager({
     setReferences([]);
     langTabs.resetFromEntity(null, 'pt-BR');
     setIntermediateStopIds([]);
+    setStopMediaMap({});
+    setShowStopMediaPanel(false);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
     setIsCreateModalOpen(true);
     setRouteGeometry([]);
@@ -161,10 +169,38 @@ export default function ExpeditionsManager({
       .map((s) => s.id)
       .filter((id) => id !== exp.start_stop_id && id !== exp.end_stop_id);
     setIntermediateStopIds(betweenStops);
+    const initialMediaMap: Record<number, { outbound_image_url: string; return_image_url: string }> = {};
+    for (const item of exp.stop_media || []) {
+      initialMediaMap[item.stop_id] = {
+        outbound_image_url: item.outbound_image_url || '',
+        return_image_url: item.return_image_url || '',
+      };
+    }
+    setStopMediaMap(initialMediaMap);
+    setShowStopMediaPanel(false);
     setIsCreateModalOpen(true);
     setRouteGeometry(exp.route_geometry || []);
     setIsSteeringMode(false);
   };
+
+  const updateStopMediaField = (
+    stopId: number,
+    field: 'outbound_image_url' | 'return_image_url',
+    value: string
+  ) => {
+    setStopMediaMap((prev) => ({
+      ...prev,
+      [stopId]: {
+        outbound_image_url: prev[stopId]?.outbound_image_url || '',
+        return_image_url: prev[stopId]?.return_image_url || '',
+        [field]: value,
+      },
+    }));
+  };
+
+  const attachedStopIds = Array.from(
+    new Set([formData.start_stop_id, ...intermediateStopIds, formData.end_stop_id].filter(Boolean))
+  );
 
   const handleAddIntermediateStop = () => {
     if (!selectedIntermediateCandidate) return;
@@ -191,6 +227,20 @@ export default function ExpeditionsManager({
     const cleanedLinks = (formData.bibliography_links || []).filter(
       (link) => link.title.trim() || link.url.trim()
     );
+    const stopMediaPayload: ExpeditionStopMediaItem[] = attachedStopIds
+      .map((stopId) => {
+        const entry = stopMediaMap[stopId];
+        const outbound = (entry?.outbound_image_url || '').trim();
+        const ret = (entry?.return_image_url || '').trim();
+        if (!outbound && !ret) return null;
+        return {
+          stop_id: stopId,
+          outbound_image_url: outbound || null,
+          return_image_url: ret || null,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+
     const payload: ExpeditionCreate = {
       name: ml.name,
       description: ml.description,
@@ -206,6 +256,7 @@ export default function ExpeditionsManager({
       references: sanitizeReferences(references),
       route_geometry: routeGeometry,
       intermediate_stop_ids: intermediateStopIds,
+      stop_media: stopMediaPayload,
       source_locale: ml.source_locale,
       translations: ml.translations,
     };
@@ -833,6 +884,72 @@ export default function ExpeditionsManager({
                             >
                               ×
                             </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Per-Expedition Outbound / Return Stop Images */}
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/80 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => setShowStopMediaPanel((v) => !v)}
+                  className="w-full flex items-center justify-between text-left"
+                >
+                  <div>
+                    <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
+                      <span>🖼️</span> Imagens da Escala nesta Expedição (Ida / Volta)
+                    </h4>
+                    <p className="text-xs text-gray-400">
+                      Opcional: defina imagens específicas de ida e/ou volta para cada porto/escala nesta expedição.
+                    </p>
+                  </div>
+                  <span className="text-xs px-2 py-1 rounded bg-slate-800 border border-slate-700 text-amber-300 font-semibold">
+                    {showStopMediaPanel ? '▲ Recolher' : `▼ Expandir (${attachedStopIds.length})`}
+                  </span>
+                </button>
+
+                {showStopMediaPanel && (
+                  <div className="space-y-3 pt-2 border-t border-slate-800">
+                    {attachedStopIds.map((stopId) => {
+                      const stop = stops.find((s) => s.id === stopId);
+                      const media = stopMediaMap[stopId] || {
+                        outbound_image_url: '',
+                        return_image_url: '',
+                      };
+                      const roleTag =
+                        stopId === formData.start_stop_id
+                          ? 'Partida'
+                          : stopId === formData.end_stop_id
+                            ? 'Chegada'
+                            : 'Escala';
+                      return (
+                        <div
+                          key={stopId}
+                          className="p-3 rounded-lg bg-slate-950/70 border border-slate-800 space-y-2"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-white">
+                              {stop?.location || `Stop #${stopId}`}
+                            </span>
+                            <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">
+                              {roleTag}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <ImageUploader
+                              label="Imagem de Ida"
+                              value={media.outbound_image_url}
+                              onChange={(url) => updateStopMediaField(stopId, 'outbound_image_url', url)}
+                            />
+                            <ImageUploader
+                              label="Imagem de Volta"
+                              value={media.return_image_url}
+                              onChange={(url) => updateStopMediaField(stopId, 'return_image_url', url)}
+                            />
                           </div>
                         </div>
                       );

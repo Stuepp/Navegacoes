@@ -237,6 +237,7 @@ export default function Home() {
           flyToTarget={flyToTarget}
           compareIds={compareOpen ? compareIds : null}
           isInspectorOpen={Boolean(selectedExpedition && !classroomMode)}
+          locale={locale}
         />
       </div>
 
@@ -297,8 +298,10 @@ export default function Home() {
             t={t}
             locale={locale}
             expedition={selectedExpedition}
+            allExpeditions={expeditions}
             onClose={() => setSelectedExpeditionId(null)}
             onFocusMap={() => setFocusRequestKey((k) => k + 1)}
+            onSelectExpedition={handleSelectExpedition}
             requestedTab={inspectorTab}
             highlightedStopId={highlightedStopId}
             onCrossLink={setCrossLinkQuery}
