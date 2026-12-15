@@ -98,6 +98,12 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface ExpeditionStopMediaItem {
+  stop_id: number;
+  outbound_image_url?: string | null;
+  return_image_url?: string | null;
+}
+
 export interface Expedition {
   id: number;
   name: string;
@@ -116,6 +122,7 @@ export interface Expedition {
   source_locale?: string | null;
   translations?: EntityTranslations | null;
   references?: ReferenceItem[] | null;
+  stop_media?: ExpeditionStopMediaItem[];
   quiz?: QuizQuestion[] | null;
   start?: Stop;
   end?: Stop;
@@ -141,4 +148,5 @@ export interface ExpeditionCreate {
   source_locale?: string | null;
   translations?: EntityTranslations | null;
   references?: ReferenceItem[] | null;
+  stop_media?: ExpeditionStopMediaItem[];
 }

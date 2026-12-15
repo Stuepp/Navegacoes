@@ -1,5 +1,5 @@
 import seedData from '../../shared/seed-data.json';
-import { Stop, VesselClass, Vessel, Character, Expedition, Patron, EntityTranslations, ReferenceItem } from '@/types/api';
+import { Stop, VesselClass, Vessel, Character, Expedition, ExpeditionStopMediaItem, Patron, EntityTranslations, ReferenceItem } from '@/types/api';
 
 export const INITIAL_STOPS: Stop[] = seedData.stops.map((s) => ({
   ...s,
@@ -61,6 +61,7 @@ export const INITIAL_EXPEDITIONS: Expedition[] = seedData.expeditions.map((exp) 
   source_locale: exp.source_locale ?? 'en',
   translations: (exp.translations ?? null) as EntityTranslations | null,
   references: ((exp as { references?: ReferenceItem[] | null }).references ?? null),
+  stop_media: ((exp as { stop_media?: ExpeditionStopMediaItem[] }).stop_media ?? []),
   quiz: exp.quiz ?? null,
   start: stopById.get(exp.start_stop_id) ?? INITIAL_STOPS[0],
   end: stopById.get(exp.end_stop_id) ?? INITIAL_STOPS[INITIAL_STOPS.length - 1],

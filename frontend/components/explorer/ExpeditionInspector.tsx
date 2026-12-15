@@ -16,6 +16,7 @@ import Fleet3DModal, { type FleetModalMode } from "@/components/explorer/Fleet3D
 import QuizPanel from "@/components/explorer/QuizPanel";
 import type { CrossLinkQuery } from "@/components/explorer/CrossLinkDrawer";
 import ReferencesList from "@/components/explorer/ReferencesList";
+import WaypointContextSection from "@/components/explorer/WaypointContextSection";
 import type { DetailEntity } from "@/components/explorer/EntityDetailModal";
 import type { ReferenceItem } from "@/types/api";
 
@@ -31,8 +32,10 @@ interface ExpeditionInspectorProps {
   t: TranslationDict;
   locale?: Locale;
   expedition: Expedition | null;
+  allExpeditions?: Expedition[];
   onClose: () => void;
   onFocusMap?: (expeditionId: number) => void;
+  onSelectExpedition?: (expeditionId: number) => void;
   requestedTab?: InspectorTab;
   highlightedStopId?: number | null;
   onCrossLink?: (query: CrossLinkQuery) => void;
@@ -48,8 +51,10 @@ export default function ExpeditionInspector({
   t,
   locale = "pt-BR",
   expedition,
+  allExpeditions = [],
   onClose,
   onFocusMap,
+  onSelectExpedition,
   requestedTab,
   highlightedStopId = null,
   onCrossLink,
@@ -404,16 +409,14 @@ export default function ExpeditionInspector({
                       {stop.data}
                     </span>
                   </div>
-                  {stop.image_url && (
-                    <div className="w-full h-32 rounded-lg overflow-hidden border border-slate-800 bg-slate-950">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={resolveMediaUrl(stop.image_url)}
-                        alt={stop.location}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
+                  <WaypointContextSection
+                    stop={stop}
+                    expedition={expedition}
+                    allExpeditions={allExpeditions}
+                    locale={locale}
+                    onSelectExpedition={onSelectExpedition}
+                    theme="dark"
+                  />
                   {stop.description && (
                     <p className="text-xs text-slate-300 leading-relaxed">
                       {getLocalizedText(stop, "description", locale)}

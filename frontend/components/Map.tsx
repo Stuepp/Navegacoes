@@ -8,7 +8,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
 import { Expedition, Stop } from '@/types/api';
 import { getRouteBounds } from '@/lib/geoUtils';
-import { resolveMediaUrl } from '@/services/api';
+import { type Locale } from '@/lib/i18n';
+import WaypointContextSection from '@/components/explorer/WaypointContextSection';
 import LayerControl, {
   type HistoricalLayerState,
 } from '@/components/explorer/LayerControl';
@@ -28,6 +29,7 @@ interface ExpeditionMapProps {
   flyToTarget?: { longitude: number; latitude: number; zoom?: number; key: number } | null;
   compareIds?: [number | null, number | null] | null;
   isInspectorOpen?: boolean;
+  locale?: Locale;
 }
 
 interface ActiveStopItem {
@@ -71,11 +73,13 @@ export default function ExpeditionMap({
   flyToTarget = null,
   compareIds = null,
   isInspectorOpen = false,
+  locale = 'pt-BR',
 }: ExpeditionMapProps) {
   const mapRef = useRef<MapRef | null>(null);
 
   const [selectedStop, setSelectedStop] = useState<{
     stop: Stop;
+    expId?: number;
     expeditionName?: string;
   } | null>(null);
 
@@ -589,7 +593,7 @@ export default function ExpeditionMap({
             anchor="bottom"
             onClick={(e) => {
               e.originalEvent.stopPropagation();
-              setSelectedStop({ stop, expeditionName: expName });
+              setSelectedStop({ stop, expId, expeditionName: expName });
               onSelectStop?.(stop, expId);
               onSelectExpedition?.(expId);
             }}
@@ -658,19 +662,6 @@ export default function ExpeditionMap({
                   ✕
                 </button>
               </div>
-              {selectedStop.stop.image_url && (
-                <div className="w-full h-24 rounded-lg overflow-hidden border border-slate-200 mt-1 mb-1 shadow-inner relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={resolveMediaUrl(selectedStop.stop.image_url)}
-                    alt={selectedStop.stop.location}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-              )}
               {selectedStop.expeditionName && (
                 <p className="text-xs font-semibold text-amber-700">
                   Voyage: {selectedStop.expeditionName}
@@ -679,6 +670,16 @@ export default function ExpeditionMap({
               <p className="text-xs text-slate-600 leading-relaxed">
                 {selectedStop.stop.description || 'Historical waypoint along the navigation route.'}
               </p>
+              <WaypointContextSection
+                stop={selectedStop.stop}
+                expedition={expeditions.find((e) => e.id === selectedStop.expId) || null}
+                allExpeditions={expeditions}
+                locale={locale}
+                onSelectExpedition={(id) => {
+                  onSelectExpedition?.(id);
+                }}
+                theme="light"
+              />
               <div className="text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-100 flex items-center justify-between">
                 <span>Lat: {selectedStop.stop.latitude.toFixed(3)}°</span>
                 <span>Lng: {selectedStop.stop.longitude.toFixed(3)}°</span>

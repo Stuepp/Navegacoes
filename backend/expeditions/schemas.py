@@ -18,6 +18,15 @@ class ExpeditionCharacterSchema(BaseModel):
   class Config:
     from_attributes = True
 
+
+class ExpeditionStopMediaItem(BaseModel):
+  stop_id: int
+  outbound_image_url: str | None = None
+  return_image_url: str | None = None
+
+  class Config:
+    from_attributes = True
+
 class ExpeditionBase(BaseModel):
   name: str
   description: str
@@ -50,7 +59,7 @@ class ExpeditionBase(BaseModel):
 
 
 class ExpeditionCreate(ExpeditionBase):
-  pass
+  stop_media: list[ExpeditionStopMediaItem] | None = None
 
 class Expedition(ExpeditionBase):
   id: int
@@ -60,6 +69,7 @@ class Expedition(ExpeditionBase):
   vessels: list[Vessel] = []
   character_links: list[ExpeditionCharacterSchema] = []
   patron: Patron | None = None
+  stop_media: list[ExpeditionStopMediaItem] = []
 
   class Config:
     from_attributes = True

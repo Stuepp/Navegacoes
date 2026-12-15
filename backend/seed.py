@@ -14,7 +14,7 @@ from stops.models import Stop
 from vessels.models import VesselClass, Vessel
 from characters.models import Character
 from patrons.models import Patron
-from expeditions.models import Expedition, ExpeditionCharacter
+from expeditions.models import Expedition, ExpeditionCharacter, ExpeditionStopMedia
 
 SEED_DATA_PATH = Path(__file__).resolve().parent.parent / "shared" / "seed-data.json"
 
@@ -30,7 +30,7 @@ def _sync_postgres_sequences(db) -> None:
     if not bind or bind.dialect.name != "postgresql":
         return
 
-    tables = ["Stops", "VesselClasses", "Vessels", "Patrons", "Characters", "Expeditions"]
+    tables = ["Stops", "VesselClasses", "Vessels", "Patrons", "Characters", "Expeditions", "ExpeditionStopMedia"]
     for table_name in tables:
         db.execute(
             text(
@@ -285,6 +285,35 @@ def seed():
                             expedition_id=exp.id,
                             character_id=char_id,
                             role=role,
+                        )
+                    )
+
+            # Sync ExpeditionStopMedia idempotently
+            desired_media = {
+                m["stop_id"]: m
+                for m in exp_data.get("stop_media", [])
+                if m.get("outbound_image_url") or m.get("return_image_url")
+            }
+            existing_media = (
+                db.query(ExpeditionStopMedia)
+                .filter(ExpeditionStopMedia.expedition_id == exp.id)
+                .all()
+            )
+            existing_by_stop = {em.stop_id: em for em in existing_media}
+            for em in existing_media:
+                if em.stop_id not in desired_media:
+                    db.delete(em)
+            for stop_id, m in desired_media.items():
+                if stop_id in existing_by_stop:
+                    existing_by_stop[stop_id].outbound_image_url = m.get("outbound_image_url")
+                    existing_by_stop[stop_id].return_image_url = m.get("return_image_url")
+                else:
+                    db.add(
+                        ExpeditionStopMedia(
+                            expedition_id=exp.id,
+                            stop_id=stop_id,
+                            outbound_image_url=m.get("outbound_image_url"),
+                            return_image_url=m.get("return_image_url"),
                         )
                     )
             db.commit()
