@@ -119,6 +119,31 @@ export interface TranslationDict {
     crew: string;
     stops: string;
   };
+  mapLayers: {
+    buttonLabel: string;
+    panelTitle: string;
+    activeYearLabel: string;
+    officialBorders: string;
+    officialBordersDesc: string;
+    indigenousAndDecentralized: string;
+    indigenousAndDecentralizedDesc: string;
+    modernBordersOverlay: string;
+    modernBordersOverlayDesc: string;
+    tordesillas: string;
+    tordesillasDesc: string;
+    windsAndCurrents: string;
+    windsAndCurrentsDesc: string;
+    empires: string;
+    empiresDesc: string;
+    periodLabel: string;
+    sourcesHeading: string;
+    noDescription: string;
+    territoryTypes: {
+      official_border: string;
+      indigenous_tribe: string;
+      decentralized_nation: string;
+    };
+  };
 }
 
 export const translations: Record<Locale, TranslationDict> = {
@@ -239,6 +264,31 @@ export const translations: Record<Locale, TranslationDict> = {
       crew: "Tripulação",
       stops: "Escalas",
     },
+    mapLayers: {
+      buttonLabel: "Camadas",
+      panelTitle: "Camadas Históricas",
+      activeYearLabel: "Ano ativo",
+      officialBorders: "Fronteiras Históricas Oficiais",
+      officialBordersDesc: "Coroas, impérios e reinos reconhecidos no período",
+      indigenousAndDecentralized: "Tribos & Nações Descentralizadas",
+      indigenousAndDecentralizedDesc: "Territórios indígenas, confederações e povos locais",
+      modernBordersOverlay: "Fronteiras Atuais (Sobreposição)",
+      modernBordersOverlayDesc: "Linhas políticas modernas para comparação",
+      tordesillas: "Tratado de Tordesilhas (1494)",
+      tordesillasDesc: "Meridiano 46°30'W & Saragoça (1529)",
+      windsAndCurrents: "Ventos Alísios & Volta do Mar",
+      windsAndCurrentsDesc: "Correntes e ventos do Atlântico",
+      empires: "Zonas de Influência (séc. XV–XVI)",
+      empiresDesc: "Camada estática de esferas de influência",
+      periodLabel: "Período",
+      sourcesHeading: "Referências & Fontes",
+      noDescription: "Território histórico documentado no período selecionado.",
+      territoryTypes: {
+        official_border: "Fronteira Oficial",
+        indigenous_tribe: "Território Indígena / Tribal",
+        decentralized_nation: "Nação Descentralizada",
+      },
+    },
   },
   en: {
     app: {
@@ -357,6 +407,31 @@ export const translations: Record<Locale, TranslationDict> = {
       crew: "Crew",
       stops: "Stops",
     },
+    mapLayers: {
+      buttonLabel: "Layers",
+      panelTitle: "Historical Layers",
+      activeYearLabel: "Active year",
+      officialBorders: "Official Historical Borders",
+      officialBordersDesc: "Crowns, empires, and recognized kingdoms of the period",
+      indigenousAndDecentralized: "Tribes & Decentralized Nations",
+      indigenousAndDecentralizedDesc: "Indigenous territories, confederacies, and local peoples",
+      modernBordersOverlay: "Modern Borders (Overlay)",
+      modernBordersOverlayDesc: "Current political borders for comparison",
+      tordesillas: "Treaty of Tordesillas (1494)",
+      tordesillasDesc: "46°30'W Meridian & Zaragoza (1529)",
+      windsAndCurrents: "Trade Winds & Volta do Mar",
+      windsAndCurrentsDesc: "Atlantic ocean currents and wind belts",
+      empires: "Spheres of Influence (15th–16th c.)",
+      empiresDesc: "Static imperial spheres overlay",
+      periodLabel: "Period",
+      sourcesHeading: "References & Sources",
+      noDescription: "Historical territory documented in the selected period.",
+      territoryTypes: {
+        official_border: "Official Border",
+        indigenous_tribe: "Indigenous / Tribal Territory",
+        decentralized_nation: "Decentralized Nation",
+      },
+    },
   },
   es: {
     app: {
@@ -474,6 +549,31 @@ export const translations: Record<Locale, TranslationDict> = {
       fleet: "Flota",
       crew: "Tripulación",
       stops: "Escalas",
+    },
+    mapLayers: {
+      buttonLabel: "Capas",
+      panelTitle: "Capas Históricas",
+      activeYearLabel: "Año activo",
+      officialBorders: "Fronteras Históricas Oficiales",
+      officialBordersDesc: "Coronas, imperios y reinos reconocidos del período",
+      indigenousAndDecentralized: "Tribus y Naciones Descentralizadas",
+      indigenousAndDecentralizedDesc: "Territorios indígenas, confederaciones y pueblos locales",
+      modernBordersOverlay: "Fronteras Actuales (Superposición)",
+      modernBordersOverlayDesc: "Límites políticos modernos para comparación",
+      tordesillas: "Tratado de Tordesillas (1494)",
+      tordesillasDesc: "Meridiano 46°30'O y Zaragoza (1529)",
+      windsAndCurrents: "Vientos Alisios y Volta do Mar",
+      windsAndCurrentsDesc: "Corrientes y vientos del Atlántico",
+      empires: "Zonas de Influencia (siglos XV–XVI)",
+      empiresDesc: "Capa estática de esferas de influencia",
+      periodLabel: "Período",
+      sourcesHeading: "Referencias y Fuentes",
+      noDescription: "Territorio histórico documentado en el período seleccionado.",
+      territoryTypes: {
+        official_border: "Frontera Oficial",
+        indigenous_tribe: "Territorio Indígena / Tribal",
+        decentralized_nation: "Nación Descentralizada",
+      },
     },
   },
 };
