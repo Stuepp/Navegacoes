@@ -74,7 +74,9 @@ def seed():
                 existing.latitude = s_data["latitude"]
                 existing.longitude = s_data["longitude"]
                 existing.indigenous_local_perspective = s_data.get("indigenous_local_perspective")
-                if not existing.image_url and s_data.get("image_url"):
+                if s_data.get("image_url") and (
+                    not existing.image_url or existing.image_url.startswith("https://images.unsplash.com/")
+                ):
                     existing.image_url = s_data.get("image_url")
                 existing.source_locale = s_data.get("source_locale", existing.source_locale or "en")
                 if s_data.get("translations"):
