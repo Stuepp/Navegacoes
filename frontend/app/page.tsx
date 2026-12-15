@@ -65,6 +65,9 @@ export default function Home() {
   const [selectedExpeditionId, setSelectedExpeditionId] = useState<
     number | null
   >(null);
+  const [visibleExpeditionIds, setVisibleExpeditionIds] = useState<
+    number[] | null
+  >(null);
   const [focusRequestKey, setFocusRequestKey] = useState(0);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("overview");
   const [highlightedStopId, setHighlightedStopId] = useState<number | null>(
@@ -223,8 +226,33 @@ export default function Home() {
     };
   }, [isPlaying, playbackSpeed, playbackCoords.length]);
 
+  const mapExpeditions = useMemo(() => {
+    if (visibleExpeditionIds === null) return filteredExpeditions;
+    const allowed = new Set(visibleExpeditionIds);
+    if (compareOpen) {
+      if (compareIds[0] !== null) allowed.add(compareIds[0]);
+      if (compareIds[1] !== null) allowed.add(compareIds[1]);
+    }
+    return filteredExpeditions.filter((exp) => allowed.has(exp.id));
+  }, [filteredExpeditions, visibleExpeditionIds, compareOpen, compareIds]);
+
+  const handleToggleExpeditionVisibility = (id: number) => {
+    setVisibleExpeditionIds((prev) => {
+      if (prev === null) {
+        return filteredExpeditions.map((e) => e.id).filter((eid) => eid !== id);
+      }
+      return prev.includes(id)
+        ? prev.filter((eid) => eid !== id)
+        : [...prev, id];
+    });
+  };
+
   const handleSelectExpedition = (id: number) => {
     setSelectedExpeditionId(id);
+    setVisibleExpeditionIds((prev) => {
+      if (prev === null || prev.includes(id)) return prev;
+      return [...prev, id];
+    });
     setInspectorTab("overview");
     setHighlightedStopId(null);
     setFocusRequestKey((k) => k + 1);
@@ -259,7 +287,7 @@ export default function Home() {
       <div className="absolute inset-0">
         <ExpeditionMap
           filters={activeFilters}
-          expeditions={filteredExpeditions}
+          expeditions={mapExpeditions}
           selectedExpeditionId={selectedExpeditionId}
           focusRequestKey={focusRequestKey}
           onSelectExpedition={handleSelectExpedition}
@@ -327,6 +355,10 @@ export default function Home() {
             yearRange={yearRange}
             onYearRangeChange={(min, max) => setYearRange({ min, max })}
             onClearFilters={clearFilters}
+            visibleExpeditionIds={visibleExpeditionIds}
+            onToggleExpeditionVisibility={handleToggleExpeditionVisibility}
+            onShowAllRoutes={() => setVisibleExpeditionIds(null)}
+            onHideAllRoutes={() => setVisibleExpeditionIds([])}
           />
 
           {/* Right Slide-Over Expedition Inspector */}

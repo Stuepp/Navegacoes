@@ -33,9 +33,14 @@ export interface TranslationDict {
     clearFilters: string;
     noResults: string;
     selectHint: string;
+    showAllRoutes: string;
+    hideAllRoutes: string;
+    visibleOnMap: string;
+    toggleRouteVisibility: string;
   };
   inspector: {
     close: string;
+    crewOverviewHeading: string;
     tabs: {
       overview: string;
       itinerary: string;
@@ -198,9 +203,14 @@ export const translations: Record<Locale, TranslationDict> = {
       clearFilters: "Limpar filtros",
       noResults: "Nenhuma expedição encontrada com os filtros atuais.",
       selectHint: "Selecione uma expedição no painel ou clique em uma rota no mapa.",
+      showAllRoutes: "Todas no mapa",
+      hideAllRoutes: "Ocultar todas",
+      visibleOnMap: "no mapa",
+      toggleRouteVisibility: "Alternar visibilidade da rota no mapa",
     },
     inspector: {
       close: "Fechar inspetor",
+      crewOverviewHeading: "Personagens da Expedição",
       tabs: {
         overview: "Visão Geral",
         itinerary: "Itinerário",
@@ -378,9 +388,14 @@ export const translations: Record<Locale, TranslationDict> = {
       clearFilters: "Clear filters",
       noResults: "No expeditions match the current filters.",
       selectHint: "Select an expedition from the list or click a route on the map.",
+      showAllRoutes: "All on map",
+      hideAllRoutes: "Hide all",
+      visibleOnMap: "on map",
+      toggleRouteVisibility: "Toggle route visibility on map",
     },
     inspector: {
       close: "Close inspector",
+      crewOverviewHeading: "Expedition Characters",
       tabs: {
         overview: "Overview",
         itinerary: "Itinerary",
@@ -558,9 +573,14 @@ export const translations: Record<Locale, TranslationDict> = {
       clearFilters: "Limpiar filtros",
       noResults: "Ninguna expedición coincide con los filtros actuales.",
       selectHint: "Seleccione una expedición en la lista o haga clic en una ruta del mapa.",
+      showAllRoutes: "Todas en el mapa",
+      hideAllRoutes: "Ocultar todas",
+      visibleOnMap: "en el mapa",
+      toggleRouteVisibility: "Alternar visibilidad de ruta en el mapa",
     },
     inspector: {
       close: "Cerrar inspector",
+      crewOverviewHeading: "Personajes de la Expedición",
       tabs: {
         overview: "Resumen",
         itinerary: "Itinerario",

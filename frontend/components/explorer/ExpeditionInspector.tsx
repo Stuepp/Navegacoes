@@ -344,6 +344,72 @@ export default function ExpeditionInspector({
               </div>
             )}
 
+            {expedition.character_links && expedition.character_links.length > 0 && (
+              <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-[11px] uppercase tracking-wider font-semibold text-amber-300 flex items-center gap-1.5">
+                    <span>🧭</span> {t.inspector.crewOverviewHeading} ({expedition.character_links.length})
+                  </h4>
+                </div>
+                <div className="space-y-2">
+                  {expedition.character_links.map((link, idx) => {
+                    const charName =
+                      getLocalizedText(link.character, "name", locale) ||
+                      link.character.name;
+                    const charRole =
+                      link.role ||
+                      getLocalizedText(link.character, "char_class", locale) ||
+                      link.character.char_class;
+                    return (
+                      <button
+                        key={`${link.character.id}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          if (onOpenDetail) {
+                            onOpenDetail({
+                              kind: "character",
+                              entity: link.character,
+                              role: charRole,
+                            });
+                          } else {
+                            onCrossLink?.({
+                              kind: "character",
+                              label: link.character.name,
+                            });
+                          }
+                        }}
+                        className="w-full flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-2 text-left hover:border-amber-500/40 hover:bg-slate-900 transition cursor-pointer"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-slate-900 border border-amber-500/30 overflow-hidden flex items-center justify-center shrink-0">
+                          {link.character.image_url ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={resolveMediaUrl(link.character.image_url)}
+                              alt={charName}
+                              className="w-full h-full object-cover object-top"
+                            />
+                          ) : (
+                            <span className="text-sm text-amber-300">🧭</span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-amber-100 truncate">
+                            {charName}
+                          </div>
+                          {charRole && (
+                            <div className="text-[11px] text-slate-400 truncate">
+                              {charRole}
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-xs text-amber-400/80 shrink-0">→</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {onChangeStudyNote && (
               <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">

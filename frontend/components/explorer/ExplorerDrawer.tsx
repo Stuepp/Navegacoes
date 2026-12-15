@@ -19,6 +19,10 @@ interface ExplorerDrawerProps {
   yearRange: { min: number; max: number };
   onYearRangeChange: (min: number, max: number) => void;
   onClearFilters: () => void;
+  visibleExpeditionIds?: number[] | null;
+  onToggleExpeditionVisibility?: (id: number) => void;
+  onShowAllRoutes?: () => void;
+  onHideAllRoutes?: () => void;
 }
 
 export default function ExplorerDrawer({
@@ -35,8 +39,21 @@ export default function ExplorerDrawer({
   yearRange,
   onYearRangeChange,
   onClearFilters,
+  visibleExpeditionIds = null,
+  onToggleExpeditionVisibility,
+  onShowAllRoutes,
+  onHideAllRoutes,
 }: ExplorerDrawerProps) {
   if (!isOpen) return null;
+
+  const isAllVisible =
+    visibleExpeditionIds === null ||
+    (expeditions.length > 0 &&
+      expeditions.every((exp) => visibleExpeditionIds.includes(exp.id)));
+  const visibleCount =
+    visibleExpeditionIds === null
+      ? expeditions.length
+      : expeditions.filter((exp) => visibleExpeditionIds.includes(exp.id)).length;
 
   const hasActiveFilters =
     Boolean(activeFilters.expeditionName) ||
@@ -173,6 +190,39 @@ export default function ExplorerDrawer({
         )}
       </div>
 
+      {/* Route Visibility Controls */}
+      {expeditions.length > 0 && onToggleExpeditionVisibility && (
+        <div className="flex items-center justify-between gap-2 border-b border-amber-500/15 px-4 py-2 bg-slate-900/60 text-[11px]">
+          <span className="text-slate-400 font-mono">
+            {visibleCount}/{expeditions.length} {t.drawer.visibleOnMap}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {onShowAllRoutes && (
+              <button
+                type="button"
+                onClick={onShowAllRoutes}
+                className={`rounded-md px-2 py-0.5 font-medium border transition cursor-pointer ${
+                  isAllVisible
+                    ? "bg-amber-500/20 border-amber-500/40 text-amber-200"
+                    : "bg-slate-800/80 border-slate-700 text-slate-300 hover:text-amber-200"
+                }`}
+              >
+                {t.drawer.showAllRoutes}
+              </button>
+            )}
+            {onHideAllRoutes && visibleCount > 0 && (
+              <button
+                type="button"
+                onClick={onHideAllRoutes}
+                className="rounded-md px-2 py-0.5 font-medium bg-slate-800/80 border border-slate-700 text-slate-400 hover:text-slate-200 transition cursor-pointer"
+              >
+                {t.drawer.hideAllRoutes}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Expedition List */}
       <div className="flex-1 overflow-y-auto atlas-scrollbar p-3 space-y-2">
         {expeditions.length === 0 ? (
@@ -182,6 +232,9 @@ export default function ExplorerDrawer({
         ) : (
           expeditions.map((exp) => {
             const isSelected = exp.id === selectedExpeditionId;
+            const isVisibleOnMap =
+              visibleExpeditionIds === null ||
+              visibleExpeditionIds.includes(exp.id);
             const startYear = exp.start?.data?.slice(0, 4) ?? "—";
             const endYear = exp.end?.data?.slice(0, 4) ?? "—";
             const stopCount =
@@ -190,38 +243,52 @@ export default function ExplorerDrawer({
               (exp.end ? 1 : 0);
 
             return (
-              <button
+              <div
                 key={exp.id}
-                type="button"
-                onClick={() => onSelectExpedition(exp.id)}
-                className={`w-full text-left rounded-xl p-3 border transition cursor-pointer ${
+                className={`w-full rounded-xl p-3 border transition flex items-start gap-2.5 ${
                   isSelected
                     ? "bg-amber-500/15 border-amber-400/60 shadow-lg shadow-amber-500/10"
                     : "bg-slate-900/60 border-slate-800/80 hover:border-amber-500/30 hover:bg-slate-900/90"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-serif text-sm font-semibold text-amber-50 leading-snug">
-                    {getLocalizedText(exp, "name", locale)}
-                  </h3>
-                  <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
-                    {startYear}–{endYear}
-                  </span>
-                </div>
-
-                {exp.start?.location && exp.end?.location && (
-                  <p className="mt-1 text-[11px] text-slate-400 truncate">
-                    {getLocalizedText(exp.start, "location", locale)} →{" "}
-                    {getLocalizedText(exp.end, "location", locale)}
-                  </p>
+                {onToggleExpeditionVisibility && (
+                  <input
+                    type="checkbox"
+                    checked={isVisibleOnMap}
+                    onChange={() => onToggleExpeditionVisibility(exp.id)}
+                    aria-label={t.drawer.toggleRouteVisibility}
+                    title={t.drawer.toggleRouteVisibility}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-amber-500 cursor-pointer"
+                  />
                 )}
+                <button
+                  type="button"
+                  onClick={() => onSelectExpedition(exp.id)}
+                  className="min-w-0 flex-1 text-left cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-serif text-sm font-semibold text-amber-50 leading-snug">
+                      {getLocalizedText(exp, "name", locale)}
+                    </h3>
+                    <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
+                      {startYear}–{endYear}
+                    </span>
+                  </div>
 
-                <div className="mt-2 flex items-center gap-3 text-[10px] text-slate-400">
-                  <span>⚓ {stopCount}</span>
-                  <span>⛵ {exp.vessels?.length ?? 0}</span>
-                  {exp.crew_size ? <span>👥 {exp.crew_size}</span> : null}
-                </div>
-              </button>
+                  {exp.start?.location && exp.end?.location && (
+                    <p className="mt-1 text-[11px] text-slate-400 truncate">
+                      {getLocalizedText(exp.start, "location", locale)} →{" "}
+                      {getLocalizedText(exp.end, "location", locale)}
+                    </p>
+                  )}
+
+                  <div className="mt-2 flex items-center gap-3 text-[10px] text-slate-400">
+                    <span>⚓ {stopCount}</span>
+                    <span>⛵ {exp.vessels?.length ?? 0}</span>
+                    {exp.crew_size ? <span>👥 {exp.crew_size}</span> : null}
+                  </div>
+                </button>
+              </div>
             );
           })
         )}

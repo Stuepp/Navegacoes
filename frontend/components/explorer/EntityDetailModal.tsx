@@ -97,24 +97,31 @@ export default function EntityDetailModal({
       aria-label={name}
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-amber-500/30 bg-slate-900 text-slate-100 shadow-2xl"
+        className="w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row overflow-hidden rounded-2xl border border-amber-500/30 bg-slate-900 text-slate-100 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-start gap-4 border-b border-white/10 p-5">
+        {/* Left Column: Portrait Image */}
+        <div className="md:w-72 lg:w-80 shrink-0 bg-slate-950/80 border-b md:border-b-0 md:border-r border-white/10 p-5 flex items-center justify-center">
           {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={name}
-              className="h-24 w-24 shrink-0 rounded-xl object-cover border border-amber-500/40 bg-slate-950"
-            />
+            <div className="aspect-[3/4] w-44 sm:w-52 md:w-full overflow-hidden rounded-xl border border-amber-500/40 bg-slate-950 shadow-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt={name}
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
           ) : (
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-slate-800 text-3xl">
+            <div className="flex aspect-[3/4] w-44 sm:w-52 md:w-full items-center justify-center rounded-xl border border-amber-500/30 bg-slate-800/80 text-5xl shadow-inner">
               {isCharacter ? "🧭" : "👑"}
             </div>
           )}
+        </div>
 
-          <div className="min-w-0 flex-1 space-y-1">
+        {/* Right Column: Info & References */}
+        <div className="flex-1 min-w-0 flex flex-col overflow-y-auto atlas-scrollbar">
+          {/* Header */}
+          <div className="border-b border-white/10 p-5 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                 {isCharacter ? "Personagem Histórico" : "Patrono / Mecenas"}
@@ -122,13 +129,13 @@ export default function EntityDetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white transition"
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
                 aria-label="Fechar"
               >
                 ✕
               </button>
             </div>
-            <h2 className="text-xl font-bold text-white leading-tight">{name}</h2>
+            <h2 className="text-2xl font-bold text-white leading-tight">{name}</h2>
             {subtitle && (
               <p className="text-sm font-medium text-amber-300">{subtitle}</p>
             )}
@@ -161,10 +168,9 @@ export default function EntityDetailModal({
               )}
             </div>
           </div>
-        </div>
 
-        {/* Body */}
-        <div className="space-y-5 p-5">
+          {/* Body */}
+          <div className="space-y-5 p-5">
           {description && (
             <section className="space-y-1.5">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -240,6 +246,7 @@ export default function EntityDetailModal({
               emptyLabel="Nenhuma referência cadastrada."
             />
           </section>
+          </div>
         </div>
       </div>
     </div>

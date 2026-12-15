@@ -49,6 +49,25 @@ export default function TimelineBar({
     yearBounds.max,
   ].filter((yr, idx, arr) => idx === 0 || yr !== arr[idx - 1]);
 
+  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const clickedYear = Math.round(yearBounds.min + ratio * span);
+    const distToMin = Math.abs(clickedYear - yearRange.min);
+    const distToMax = Math.abs(clickedYear - yearRange.max);
+    if (distToMin <= distToMax) {
+      onYearRangeChange(Math.min(clickedYear, yearRange.max), yearRange.max);
+    } else {
+      onYearRangeChange(yearRange.min, Math.max(clickedYear, yearRange.min));
+    }
+  };
+
+  const minOnTop = yearRange.min > yearBounds.min + span * 0.5;
+  const thumbClasses =
+    "pointer-events-none absolute inset-x-0 w-full appearance-none bg-transparent focus:outline-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-slate-950 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:transition-transform hover:[&::-webkit-slider-thumb]:scale-110 [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-slate-950 [&::-moz-range-thumb]:cursor-pointer";
+
   return (
     <section
       aria-label={t.timeline.periodFilter}
@@ -143,10 +162,13 @@ export default function TimelineBar({
         </div>
 
         {/* Dual-thumb timeline track */}
-        <div className="relative h-5 flex items-center">
-          <div className="absolute inset-x-0 h-1.5 rounded-full bg-slate-800" />
+        <div
+          className="relative h-6 flex items-center cursor-pointer"
+          onClick={handleTrackClick}
+        >
+          <div className="pointer-events-none absolute inset-x-0 h-1.5 rounded-full bg-slate-800" />
           <div
-            className="absolute h-1.5 rounded-full bg-amber-500/70"
+            className="pointer-events-none absolute h-1.5 rounded-full bg-amber-500/75"
             style={{
               left: `${leftPct}%`,
               width: `${Math.max(2, rightPct - leftPct)}%`,
@@ -156,32 +178,44 @@ export default function TimelineBar({
             type="range"
             min={yearBounds.min}
             max={yearBounds.max}
+            step={1}
             value={yearRange.min}
             onChange={(e) => {
               const nextMin = Math.min(Number(e.target.value), yearRange.max);
               onYearRangeChange(nextMin, yearRange.max);
             }}
             aria-label={t.drawer.fromYear}
-            className="pointer-events-none absolute inset-x-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-400 [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-slate-950 [&::-webkit-slider-thumb]:cursor-pointer"
+            className={`${thumbClasses} ${minOnTop ? "z-30" : "z-10"} [&::-webkit-slider-thumb]:bg-amber-400 [&::-moz-range-thumb]:bg-amber-400`}
           />
           <input
             type="range"
             min={yearBounds.min}
             max={yearBounds.max}
+            step={1}
             value={yearRange.max}
             onChange={(e) => {
               const nextMax = Math.max(Number(e.target.value), yearRange.min);
               onYearRangeChange(yearRange.min, nextMax);
             }}
             aria-label={t.drawer.toYear}
-            className="pointer-events-none absolute inset-x-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-300 [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-slate-950 [&::-webkit-slider-thumb]:cursor-pointer"
+            className={`${thumbClasses} ${minOnTop ? "z-10" : "z-20"} [&::-webkit-slider-thumb]:bg-amber-300 [&::-moz-range-thumb]:bg-amber-300`}
           />
         </div>
 
         {/* Year tick markers */}
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
           {yearMarkers.map((yr) => (
-            <span key={yr}>{yr}</span>
+            <button
+              key={yr}
+              type="button"
+              onClick={() => onYearRangeChange(yr, yr)}
+              title={`${yr}`}
+              className={`hover:text-amber-300 transition cursor-pointer ${
+                yr >= yearRange.min && yr <= yearRange.max ? "text-slate-300" : "text-slate-600"
+              }`}
+            >
+              {yr}
+            </button>
           ))}
         </div>
       </div>
