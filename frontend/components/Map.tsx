@@ -96,6 +96,24 @@ export default function ExpeditionMap({
     latitude: number;
   } | null>(null);
 
+  const [selectedSphere, setSelectedSphere] = useState<{
+    id: string;
+    name: string;
+    color: string;
+    description: string;
+    longitude: number;
+    latitude: number;
+  } | null>(null);
+
+  const [hoveredSphere, setHoveredSphere] = useState<{
+    id: string;
+    name: string;
+    color: string;
+    description: string;
+    x: number;
+    y: number;
+  } | null>(null);
+
   // Globe vs Flat map projection state (supports controlled or uncontrolled mode)
   const [internalProjection, setInternalProjection] = useState<'globe' | 'mercator'>('globe');
   const projection = controlledProjection ?? internalProjection;
@@ -112,7 +130,6 @@ export default function ExpeditionMap({
   const [historicalLayers, setHistoricalLayers] = useState<HistoricalLayerState>({
     officialBorders: true,
     indigenousAndDecentralized: true,
-    modernBordersOverlay: false,
     tordesillas: false,
     windsAndCurrents: false,
     empires: false,
@@ -369,8 +386,15 @@ export default function ExpeditionMap({
     if (historicalLayers.indigenousAndDecentralized) {
       ids.push('indigenous-territories-fill', 'decentralized-territories-fill');
     }
+    if (historicalLayers.empires) {
+      ids.push('empires-1500-fill');
+    }
     return ids;
-  }, [historicalLayers.officialBorders, historicalLayers.indigenousAndDecentralized]);
+  }, [
+    historicalLayers.officialBorders,
+    historicalLayers.indigenousAndDecentralized,
+    historicalLayers.empires,
+  ]);
 
   return (
     <div
@@ -501,13 +525,61 @@ export default function ExpeditionMap({
             const found = territories.find((t) => t.id === Number(territoryId));
             if (found) {
               setSelectedStop(null);
+              setSelectedSphere(null);
               setSelectedTerritory({
                 territory: found,
                 longitude: e.lngLat.lng,
                 latitude: e.lngLat.lat,
               });
+              return;
             }
           }
+
+          const sphereFeature = features.find((f) => f.layer?.id === 'empires-1500-fill');
+          if (sphereFeature) {
+            const sphereId = String(sphereFeature.properties?.id || '');
+            const localizedSphere = ml.spheres[sphereId];
+            setSelectedStop(null);
+            setSelectedTerritory(null);
+            setHoveredSphere(null);
+            setSelectedSphere({
+              id: sphereId,
+              name:
+                localizedSphere?.name ||
+                String(sphereFeature.properties?.name || ml.sphereBadge),
+              color: String(sphereFeature.properties?.color || '#10b981'),
+              description: localizedSphere?.description || ml.empiresDesc,
+              longitude: e.lngLat.lng,
+              latitude: e.lngLat.lat,
+            });
+          }
+        }}
+        onMouseMove={(e) => {
+          const features = e.features || [];
+          const canvas = e.target.getCanvas?.();
+          if (canvas) {
+            canvas.style.cursor = features.length > 0 ? 'pointer' : '';
+          }
+          const sphereFeature = features.find((f) => f.layer?.id === 'empires-1500-fill');
+          if (sphereFeature) {
+            const sphereId = String(sphereFeature.properties?.id || '');
+            const localizedSphere = ml.spheres[sphereId];
+            setHoveredSphere({
+              id: sphereId,
+              name:
+                localizedSphere?.name ||
+                String(sphereFeature.properties?.name || ml.sphereBadge),
+              color: String(sphereFeature.properties?.color || '#10b981'),
+              description: localizedSphere?.description || ml.empiresDesc,
+              x: e.point.x,
+              y: e.point.y,
+            });
+          } else if (hoveredSphere) {
+            setHoveredSphere(null);
+          }
+        }}
+        onMouseLeave={() => {
+          if (hoveredSphere) setHoveredSphere(null);
         }}
         onLoad={(e) => applySky(e.target)}
         onStyleData={(e) => applySky(e.target)}
@@ -593,26 +665,6 @@ export default function ExpeditionMap({
               />
             </Source>
           </>
-        )}
-
-        {/* Modern Borders Comparison Overlay (stacked above historical territory fills) */}
-        {historicalLayers.modernBordersOverlay && (
-          <Source
-            id="modern-borders-source"
-            type="geojson"
-            data="/data/modern-borders.geojson"
-          >
-            <Layer
-              id="modern-borders-line"
-              type="line"
-              paint={{
-                'line-color': activeStyleKey === 'dark' ? '#cbd5e1' : '#334155',
-                'line-width': 1.1,
-                'line-dasharray': [3, 2],
-                'line-opacity': 0.75,
-              }}
-            />
-          </Source>
         )}
 
         {/* Historical Map Overlays: Empires & Spheres of Influence (15th-16th c.) */}
@@ -927,7 +979,74 @@ export default function ExpeditionMap({
             </div>
           </Popup>
         )}
+
+        {/* Interactive Popup on Sphere of Influence Click */}
+        {selectedSphere && (
+          <Popup
+            longitude={selectedSphere.longitude}
+            latitude={selectedSphere.latitude}
+            anchor="top"
+            onClose={() => setSelectedSphere(null)}
+            closeOnClick={false}
+            closeButton={false}
+            className="z-50 text-slate-900"
+          >
+            <div className="p-2 space-y-2 max-w-xs relative">
+              <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2 pr-2">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 leading-snug">
+                    {selectedSphere.name}
+                  </h4>
+                  <span
+                    className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded text-white"
+                    style={{ backgroundColor: selectedSphere.color }}
+                  >
+                    {ml.sphereBadge}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSphere(null)}
+                  className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 font-bold text-base transition cursor-pointer shadow-xs shrink-0"
+                  title="Close popup"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {selectedSphere.description}
+              </p>
+            </div>
+          </Popup>
+        )}
       </Map>
+
+      {/* Hover Tooltip for Spheres of Influence */}
+      {hoveredSphere && selectedSphere?.id !== hoveredSphere.id && (
+        <div
+          className="pointer-events-none absolute z-30 max-w-xs rounded-lg bg-slate-950/92 backdrop-blur-md border border-slate-700/90 px-3 py-2 shadow-2xl text-xs text-slate-100"
+          style={{
+            left: Math.max(12, hoveredSphere.x + 14),
+            top: Math.max(12, hoveredSphere.y + 14),
+          }}
+        >
+          <div className="flex items-center gap-2 mb-1">
+            <span
+              className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/30"
+              style={{ backgroundColor: hoveredSphere.color }}
+            />
+            <span className="font-semibold text-slate-50 leading-tight">
+              {hoveredSphere.name}
+            </span>
+          </div>
+          <span className="inline-block text-[10px] font-medium text-amber-300 mb-1">
+            {ml.sphereBadge}
+          </span>
+          <p className="text-[11px] text-slate-300 leading-snug">
+            {hoveredSphere.description}
+          </p>
+        </div>
+      )}
 
       {/* Animated 3D Fleet Playback Overlay (synced to MapLibre globe/mercator projection) */}
       {playbackCoord && !fleet3DFallback && (
@@ -941,16 +1060,105 @@ export default function ExpeditionMap({
       )}
 
       {/* Floating map legend / status */}
-      <div className="absolute bottom-4 left-4 z-10 bg-slate-900/85 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-700 text-xs text-gray-300 flex items-center gap-3 shadow-lg">
-        <div className="flex items-center gap-1.5">
-          <span className="w-4 h-0.5 border-t-2 border-dashed border-amber-400 inline-block" />
-          <span>Active Routes ({expeditions.length})</span>
-        </div>
-        <span>•</span>
-        <div className="flex items-center gap-2">
-          <span>🚩 Departure</span>
-          <span>⚓ Waypoint</span>
-          <span>🏁 Arrival</span>
+      <div className="absolute bottom-4 left-4 z-10 bg-slate-900/90 backdrop-blur-md px-3 py-2 rounded-xl border border-slate-700 text-xs text-gray-300 shadow-lg max-w-[calc(100vw-2rem)] sm:max-w-lg space-y-2">
+        {(historicalLayers.officialBorders ||
+          historicalLayers.indigenousAndDecentralized ||
+          historicalLayers.tordesillas ||
+          historicalLayers.windsAndCurrents ||
+          historicalLayers.empires) && (
+          <div className="space-y-1.5 pb-1.5 border-b border-slate-700/80">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                {ml.legend.title}
+              </span>
+              {(historicalLayers.officialBorders ||
+                historicalLayers.indigenousAndDecentralized ||
+                historicalLayers.empires) && (
+                <span className="text-[10px] text-slate-400">
+                  {ml.legend.clickOrHoverHint}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+              {historicalLayers.officialBorders && (
+                <div className="flex items-center gap-1.5">
+                  <span className="w-4 h-2.5 rounded-[2px] border-2 border-amber-500 bg-amber-500/25 inline-block shrink-0" />
+                  <span>{ml.legend.officialBorderLine}</span>
+                </div>
+              )}
+              {historicalLayers.indigenousAndDecentralized && (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-4 h-0 border-t-2 border-dashed border-teal-400 inline-block shrink-0" />
+                    <span>{ml.legend.indigenousLine}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-4 h-0 border-t-2 border-dotted border-violet-400 inline-block shrink-0" />
+                    <span>{ml.legend.decentralizedLine}</span>
+                  </div>
+                </>
+              )}
+              {historicalLayers.tordesillas && (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-4 h-0 border-t-2 border-dashed border-rose-500 inline-block shrink-0" />
+                    <span>{ml.legend.tordesillasLine}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-4 h-0 border-t-2 border-dashed border-orange-400 inline-block shrink-0" />
+                    <span>{ml.legend.zaragozaLine}</span>
+                  </div>
+                </>
+              )}
+              {historicalLayers.windsAndCurrents && (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-4 h-0 border-t-2 border-dashed border-sky-400 inline-block shrink-0" />
+                    <span>🌬️ {ml.legend.tradeWindsLine}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-4 h-0 border-t-2 border-dashed border-teal-400 inline-block shrink-0" />
+                    <span>🌊 {ml.legend.oceanCurrentsLine}</span>
+                  </div>
+                </>
+              )}
+              {historicalLayers.empires && (
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/70 border border-emerald-400 inline-block" />
+                    <span>{ml.legend.portugueseSphere}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/70 border border-amber-400 inline-block" />
+                    <span>{ml.legend.spanishSphere}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-red-500/70 border border-red-400 inline-block" />
+                    <span>{ml.legend.ottomanSphere}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-violet-500/70 border border-violet-400 inline-block" />
+                    <span>{ml.legend.mingSphere}</span>
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex items-center gap-1.5">
+            <span className="w-4 h-0.5 border-t-2 border-dashed border-amber-400 inline-block" />
+            <span>
+              {ml.legend.activeRoutes} ({expeditions.length})
+            </span>
+          </div>
+          <span>•</span>
+          <div className="flex items-center gap-2">
+            <span>🚩 {ml.legend.departure}</span>
+            <span>⚓ {ml.legend.waypoint}</span>
+            <span>🏁 {ml.legend.arrival}</span>
+          </div>
         </div>
       </div>
     </div>

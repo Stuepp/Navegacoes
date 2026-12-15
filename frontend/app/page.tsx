@@ -194,7 +194,8 @@ export default function Home() {
     }
 
     let rafId = 0;
-    const BASE_DURATION_MS = 18000;
+    // 70% of previous 18,000ms base speed so 1x playback is calmer and easier to follow
+    const BASE_DURATION_MS = Math.round(18000 / 0.7);
 
     const tick = (now: number) => {
       if (lastFrameTimeRef.current === null) {

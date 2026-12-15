@@ -6,7 +6,6 @@ import { getTranslations, type Locale } from "@/lib/i18n";
 export interface HistoricalLayerState {
   officialBorders: boolean;
   indigenousAndDecentralized: boolean;
-  modernBordersOverlay: boolean;
   tordesillas: boolean;
   windsAndCurrents: boolean;
   empires: boolean;
@@ -31,7 +30,6 @@ export default function LayerControl({
   const activeCount =
     Number(layers.officialBorders) +
     Number(layers.indigenousAndDecentralized) +
-    Number(layers.modernBordersOverlay) +
     Number(layers.tordesillas) +
     Number(layers.windsAndCurrents) +
     Number(layers.empires);
@@ -118,25 +116,6 @@ export default function LayerControl({
               </span>
               <span className="block text-[10px] text-slate-400">
                 {ml.indigenousAndDecentralizedDesc}
-              </span>
-            </span>
-          </label>
-
-          <label className="flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={layers.modernBordersOverlay}
-              onChange={(e) =>
-                onChange({ ...layers, modernBordersOverlay: e.target.checked })
-              }
-              className="mt-0.5 accent-slate-300 rounded cursor-pointer"
-            />
-            <span>
-              <span className="block font-medium text-slate-100">
-                {ml.modernBordersOverlay}
-              </span>
-              <span className="block text-[10px] text-slate-400">
-                {ml.modernBordersOverlayDesc}
               </span>
             </span>
           </label>
