@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Character, Expedition, Patron } from "@/types/api";
+import { Character, Expedition, Patron, Stop } from "@/types/api";
 import { Locale } from "@/lib/i18n";
 import { getLocalizedText } from "@/lib/localizeEntity";
 import { resolveMediaUrl } from "@/services/api";
 import ReferencesList from "@/components/explorer/ReferencesList";
+import WaypointDetailModal from "@/components/explorer/WaypointDetailModal";
 
 export type DetailEntity =
   | { kind: "character"; entity: Character; role?: string | null }
-  | { kind: "patron"; entity: Patron };
+  | { kind: "patron"; entity: Patron }
+  | { kind: "stop"; stop: Stop; expedition: Expedition; stopRole?: "start" | "waypoint" | "end" };
 
 interface EntityDetailModalProps {
   detail: DetailEntity | null;
@@ -38,6 +40,20 @@ export default function EntityDetailModal({
   }, [detail, onClose]);
 
   if (!detail) return null;
+
+  if (detail.kind === "stop") {
+    return (
+      <WaypointDetailModal
+        stop={detail.stop}
+        expedition={detail.expedition}
+        stopRole={detail.stopRole}
+        allExpeditions={allExpeditions}
+        locale={locale}
+        onClose={onClose}
+        onSelectExpedition={onSelectExpedition}
+      />
+    );
+  }
 
   const isCharacter = detail.kind === "character";
   const character = isCharacter ? detail.entity : null;

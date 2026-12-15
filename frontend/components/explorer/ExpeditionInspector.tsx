@@ -463,7 +463,14 @@ export default function ExpeditionInspector({
                     <button
                       type="button"
                       onClick={() =>
-                        onCrossLink?.({ kind: "port", label: stop.location })
+                        onOpenDetail
+                          ? onOpenDetail({
+                              kind: "stop",
+                              stop,
+                              expedition,
+                              stopRole: kind,
+                            })
+                          : onCrossLink?.({ kind: "port", label: stop.location })
                       }
                       title={t.crossLink.clickToFilter}
                       className="text-left text-xs font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
