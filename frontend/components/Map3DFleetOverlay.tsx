@@ -245,10 +245,10 @@ export default function Map3DFleetOverlay({
       if (
         !Number.isFinite(projected.x) ||
         !Number.isFinite(projected.y) ||
-        projected.x < -160 ||
-        projected.x > w + 160 ||
-        projected.y < -160 ||
-        projected.y > h + 160
+        projected.x < -240 ||
+        projected.x > w + 240 ||
+        projected.y < -240 ||
+        projected.y > h + 240
       ) {
         fleetRoot.visible = false;
         renderer.render(scene, camera);
@@ -259,7 +259,11 @@ export default function Map3DFleetOverlay({
       fleetRoot.position.set(projected.x - w / 2, h / 2 - projected.y, 0);
 
       const zoom = map.getZoom();
-      const shipScale = THREE.MathUtils.clamp(6.5 + zoom * 2.2, 6.5, 22);
+      const clampedZoom = THREE.MathUtils.clamp(zoom, 1.5, 13);
+      const zoomNorm = (clampedZoom - 1.5) / (13 - 1.5);
+      // Progressive zoom scaling: keeps ships clearly visible when zoomed out (~10)
+      // and grows smoothly toward realistic proportions as the user zooms in (up to ~46).
+      const shipScale = 10 + Math.pow(zoomNorm, 1.55) * 36;
       fleetRoot.scale.setScalar(shipScale);
 
       const mapPitch = map.getPitch();

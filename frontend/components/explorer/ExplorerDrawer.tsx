@@ -54,7 +54,7 @@ export default function ExplorerDrawer({
   return (
     <aside
       aria-label={t.drawer.title}
-      className="fixed left-3 right-3 bottom-3 top-28 sm:top-20 sm:right-auto sm:w-88 z-20 flex flex-col rounded-2xl bg-slate-950/80 backdrop-blur-md border border-amber-500/20 shadow-2xl overflow-hidden"
+      className="fixed left-3 right-3 bottom-16 top-28 sm:top-20 sm:right-auto sm:w-88 max-h-[calc(100vh-9rem)] z-20 flex flex-col rounded-2xl bg-slate-950/80 backdrop-blur-md border border-amber-500/20 shadow-2xl overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-amber-500/15 px-4 py-3">

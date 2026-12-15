@@ -350,71 +350,6 @@ export async function removeCharacterFromExpedition(expeditionId: number, charac
 }
 
 // ==========================================
-// 5. CONTEXTUAL AI HISTORY ASSISTANT
-// Endpoints: /ai/status, /ai/ask
-// ==========================================
-
-export async function fetchAiStatus(): Promise<{ available: boolean }> {
-  const res = await fetch(`${API_BASE_URL}/ai/status`);
-  if (!res.ok) return { available: false };
-  return res.json();
-}
-
-export async function askHistoryAssistant(
-  expeditionId: number,
-  question: string,
-  locale: string
-): Promise<{ answer: string; expedition_id: number; model: string }> {
-  const res = await fetch(`${API_BASE_URL}/ai/ask`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      expedition_id: expeditionId,
-      question,
-      locale,
-    }),
-  });
-  if (!res.ok) {
-    throw new Error('Failed to query contextual history assistant');
-  }
-  return res.json();
-}
-
-export interface HistoricalDraftSuggestion {
-  historical_context: string;
-  primary_source_quote: string;
-  primary_source_ref: string;
-  indigenous_local_perspective: string;
-  model: string;
-}
-
-export async function suggestHistoricalDraft(params: {
-  name: string;
-  startLocation?: string;
-  endLocation?: string;
-  year?: string;
-  locale?: string;
-}): Promise<HistoricalDraftSuggestion> {
-  const res = await fetch(`${API_BASE_URL}/ai/draft`, {
-    method: 'POST',
-    headers: authHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({
-      name: params.name,
-      start_location: params.startLocation ?? '',
-      end_location: params.endLocation ?? '',
-      year: params.year ?? '',
-      locale: params.locale ?? 'pt-BR',
-    }),
-  });
-  handleUnauthorized(res);
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Could not generate historical draft');
-  }
-  return res.json();
-}
-
-// ==========================================
 // 6. PATRONS CRUD
 // Endpoints: /patrons/
 // ==========================================
@@ -454,39 +389,4 @@ export async function deletePatron(id: number): Promise<void> {
   });
   handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to delete patron #${id}`);
-}
-
-export interface TranslateContentParams {
-  entityType?: 'expedition' | 'stop' | 'character' | 'patron' | 'vessel_class';
-  entityId?: number;
-  sourceLocale?: string;
-  targetLocales?: string[];
-  fields?: Record<string, string>;
-}
-
-export interface TranslateContentResponse {
-  translations: Record<string, Record<string, string>>;
-  cached: boolean;
-  model: string;
-}
-
-export async function translateEntityContent(
-  params: TranslateContentParams
-): Promise<TranslateContentResponse> {
-  const res = await fetch(`${API_BASE_URL}/ai/translate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      entity_type: params.entityType ?? null,
-      entity_id: params.entityId ?? null,
-      source_locale: params.sourceLocale ?? 'pt-BR',
-      target_locales: params.targetLocales ?? ['en', 'es'],
-      fields: params.fields ?? null,
-    }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Could not translate content');
-  }
-  return res.json();
 }

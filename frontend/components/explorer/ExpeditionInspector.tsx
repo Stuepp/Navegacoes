@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { EntityTranslations, Expedition, Stop } from "@/types/api";
+import type { Expedition, Stop } from "@/types/api";
 import type { Locale, TranslationDict } from "@/lib/i18n";
 import { getLocalizedText } from "@/lib/localizeEntity";
 import {
@@ -10,11 +10,10 @@ import {
   kmToNauticalMiles,
 } from "@/lib/geoUtils";
 import { resolveVesselModelUrl } from "@/lib/vesselModels";
-import { resolveMediaUrl, translateEntityContent } from "@/services/api";
+import { resolveMediaUrl } from "@/services/api";
 import ModelViewer3D from "@/components/admin/ModelViewer3D";
 import Fleet3DModal, { type FleetModalMode } from "@/components/explorer/Fleet3DModal";
 import QuizPanel from "@/components/explorer/QuizPanel";
-import HistoryAssistant from "@/components/explorer/HistoryAssistant";
 import type { CrossLinkQuery } from "@/components/explorer/CrossLinkDrawer";
 
 export type InspectorTab =
@@ -63,11 +62,6 @@ export default function ExpeditionInspector({
   } | null>(null);
   const tabsRef = useRef<HTMLElement | null>(null);
 
-  const [runtimeTranslations, setRuntimeTranslations] = useState<
-    Record<number, EntityTranslations>
-  >({});
-  const requestedTranslationsRef = useRef<Set<string>>(new Set());
-
   const scrollTabs = (delta: number) => {
     tabsRef.current?.scrollBy({ left: delta, behavior: "smooth" });
   };
@@ -78,55 +72,10 @@ export default function ExpeditionInspector({
     }
   }, [requestedTab, expedition?.id]);
 
-  useEffect(() => {
-    if (!expedition) return;
-    const sourceLocale = expedition.source_locale || "pt-BR";
-    if (locale === sourceLocale) return;
-    const existing =
-      runtimeTranslations[expedition.id]?.[locale] ??
-      expedition.translations?.[locale];
-    if (existing && Object.keys(existing).length > 0) return;
-
-    const cacheKey = `${expedition.id}:${locale}`;
-    if (requestedTranslationsRef.current.has(cacheKey)) return;
-    requestedTranslationsRef.current.add(cacheKey);
-
-    translateEntityContent({
-      entityType: "expedition",
-      entityId: expedition.id,
-      sourceLocale,
-      targetLocales: [locale],
-    })
-      .then((res) => {
-        if (res.translations && Object.keys(res.translations).length > 0) {
-          setRuntimeTranslations((prev) => ({
-            ...prev,
-            [expedition.id]: {
-              ...(prev[expedition.id] ?? expedition.translations ?? {}),
-              ...res.translations,
-            },
-          }));
-        }
-      })
-      .catch(() => {
-        // Offline or AI unconfigured: keep graceful fallback to source text.
-      });
-  }, [expedition, locale, runtimeTranslations]);
-
   if (!expedition) return null;
 
-  const effectiveExpedition: Expedition = runtimeTranslations[expedition.id]
-    ? {
-        ...expedition,
-        translations: {
-          ...(expedition.translations ?? {}),
-          ...runtimeTranslations[expedition.id],
-        },
-      }
-    : expedition;
-
   const localizedExpeditionName = getLocalizedText(
-    effectiveExpedition,
+    expedition,
     "name",
     locale
   );
@@ -322,7 +271,7 @@ export default function ExpeditionInspector({
             </div>
 
             <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-3.5 text-sm text-slate-200 leading-relaxed">
-              {getLocalizedText(effectiveExpedition, "description", locale) ||
+              {getLocalizedText(expedition, "description", locale) ||
                 t.inspector.noDescription}
             </div>
 
@@ -660,7 +609,7 @@ export default function ExpeditionInspector({
                       {t.inspector.contextHeading}
                     </h4>
                     <p className="text-xs text-amber-50/90 leading-relaxed">
-                      {getLocalizedText(effectiveExpedition, "historical_context", locale)}
+                      {getLocalizedText(expedition, "historical_context", locale)}
                     </p>
                   </div>
                 )}
@@ -671,11 +620,11 @@ export default function ExpeditionInspector({
                       📜 {t.inspector.primarySourceHeading}
                     </div>
                     <p className="font-serif italic text-sm text-amber-100 leading-relaxed">
-                      “{getLocalizedText(effectiveExpedition, "primary_source_quote", locale)}”
+                      “{getLocalizedText(expedition, "primary_source_quote", locale)}”
                     </p>
                     {expedition.primary_source_ref && (
                       <footer className="text-[11px] text-amber-300/80 font-medium pt-1 border-t border-amber-500/15">
-                        — {getLocalizedText(effectiveExpedition, "primary_source_ref", locale)}
+                        — {getLocalizedText(expedition, "primary_source_ref", locale)}
                       </footer>
                     )}
                   </blockquote>
@@ -687,7 +636,7 @@ export default function ExpeditionInspector({
                       🌿 Perspectiva Indígena &amp; Local
                     </h4>
                     <p className="text-xs text-emerald-50/90 leading-relaxed">
-                      {getLocalizedText(effectiveExpedition, "indigenous_local_perspective", locale)}
+                      {getLocalizedText(expedition, "indigenous_local_perspective", locale)}
                     </p>
                   </div>
                 )}
@@ -718,10 +667,6 @@ export default function ExpeditionInspector({
               </>
             )}
 
-            <HistoryAssistant
-              expeditionId={expedition.id}
-              expeditionName={expedition.name}
-            />
           </div>
         )}
 
