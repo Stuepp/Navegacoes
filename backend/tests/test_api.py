@@ -105,26 +105,6 @@ def test_seed_is_idempotent():
             db.close()
 
 
-def test_ai_assistant_unavailable_without_api_key(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    with TestClient(app) as client:
-        status_resp = client.get("/ai/status")
-        assert status_resp.status_code == 200
-        assert status_resp.json() == {"available": False}
-
-        ask_resp = client.post(
-            "/ai/ask",
-            json={"expedition_id": 1, "question": "Who led this expedition?", "locale": "en"},
-        )
-        assert ask_resp.status_code == 503
-
-        unauth_draft = client.post(
-            "/ai/draft",
-            json={"name": "Cabral Voyage", "locale": "pt-BR"},
-        )
-        assert unauth_draft.status_code == 401
-
-
 def test_upload_image_and_serve_static():
     with TestClient(app) as client:
         # Unauthenticated upload is rejected
@@ -219,9 +199,7 @@ def test_patron_crud_and_character_expedition_links():
         assert refetched_char.json()["patron_entity"] is None
 
 
-def test_multilingual_translations_and_ai_translate_cache(monkeypatch):
-    from ai import router as ai_router
-
+def test_multilingual_translations_persistence():
     with TestClient(app) as client:
         headers = _get_admin_headers(client)
 
@@ -239,7 +217,11 @@ def test_multilingual_translations_and_ai_translate_cache(monkeypatch):
                     "en": {
                         "location": "Porto Seguro, Brazil",
                         "description": "First official landing of Cabral's fleet.",
-                    }
+                    },
+                    "es": {
+                        "location": "Porto Seguro, Brasil",
+                        "description": "Primer desembarco oficial de la flota de Cabral.",
+                    },
                 },
             },
         )
@@ -247,47 +229,7 @@ def test_multilingual_translations_and_ai_translate_cache(monkeypatch):
         stop = stop_resp.json()
         assert stop["source_locale"] == "pt-BR"
         assert stop["translations"]["en"]["location"] == "Porto Seguro, Brazil"
-
-        # Requesting an already-cached locale ('en') succeeds without Gemini API key
-        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-        cached_resp = client.post(
-            "/ai/translate",
-            json={
-                "entity_type": "stop",
-                "entity_id": stop["id"],
-                "source_locale": "pt-BR",
-                "target_locales": ["en"],
-            },
-        )
-        assert cached_resp.status_code == 200
-        assert cached_resp.json()["cached"] is True
-        assert cached_resp.json()["translations"]["en"]["location"] == "Porto Seguro, Brazil"
-
-        # Requesting an uncached locale ('es') calls translator and persists to DB
-        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-        monkeypatch.setattr(
-            ai_router,
-            "_call_gemini_translate",
-            lambda **kwargs: {
-                "es": {
-                    "location": "Porto Seguro, Brasil",
-                    "description": "Primer desembarco oficial de la flota de Cabral.",
-                }
-            },
-        )
-        gen_resp = client.post(
-            "/ai/translate",
-            json={
-                "entity_type": "stop",
-                "entity_id": stop["id"],
-                "source_locale": "pt-BR",
-                "target_locales": ["es"],
-            },
-        )
-        assert gen_resp.status_code == 200
-        gen_body = gen_resp.json()
-        assert gen_body["cached"] is False
-        assert gen_body["translations"]["es"]["description"].startswith("Primer desembarco")
+        assert stop["translations"]["es"]["description"].startswith("Primer desembarco")
 
         # Subsequent GET /stops/{id} returns persisted 'en' + 'es' translations
         fetched = client.get(f"/stops/{stop['id']}")

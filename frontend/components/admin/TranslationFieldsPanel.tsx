@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import type { EntityTranslations } from "@/types/api";
 import type { Locale } from "@/lib/i18n";
 import { SUPPORTED_LOCALES } from "@/lib/localizeEntity";
-import { translateEntityContent } from "@/services/api";
 
 export interface TranslatableFieldConfig {
   key: string;
@@ -46,9 +45,6 @@ export default function TranslationFieldsPanel({
   const [activeTarget, setActiveTarget] = useState<Locale>(
     targetLocales[0] ?? "en"
   );
-  const [isTranslating, setIsTranslating] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const effectiveTarget = targetLocales.includes(activeTarget)
     ? activeTarget
@@ -63,46 +59,6 @@ export default function TranslationFieldsPanel({
         [fieldKey]: value,
       },
     });
-  };
-
-  const handleAutoTranslate = async () => {
-    const sourceFields: Record<string, string> = {};
-    for (const f of fields) {
-      if (f.sourceValue.trim()) {
-        sourceFields[f.key] = f.sourceValue.trim();
-      }
-    }
-    if (Object.keys(sourceFields).length === 0) {
-      setErrorMessage("Preencha ao menos um campo antes de traduzir.");
-      return;
-    }
-
-    setIsTranslating(true);
-    setErrorMessage(null);
-    setStatusMessage(null);
-    try {
-      const res = await translateEntityContent({
-        entityType,
-        entityId,
-        sourceLocale,
-        targetLocales: [...targetLocales],
-        fields: sourceFields,
-      });
-      const merged: EntityTranslations = { ...translations };
-      for (const [loc, mapping] of Object.entries(res.translations || {})) {
-        merged[loc] = { ...(merged[loc] ?? {}), ...mapping };
-      }
-      onTranslationsChange(merged);
-      setStatusMessage("Traduções geradas! Revise abaixo antes de salvar.");
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Tradução automática indisponível; edite manualmente abaixo."
-      );
-    } finally {
-      setIsTranslating(false);
-    }
   };
 
   return (
@@ -132,28 +88,8 @@ export default function TranslationFieldsPanel({
               ))}
             </select>
           </label>
-
-          <button
-            type="button"
-            onClick={handleAutoTranslate}
-            disabled={isTranslating}
-            className="rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/40 px-2.5 py-1 text-xs font-medium text-amber-200 disabled:opacity-50 transition cursor-pointer"
-          >
-            {isTranslating ? "Traduzindo..." : "🌐 Auto-traduzir com IA"}
-          </button>
         </div>
       </div>
-
-      {statusMessage && (
-        <p className="text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-500/30 rounded-lg px-2.5 py-1.5">
-          {statusMessage}
-        </p>
-      )}
-      {errorMessage && (
-        <p className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
-          {errorMessage}
-        </p>
-      )}
 
       <div className="flex items-center gap-1.5 border-b border-slate-800 pb-2">
         {targetLocales.map((loc) => {

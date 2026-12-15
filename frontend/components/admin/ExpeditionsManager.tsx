@@ -20,7 +20,6 @@ import {
   serializeRouteToGeoJson,
 } from '@/lib/routeFormats';
 import { createZipBlob } from '@/lib/zipUtils';
-import { suggestHistoricalDraft } from '@/services/api';
 
 interface ExpeditionsManagerProps {
   expeditions: Expedition[];
@@ -63,8 +62,6 @@ export default function ExpeditionsManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bundleInputRef = useRef<HTMLInputElement>(null);
   const [isSteeringMode, setIsSteeringMode] = useState(false);
-  const [isDraftingAi, setIsDraftingAi] = useState(false);
-
   const [canvasViewState, setCanvasViewState] = useState({
     longitude: -20,
     latitude: 15,
@@ -170,37 +167,6 @@ export default function ExpeditionsManager({
     newArr[index] = newArr[targetIndex];
     newArr[targetIndex] = temp;
     setIntermediateStopIds(newArr);
-  };
-
-  const handleSuggestHistoricalDraft = async () => {
-    if (!formData.name.trim()) {
-      alert('Enter an expedition name first so the AI can draft historical context.');
-      return;
-    }
-    const startStop = stops.find((s) => s.id === formData.start_stop_id);
-    const endStop = stops.find((s) => s.id === formData.end_stop_id);
-    setIsDraftingAi(true);
-    try {
-      const draft = await suggestHistoricalDraft({
-        name: formData.name,
-        startLocation: startStop?.location,
-        endLocation: endStop?.location,
-        year: startStop?.data,
-        locale: 'pt-BR',
-      });
-      setFormData((prev) => ({
-        ...prev,
-        historical_context: draft.historical_context || prev.historical_context,
-        primary_source_quote: draft.primary_source_quote || prev.primary_source_quote,
-        primary_source_ref: draft.primary_source_ref || prev.primary_source_ref,
-        indigenous_local_perspective:
-          draft.indigenous_local_perspective || prev.indigenous_local_perspective,
-      }));
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'AI draft unavailable.');
-    } finally {
-      setIsDraftingAi(false);
-    }
   };
 
   const handleSaveExpedition = async (e: React.FormEvent) => {
@@ -823,15 +789,6 @@ export default function ExpeditionsManager({
                   <h4 className="text-sm font-semibold text-amber-400 flex items-center gap-2">
                     <span>📜</span> Historical Context & Primary Sources
                   </h4>
-                  <button
-                    type="button"
-                    onClick={handleSuggestHistoricalDraft}
-                    disabled={isDraftingAi}
-                    className="px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-200 border border-amber-500/30 text-xs font-medium transition disabled:opacity-50 cursor-pointer"
-                    title="Generate a draft using Gemini API (review before saving)"
-                  >
-                    {isDraftingAi ? '✨ Drafting...' : '✨ Suggest Historical Draft'}
-                  </button>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">

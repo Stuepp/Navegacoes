@@ -10,7 +10,6 @@ from characters.router import router as characters_router
 from patrons.router import router as patrons_router
 from uploads.router import router as uploads_router
 from auth.router import router as auth_router
-from ai.router import router as ai_router
 
 import stops.models
 import vessels.models
@@ -43,7 +42,6 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
-app.include_router(ai_router)
 app.include_router(uploads_router)
 app.include_router(patrons_router)
 app.include_router(stops_router)
