@@ -6,9 +6,11 @@ import Map, { NavigationControl, Source, Layer, Marker, Popup, type MapRef } fro
 import type { ProjectionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { FilterState } from '@/components/FilterPanel';
-import { Expedition, Stop } from '@/types/api';
+import { Expedition, HistoricalTerritory, Stop } from '@/types/api';
 import { getRouteBounds } from '@/lib/geoUtils';
-import { type Locale } from '@/lib/i18n';
+import { getTranslations, type Locale } from '@/lib/i18n';
+import { getLocalizedText } from '@/lib/localizeEntity';
+import ReferencesList from '@/components/explorer/ReferencesList';
 import WaypointContextSection from '@/components/explorer/WaypointContextSection';
 import LayerControl, {
   type HistoricalLayerState,
@@ -30,6 +32,8 @@ interface ExpeditionMapProps {
   compareIds?: [number | null, number | null] | null;
   isInspectorOpen?: boolean;
   locale?: Locale;
+  territories?: HistoricalTerritory[];
+  activeYear?: number;
 }
 
 interface ActiveStopItem {
@@ -74,13 +78,22 @@ export default function ExpeditionMap({
   compareIds = null,
   isInspectorOpen = false,
   locale = 'pt-BR',
+  territories = [],
+  activeYear = 1500,
 }: ExpeditionMapProps) {
   const mapRef = useRef<MapRef | null>(null);
+  const ml = getTranslations(locale).mapLayers;
 
   const [selectedStop, setSelectedStop] = useState<{
     stop: Stop;
     expId?: number;
     expeditionName?: string;
+  } | null>(null);
+
+  const [selectedTerritory, setSelectedTerritory] = useState<{
+    territory: HistoricalTerritory;
+    longitude: number;
+    latitude: number;
   } | null>(null);
 
   // Globe vs Flat map projection state (supports controlled or uncontrolled mode)
@@ -97,6 +110,9 @@ export default function ExpeditionMap({
   // Colored map style state (Default to CARTO Voyager)
   const [activeStyleKey, setActiveStyleKey] = useState<MapStyleKey>('voyager');
   const [historicalLayers, setHistoricalLayers] = useState<HistoricalLayerState>({
+    officialBorders: true,
+    indigenousAndDecentralized: true,
+    modernBordersOverlay: false,
     tordesillas: false,
     windsAndCurrents: false,
     empires: false,
@@ -317,6 +333,45 @@ export default function ExpeditionMap({
   const compareIdB = compareIds?.[1] ?? -1;
   const hasCompare = compareIdA !== -1 || compareIdB !== -1;
 
+  // Period-filtered historical territories grouped by category
+  const territoryCollections = useMemo(() => {
+    const active = (territories || []).filter(
+      (t) => t.valid_from_year <= activeYear && activeYear <= t.valid_to_year
+    );
+
+    const toCollection = (items: HistoricalTerritory[]): GeoJSON.FeatureCollection => ({
+      type: 'FeatureCollection',
+      features: items
+        .filter((t) => t.geojson && (t.geojson.type === 'Polygon' || t.geojson.type === 'MultiPolygon'))
+        .map((t) => ({
+          type: 'Feature' as const,
+          properties: {
+            territoryId: t.id,
+            color: t.color || '#d97706',
+            name: getLocalizedText(t, 'name', locale) || t.name,
+          },
+          geometry: t.geojson as GeoJSON.Geometry,
+        })),
+    });
+
+    return {
+      official: toCollection(active.filter((t) => t.territory_type === 'official_border')),
+      indigenous: toCollection(active.filter((t) => t.territory_type === 'indigenous_tribe')),
+      decentralized: toCollection(active.filter((t) => t.territory_type === 'decentralized_nation')),
+    };
+  }, [territories, activeYear, locale]);
+
+  const interactiveLayerIds = useMemo(() => {
+    const ids = ['routes-line', 'routes-glow'];
+    if (historicalLayers.officialBorders) {
+      ids.push('official-territories-fill');
+    }
+    if (historicalLayers.indigenousAndDecentralized) {
+      ids.push('indigenous-territories-fill', 'decentralized-territories-fill');
+    }
+    return ids;
+  }, [historicalLayers.officialBorders, historicalLayers.indigenousAndDecentralized]);
+
   return (
     <div
       className={`w-full h-full relative bg-[#030712] map-ctrl-dock ${
@@ -405,7 +460,12 @@ export default function ExpeditionMap({
         </div>
 
         {/* Historical Layers Toggle */}
-        <LayerControl layers={historicalLayers} onChange={setHistoricalLayers} />
+        <LayerControl
+          layers={historicalLayers}
+          onChange={setHistoricalLayers}
+          locale={locale}
+          activeYear={activeYear}
+        />
       </div>
 
       <Map
@@ -423,18 +483,137 @@ export default function ExpeditionMap({
         }
         mapStyle={MAP_STYLES[activeStyleKey].url}
         style={{ width: '100%', height: '100%' }}
-        interactiveLayerIds={['routes-line', 'routes-glow']}
+        interactiveLayerIds={interactiveLayerIds}
         onClick={(e) => {
-          const feature = e.features?.[0];
-          const expId = feature?.properties?.id;
+          const features = e.features || [];
+          const routeFeature = features.find(
+            (f) => f.layer?.id === 'routes-line' || f.layer?.id === 'routes-glow'
+          );
+          const expId = routeFeature?.properties?.id;
           if (expId !== undefined && onSelectExpedition) {
             onSelectExpedition(Number(expId));
+            return;
+          }
+
+          const territoryFeature = features.find((f) => f.properties?.territoryId !== undefined);
+          const territoryId = territoryFeature?.properties?.territoryId;
+          if (territoryId !== undefined) {
+            const found = territories.find((t) => t.id === Number(territoryId));
+            if (found) {
+              setSelectedStop(null);
+              setSelectedTerritory({
+                territory: found,
+                longitude: e.lngLat.lng,
+                latitude: e.lngLat.lat,
+              });
+            }
           }
         }}
         onLoad={(e) => applySky(e.target)}
         onStyleData={(e) => applySky(e.target)}
       >
         <NavigationControl position="top-right" />
+
+        {/* Dynamic Historical Territories (Official Borders) */}
+        {historicalLayers.officialBorders && (
+          <Source
+            id="official-territories-source"
+            type="geojson"
+            data={territoryCollections.official}
+          >
+            <Layer
+              id="official-territories-fill"
+              type="fill"
+              paint={{
+                'fill-color': ['get', 'color'],
+                'fill-opacity': 0.22,
+              }}
+            />
+            <Layer
+              id="official-territories-outline"
+              type="line"
+              paint={{
+                'line-color': ['get', 'color'],
+                'line-width': 2,
+                'line-opacity': 0.85,
+              }}
+            />
+          </Source>
+        )}
+
+        {/* Dynamic Historical Territories (Indigenous Tribes & Decentralized Nations) */}
+        {historicalLayers.indigenousAndDecentralized && (
+          <>
+            <Source
+              id="indigenous-territories-source"
+              type="geojson"
+              data={territoryCollections.indigenous}
+            >
+              <Layer
+                id="indigenous-territories-fill"
+                type="fill"
+                paint={{
+                  'fill-color': ['get', 'color'],
+                  'fill-opacity': 0.25,
+                }}
+              />
+              <Layer
+                id="indigenous-territories-outline"
+                type="line"
+                paint={{
+                  'line-color': ['get', 'color'],
+                  'line-width': 2,
+                  'line-dasharray': [4, 2],
+                  'line-opacity': 0.85,
+                }}
+              />
+            </Source>
+            <Source
+              id="decentralized-territories-source"
+              type="geojson"
+              data={territoryCollections.decentralized}
+            >
+              <Layer
+                id="decentralized-territories-fill"
+                type="fill"
+                paint={{
+                  'fill-color': ['get', 'color'],
+                  'fill-opacity': 0.2,
+                }}
+              />
+              <Layer
+                id="decentralized-territories-outline"
+                type="line"
+                paint={{
+                  'line-color': ['get', 'color'],
+                  'line-width': 2,
+                  'line-dasharray': [2, 2],
+                  'line-opacity': 0.85,
+                }}
+              />
+            </Source>
+          </>
+        )}
+
+        {/* Modern Borders Comparison Overlay (stacked above historical territory fills) */}
+        {historicalLayers.modernBordersOverlay && (
+          <Source
+            id="modern-borders-source"
+            type="geojson"
+            data="/data/modern-borders.geojson"
+          >
+            <Layer
+              id="modern-borders-line"
+              type="line"
+              paint={{
+                'line-color': activeStyleKey === 'dark' ? '#cbd5e1' : '#334155',
+                'line-width': 1.1,
+                'line-dasharray': [3, 2],
+                'line-opacity': 0.75,
+              }}
+            />
+          </Source>
+        )}
 
         {/* Historical Map Overlays: Empires & Spheres of Influence (15th-16th c.) */}
         {historicalLayers.empires && (
@@ -684,6 +863,67 @@ export default function ExpeditionMap({
                 <span>Lat: {selectedStop.stop.latitude.toFixed(3)}°</span>
                 <span>Lng: {selectedStop.stop.longitude.toFixed(3)}°</span>
               </div>
+            </div>
+          </Popup>
+        )}
+
+        {/* Interactive Popup on Historical Territory Click */}
+        {selectedTerritory && (
+          <Popup
+            longitude={selectedTerritory.longitude}
+            latitude={selectedTerritory.latitude}
+            anchor="top"
+            onClose={() => setSelectedTerritory(null)}
+            closeOnClick={false}
+            closeButton={false}
+            className="z-50 text-slate-900"
+          >
+            <div className="p-2 space-y-2 max-w-xs relative">
+              <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2 pr-2">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 leading-snug">
+                    {getLocalizedText(selectedTerritory.territory, 'name', locale) ||
+                      selectedTerritory.territory.name}
+                  </h4>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span
+                      className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded text-white"
+                      style={{ backgroundColor: selectedTerritory.territory.color || '#d97706' }}
+                    >
+                      {ml.territoryTypes[selectedTerritory.territory.territory_type]}
+                    </span>
+                    <span className="inline-block text-[11px] font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
+                      {ml.periodLabel}: {selectedTerritory.territory.valid_from_year}–
+                      {selectedTerritory.territory.valid_to_year}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTerritory(null)}
+                  className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 font-bold text-base transition cursor-pointer shadow-xs shrink-0"
+                  title="Close popup"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {getLocalizedText(selectedTerritory.territory, 'description', locale) ||
+                  selectedTerritory.territory.description ||
+                  ml.noDescription}
+              </p>
+              {selectedTerritory.territory.references &&
+                selectedTerritory.territory.references.length > 0 && (
+                  <div className="pt-1 border-t border-slate-100">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                      {ml.sourcesHeading}
+                    </p>
+                    <ReferencesList
+                      references={selectedTerritory.territory.references}
+                      compact
+                    />
+                  </div>
+                )}
             </div>
           </Popup>
         )}

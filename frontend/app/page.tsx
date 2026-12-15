@@ -26,7 +26,9 @@ import {
   getExpeditionProgressCoords,
   interpolateRoutePoint,
 } from "@/lib/geoUtils";
-import type { Stop } from "@/types/api";
+import { INITIAL_TERRITORIES } from "@/lib/mockData";
+import { fetchTerritories } from "@/services/api";
+import type { HistoricalTerritory, Stop } from "@/types/api";
 
 export default function Home() {
   const { locale, toggleLocale, t } = useLocale();
@@ -80,6 +82,23 @@ export default function Home() {
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
   const [playbackProgress, setPlaybackProgress] = useState(0);
   const lastFrameTimeRef = useRef<number | null>(null);
+  const [territories, setTerritories] = useState<HistoricalTerritory[]>(INITIAL_TERRITORIES);
+
+  useEffect(() => {
+    let active = true;
+    fetchTerritories()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setTerritories(data);
+        }
+      })
+      .catch(() => {
+        // Keep INITIAL_TERRITORIES offline fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const selectedExpedition = useMemo(
     () => expeditions.find((e) => e.id === selectedExpeditionId) ?? null,
@@ -113,6 +132,20 @@ export default function Home() {
 
   const playbackCoord = playbackState.coord;
   const playbackBearing = playbackState.bearing;
+
+  const activeYear = useMemo(() => {
+    if (selectedExpedition) {
+      const startYear = Number(selectedExpedition.start?.data?.slice(0, 4));
+      const endYear = Number(selectedExpedition.end?.data?.slice(0, 4));
+      if (Number.isFinite(startYear) && startYear > 0) {
+        if ((isPlaying || playbackProgress > 0) && Number.isFinite(endYear) && endYear >= startYear) {
+          return Math.round(startYear + (endYear - startYear) * playbackProgress);
+        }
+        return startYear;
+      }
+    }
+    return Math.round((yearRange.min + yearRange.max) / 2);
+  }, [selectedExpedition, isPlaying, playbackProgress, yearRange.min, yearRange.max]);
 
   useEffect(() => {
     setIsPlaying(false);
@@ -238,6 +271,8 @@ export default function Home() {
           compareIds={compareOpen ? compareIds : null}
           isInspectorOpen={Boolean(selectedExpedition && !classroomMode)}
           locale={locale}
+          territories={territories}
+          activeYear={activeYear}
         />
       </div>
 
