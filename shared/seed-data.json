@@ -1327,5 +1327,442 @@
         }
       ]
     }
+  ],
+  "territories": [
+    {
+      "id": 1,
+      "name": "Reino de Portugal",
+      "territory_type": "official_border",
+      "valid_from_year": 1490,
+      "valid_to_year": 1520,
+      "color": "#16a34a",
+      "description": "Monarquia ibérica sob D. Manuel I (1495–1521), consolidada dentro de fronteiras continentais estáveis desde o Tratado de Alcanizes (1297) e centro articulador da Carreira da Índia.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-9.52, 38.72],
+          [-9.40, 39.80],
+          [-8.88, 41.87],
+          [-8.16, 42.15],
+          [-6.78, 41.90],
+          [-6.20, 41.55],
+          [-6.85, 40.30],
+          [-7.05, 39.05],
+          [-7.40, 37.20],
+          [-8.95, 37.02],
+          [-9.52, 38.72]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Disney, A. R. — A History of Portugal and the Portuguese Empire (Cambridge University Press, 2009)",
+          "url": "https://www.cambridge.org/core/books/history-of-portugal-and-the-portuguese-empire/2688D79D89C1D719C2A723DA6D2F0249"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Reino de Portugal — Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/Reino_de_Portugal"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Reino de Portugal",
+          "description": "Monarquia ibérica sob D. Manuel I (1495–1521), consolidada dentro de fronteiras continentais estáveis desde o Tratado de Alcanizes (1297) e centro articulador da Carreira da Índia."
+        },
+        "en": {
+          "name": "Kingdom of Portugal",
+          "description": "Iberian monarchy under King Manuel I (1495–1521), consolidated within stable continental borders since the Treaty of Alcañices (1297) and core hub of the India Run."
+        },
+        "es": {
+          "name": "Reino de Portugal",
+          "description": "Monarquía ibérica bajo Manuel I (1495–1521), consolidada dentro de fronteras continentales estables desde el Tratado de Alcañices (1297) y núcleo de la Carrera de la India."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Coroa de Castela",
+      "territory_type": "official_border",
+      "valid_from_year": 1490,
+      "valid_to_year": 1520,
+      "color": "#eab308",
+      "description": "Coroa ibérica unida dinasticamente a Aragão pelos Reis Católicos; signatária do Tratado de Tordesilhas (1494) que dividiu as áreas de navegação e conquista ultramarina com Portugal.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-8.85, 43.45],
+          [-4.30, 43.45],
+          [-1.80, 43.30],
+          [-1.60, 40.90],
+          [-1.50, 38.00],
+          [-2.00, 36.70],
+          [-5.60, 36.00],
+          [-7.40, 37.20],
+          [-7.05, 39.05],
+          [-6.85, 40.30],
+          [-6.20, 41.55],
+          [-6.78, 41.90],
+          [-8.16, 42.15],
+          [-8.85, 43.45]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Elliott, J. H. — Imperial Spain 1469–1716 (Penguin, 2002)",
+          "url": "https://en.wikipedia.org/wiki/Crown_of_Castile"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Tratado de Tordesilhas — Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/Tratado_de_Tordesilhas"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Coroa de Castela",
+          "description": "Coroa ibérica unida dinasticamente a Aragão pelos Reis Católicos; signatária do Tratado de Tordesilhas (1494) que dividiu as áreas de navegação e conquista ultramarina com Portugal."
+        },
+        "en": {
+          "name": "Crown of Castile",
+          "description": "Iberian crown dynastically united with Aragon under the Catholic Monarchs; co-signatory of the Treaty of Tordesillas (1494) dividing overseas spheres with Portugal."
+        },
+        "es": {
+          "name": "Corona de Castilla",
+          "description": "Corona ibérica unida dinásticamente a Aragón bajo los Reyes Católicos; signataria del Tratado de Tordesillas (1494) que delimitó la expansión ultramarina con Portugal."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Sultanato de Kilwa",
+      "territory_type": "official_border",
+      "valid_from_year": 1490,
+      "valid_to_year": 1515,
+      "color": "#0284c7",
+      "description": "Principal potência comercial suaíli da África Oriental no final do século XV, controlando o comércio marítimo de ouro proveniente de Sofala e do Planalto do Zimbábue.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [39.00, -7.80],
+          [40.10, -7.80],
+          [40.30, -10.80],
+          [39.60, -14.80],
+          [35.20, -19.80],
+          [34.30, -20.50],
+          [33.80, -19.40],
+          [38.40, -14.50],
+          [39.00, -7.80]
+        ]]
+      },
+      "references": [
+        {
+          "type": "article",
+          "title": "Chittick, H. N. — Kilwa: An Islamic Trading City on the East African Coast (1974)",
+          "url": "https://en.wikipedia.org/wiki/Kilwa_Sultanate"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Sultanato de Quíloa — Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/Sultanato_de_Qu%C3%ADloa"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Sultanato de Kilwa",
+          "description": "Principal potência comercial suaíli da África Oriental no final do século XV, controlando o comércio marítimo de ouro proveniente de Sofala e do Planalto do Zimbábue."
+        },
+        "en": {
+          "name": "Kilwa Sultanate",
+          "description": "Leading Swahili maritime power of East Africa in the late 15th century, controlling the gold trade flowing from Sofala and the Zimbabwe Plateau."
+        },
+        "es": {
+          "name": "Sultanato de Kilwa",
+          "description": "Principal potencia marítima suajili de África Oriental a fines del siglo XV, reguladora del comercio de oro procedente de Sofala y la meseta de Zimbabue."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Reino de Calicute (Samorim)",
+      "territory_type": "official_border",
+      "valid_from_year": 1490,
+      "valid_to_year": 1520,
+      "color": "#dc2626",
+      "description": "Reino governado pelo Samorim (Zamorin) na Costa do Malabar, grande empório cosmopolita da pimenta-do-reino onde Vasco da Gama aportou em 1498.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [75.45, 11.75],
+          [76.35, 11.75],
+          [76.45, 10.65],
+          [75.75, 10.60],
+          [75.45, 11.75]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Subrahmanyam, Sanjay — The Career and Legend of Vasco da Gama (Cambridge, 1997)",
+          "url": "https://en.wikipedia.org/wiki/Kingdom_of_Calicut"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Samorim — Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/Samorim"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Reino de Calicute (Samorim)",
+          "description": "Reino governado pelo Samorim (Zamorin) na Costa do Malabar, grande empório cosmopolita da pimenta-do-reino onde Vasco da Gama aportou em 1498."
+        },
+        "en": {
+          "name": "Kingdom of Calicut (Zamorin)",
+          "description": "Malabar Coast kingdom ruled by the Zamorin, cosmopolitan pepper emporium where Vasco da Gama made landfall in May 1498."
+        },
+        "es": {
+          "name": "Reino de Calicut (Zamorín)",
+          "description": "Reino de la costa de Malabar gobernado por el Zamorín, gran emporio cosmopolita de la pimienta donde arribó Vasco da Gama en 1498."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Reino de Cochim",
+      "territory_type": "official_border",
+      "valid_from_year": 1490,
+      "valid_to_year": 1520,
+      "color": "#9333ea",
+      "description": "Reino de Perumpadappu Swaroopam ao sul de Calicute; aliou-se a Pedro Álvares Cabral em 1500 para equilibrar a hegemonia regional do Samorim, tornando-se a principal feitoria portuguesa na Índia.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [75.90, 10.55],
+          [76.65, 10.55],
+          [76.65, 9.45],
+          [76.05, 9.45],
+          [75.90, 10.55]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Malekandathil, Pius — Portuguese Cochin and the Maritime Trade of India (Manohar, 2001)",
+          "url": "https://en.wikipedia.org/wiki/Kingdom_of_Cochin"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Reino de Cochim — Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/Reino_de_Cochim"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Reino de Cochim",
+          "description": "Reino de Perumpadappu Swaroopam ao sul de Calicute; aliou-se a Pedro Álvares Cabral em 1500 para equilibrar a hegemonia regional do Samorim, tornando-se a principal feitoria portuguesa na Índia."
+        },
+        "en": {
+          "name": "Kingdom of Cochin",
+          "description": "Perumpadappu Swaroopam kingdom south of Calicut; allied with Pedro Álvares Cabral in 1500 to counter Calicut's hegemony and became Portugal's primary Indian factory."
+        },
+        "es": {
+          "name": "Reino de Cochín",
+          "description": "Reino al sur de Calicut que se alió con Pedro Álvares Cabral en 1500 para contrarrestar la hegemonía del Zamorín y se convirtió en la principal factoría portuguesa en la India."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Território Tupiniquim (Porto Seguro)",
+      "territory_type": "indigenous_tribe",
+      "valid_from_year": 1490,
+      "valid_to_year": 1550,
+      "color": "#ea580c",
+      "description": "Território costeiro habitado pelo povo Tupiniquim, de língua tupi, na região do Monte Pascoal e Porto Seguro; protagonizou os primeiros contatos descritos na Carta de Pero Vaz de Caminha (1500).",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-40.15, -15.30],
+          [-38.80, -15.30],
+          [-39.00, -17.60],
+          [-40.35, -17.60],
+          [-40.15, -15.30]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Cunha, Manuela Carneiro da (org.) — História dos Índios no Brasil (Companhia das Letras, 1992)",
+          "url": "https://pt.wikipedia.org/wiki/Tupiniquins"
+        },
+        {
+          "type": "article",
+          "title": "Carta de Pero Vaz de Caminha a El-Rei D. Manuel (1º de maio de 1500)",
+          "url": "https://pt.wikipedia.org/wiki/Carta_de_Pero_Vaz_de_Caminha"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Território Tupiniquim (Porto Seguro)",
+          "description": "Território costeiro habitado pelo povo Tupiniquim, de língua tupi, na região do Monte Pascoal e Porto Seguro; protagonizou os primeiros contatos descritos na Carta de Pero Vaz de Caminha (1500)."
+        },
+        "en": {
+          "name": "Tupiniquim Territory (Porto Seguro)",
+          "description": "Coastal territory of the Tupi-speaking Tupiniquim people around Monte Pascoal and Porto Seguro; site of the April 1500 encounters recorded by Pero Vaz de Caminha."
+        },
+        "es": {
+          "name": "Territorio Tupiniquín (Porto Seguro)",
+          "description": "Territorio costero del pueblo tupiniquín, de habla tupí, en la región de Monte Pascoal y Porto Seguro; escenario de los primeros contactos relatados por Pero Vaz de Caminha (1500)."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Povos Khoikhoi (Região do Cabo)",
+      "territory_type": "indigenous_tribe",
+      "valid_from_year": 1490,
+      "valid_to_year": 1650,
+      "color": "#d97706",
+      "description": "Comunidades pastoris Khoikhoi distribuídas entre a Baía de Santa Helena, o Cabo da Boa Esperança e a Baía de Mossel, com as quais Vasco da Gama trocou mantimentos em 1497.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [17.75, -32.20],
+          [22.60, -32.80],
+          [22.40, -34.45],
+          [18.10, -34.45],
+          [17.75, -32.20]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Elphick, Richard — Khoikhoi and the Founding of White South Africa (Ravan Press, 1985)",
+          "url": "https://en.wikipedia.org/wiki/Khoekhoe"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Cóis (Khoikhoi) — Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/C%C3%B3is"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Povos Khoikhoi (Região do Cabo)",
+          "description": "Comunidades pastoris Khoikhoi distribuídas entre a Baía de Santa Helena, o Cabo da Boa Esperança e a Baía de Mossel, com as quais Vasco da Gama trocou mantimentos em 1497."
+        },
+        "en": {
+          "name": "Khoikhoi Peoples (Cape Region)",
+          "description": "Pastoralist Khoikhoi communities across St. Helena Bay, the Cape of Good Hope, and Mossel Bay, with whom Vasco da Gama bartered supplies in 1497."
+        },
+        "es": {
+          "name": "Pueblos Khoikhoi (Región del Cabo)",
+          "description": "Comunidades pastoriles khoikhoi entre la Bahía de Santa Elena, el Cabo de Buena Esperanza y la Bahía de Mossel, con quienes Vasco da Gama intercambió víveres en 1497."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Cidades-Estado Suaíli Costeiras (Mombaça e Melinde)",
+      "territory_type": "decentralized_nation",
+      "valid_from_year": 1490,
+      "valid_to_year": 1520,
+      "color": "#0d9488",
+      "description": "Rede urbana autônoma de cidades mercantis suaílis (Melinde, Mombaça, Pate e Lamu) sem Estado central único; Melinde forneceu a Vasco da Gama o piloto experiente para a travessia das monções.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [39.20, -2.10],
+          [41.10, -2.10],
+          [40.40, -4.60],
+          [39.10, -4.60],
+          [39.20, -2.10]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Horton, Mark & Middleton, John — The Swahili: The Social Landscape of a Mercantile Society (Blackwell, 2000)",
+          "url": "https://en.wikipedia.org/wiki/Swahili_city-states"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Malindi — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Malindi"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Cidades-Estado Suaíli Costeiras (Mombaça e Melinde)",
+          "description": "Rede urbana autônoma de cidades mercantis suaílis (Melinde, Mombaça, Pate e Lamu) sem Estado central único; Melinde forneceu a Vasco da Gama o piloto experiente para a travessia das monções."
+        },
+        "en": {
+          "name": "Coastal Swahili City-States (Mombasa & Malindi)",
+          "description": "Decentralized network of autonomous Swahili mercantile city-states (Malindi, Mombasa, Pate, Lamu); Malindi supplied Vasco da Gama with an experienced Indian Ocean pilot."
+        },
+        "es": {
+          "name": "Ciudades-Estado Suajili Costeras (Mombasa y Malindi)",
+          "description": "Red descentralizada de ciudades mercantiles suajili autónomas (Malindi, Mombasa, Pate, Lamu); Malindi proporcionó a Vasco da Gama el piloto para cruzar el océano Índico."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Confederação Tupinambá (Costa Atlântica)",
+      "territory_type": "decentralized_nation",
+      "valid_from_year": 1490,
+      "valid_to_year": 1550,
+      "color": "#f59e0b",
+      "description": "Ampla rede de aldeias e alianças políticas tupinambás ao longo da faixa atlântica entre o Recôncavo Baiano e a Baía de Guanabara, organizada de forma descentralizada por parentesco e liderança guerreira.",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-39.20, -12.60],
+          [-38.10, -12.60],
+          [-40.10, -20.50],
+          [-42.90, -23.10],
+          [-44.50, -23.10],
+          [-41.50, -19.80],
+          [-39.20, -12.60]
+        ]]
+      },
+      "references": [
+        {
+          "type": "book",
+          "title": "Fausto, Carlos — Os Índios antes do Brasil (Zahar, 2000)",
+          "url": "https://pt.wikipedia.org/wiki/Tupinamb%C3%A1s"
+        },
+        {
+          "type": "book",
+          "title": "Fernandes, Florestan — Organização Social dos Tupinambá (1949)",
+          "url": "https://pt.wikipedia.org/wiki/Confedera%C3%A7%C3%A3o_dos_Tamoios"
+        }
+      ],
+      "source_locale": "pt-BR",
+      "translations": {
+        "pt-BR": {
+          "name": "Confederação Tupinambá (Costa Atlântica)",
+          "description": "Ampla rede de aldeias e alianças políticas tupinambás ao longo da faixa atlântica entre o Recôncavo Baiano e a Baía de Guanabara, organizada de forma descentralizada por parentesco e liderança guerreira."
+        },
+        "en": {
+          "name": "Tupinambá Confederation (Atlantic Coast)",
+          "description": "Broad decentralized network of Tupinambá villages and kin-based political alliances stretching along the Atlantic littoral from Bahia to Guanabara Bay."
+        },
+        "es": {
+          "name": "Confederación Tupinambá (Costa Atlántica)",
+          "description": "Amplia red descentralizada de aldeas y alianzas políticas tupinambás a lo largo del litoral atlántico entre Bahía y la bahía de Guanabara."
+        }
+      }
+    }
   ]
 }

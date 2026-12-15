@@ -150,3 +150,44 @@ export interface ExpeditionCreate {
   references?: ReferenceItem[] | null;
   stop_media?: ExpeditionStopMediaItem[];
 }
+
+export type TerritoryType = 'official_border' | 'indigenous_tribe' | 'decentralized_nation';
+
+export interface GeoJsonPolygon {
+  type: 'Polygon';
+  coordinates: number[][][];
+}
+
+export interface GeoJsonMultiPolygon {
+  type: 'MultiPolygon';
+  coordinates: number[][][][];
+}
+
+export type TerritoryGeoJson = GeoJsonPolygon | GeoJsonMultiPolygon;
+
+export interface HistoricalTerritory {
+  id: number;
+  name: string;
+  territory_type: TerritoryType;
+  valid_from_year: number;
+  valid_to_year: number;
+  color: string;
+  description?: string | null;
+  geojson: TerritoryGeoJson;
+  references?: ReferenceItem[] | null;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
+}
+
+export interface HistoricalTerritoryCreate {
+  name: string;
+  territory_type: TerritoryType;
+  valid_from_year: number;
+  valid_to_year: number;
+  color: string;
+  description?: string | null;
+  geojson: TerritoryGeoJson;
+  references?: ReferenceItem[] | null;
+  source_locale?: string | null;
+  translations?: EntityTranslations | null;
+}

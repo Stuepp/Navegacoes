@@ -17,6 +17,7 @@ import vessels.models  # noqa: F401
 import characters.models  # noqa: F401
 import patrons.models  # noqa: F401
 import expeditions.models  # noqa: F401
+import territories.models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

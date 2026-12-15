@@ -241,3 +241,81 @@ def test_multilingual_translations_persistence():
         del_stop = client.delete(f"/stops/{stop['id']}", headers=headers)
         assert del_stop.status_code == 200
 
+
+def test_historical_territories_crud_and_validation():
+    with TestClient(app) as client:
+        # Unauthenticated POST is rejected
+        unauth = client.post(
+            "/territories/",
+            json={
+                "name": "Test Kingdom",
+                "territory_type": "official_border",
+                "valid_from_year": 1490,
+                "valid_to_year": 1520,
+                "color": "#d97706",
+                "geojson": {
+                    "type": "Polygon",
+                    "coordinates": [[[-9.5, 37.0], [-7.0, 37.0], [-7.0, 42.0], [-9.5, 42.0], [-9.5, 37.0]]],
+                },
+            },
+        )
+        assert unauth.status_code == 401
+
+        headers = _get_admin_headers(client)
+
+        # Out-of-bounds coordinate is rejected (422)
+        invalid_coord = client.post(
+            "/territories/",
+            headers=headers,
+            json={
+                "name": "Invalid Coords",
+                "territory_type": "official_border",
+                "valid_from_year": 1490,
+                "valid_to_year": 1520,
+                "geojson": {
+                    "type": "Polygon",
+                    "coordinates": [[[195.0, 37.0], [-7.0, 37.0], [-7.0, 42.0], [-9.5, 42.0], [195.0, 37.0]]],
+                },
+            },
+        )
+        assert invalid_coord.status_code == 422
+
+        # Valid create
+        create_resp = client.post(
+            "/territories/",
+            headers=headers,
+            json={
+                "name": "Reino de Teste 1500",
+                "territory_type": "indigenous_tribe",
+                "valid_from_year": 1495,
+                "valid_to_year": 1510,
+                "color": "#10b981",
+                "description": "Território de teste.",
+                "geojson": {
+                    "type": "Polygon",
+                    "coordinates": [[[-40.0, -17.0], [-38.5, -17.0], [-38.5, -15.5], [-40.0, -15.5], [-40.0, -17.0]]],
+                },
+                "references": [{"type": "book", "title": "História Geral", "url": "https://example.org/book"}],
+                "source_locale": "pt-BR",
+                "translations": {"en": {"name": "Test Kingdom 1500", "description": "Test territory."}},
+            },
+        )
+        assert create_resp.status_code == 200
+        created = create_resp.json()
+        territory_id = created["id"]
+        assert created["territory_type"] == "indigenous_tribe"
+
+        # Year filtering (?year=1500 includes it, ?year=1600 excludes it)
+        list_1500 = client.get("/territories/?year=1500")
+        assert list_1500.status_code == 200
+        assert any(t["id"] == territory_id for t in list_1500.json())
+
+        list_1600 = client.get("/territories/?year=1600")
+        assert list_1600.status_code == 200
+        assert not any(t["id"] == territory_id for t in list_1600.json())
+
+        # Delete cleans up
+        del_resp = client.delete(f"/territories/{territory_id}", headers=headers)
+        assert del_resp.status_code == 200
+
+

@@ -1,5 +1,18 @@
 import seedData from '../../shared/seed-data.json';
-import { Stop, VesselClass, Vessel, Character, Expedition, ExpeditionStopMediaItem, Patron, EntityTranslations, ReferenceItem } from '@/types/api';
+import {
+  Stop,
+  VesselClass,
+  Vessel,
+  Character,
+  Expedition,
+  ExpeditionStopMediaItem,
+  Patron,
+  EntityTranslations,
+  ReferenceItem,
+  HistoricalTerritory,
+  TerritoryType,
+  TerritoryGeoJson,
+} from '@/types/api';
 
 export const INITIAL_STOPS: Stop[] = seedData.stops.map((s) => ({
   ...s,
@@ -77,4 +90,20 @@ export const INITIAL_EXPEDITIONS: Expedition[] = seedData.expeditions.map((exp) 
       return character ? { role: link.role, character } : null;
     })
     .filter((item): item is { role: string; character: Character } => Boolean(item)),
+}));
+
+export const INITIAL_TERRITORIES: HistoricalTerritory[] = (
+  (seedData as { territories?: Array<Record<string, unknown>> }).territories ?? []
+).map((t) => ({
+  id: t.id as number,
+  name: t.name as string,
+  territory_type: (t.territory_type as TerritoryType) ?? 'official_border',
+  valid_from_year: t.valid_from_year as number,
+  valid_to_year: t.valid_to_year as number,
+  color: (t.color as string) ?? '#d97706',
+  description: (t.description as string | null) ?? null,
+  geojson: t.geojson as TerritoryGeoJson,
+  references: (t.references as ReferenceItem[] | null) ?? null,
+  source_locale: (t.source_locale as string | null) ?? 'pt-BR',
+  translations: (t.translations as EntityTranslations | null) ?? null,
 }));
