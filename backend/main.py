@@ -8,6 +8,7 @@ from expeditions.router import router as expeditions_router
 from vessels.router import router as vessels_router
 from characters.router import router as characters_router
 from patrons.router import router as patrons_router
+from territories.router import router as territories_router
 from uploads.router import router as uploads_router
 from auth.router import router as auth_router
 
@@ -16,6 +17,7 @@ import vessels.models
 import characters.models
 import patrons.models
 import expeditions.models
+import territories.models
 from db import create_table
 from seed import seed
 
@@ -48,3 +50,4 @@ app.include_router(stops_router)
 app.include_router(expeditions_router)
 app.include_router(vessels_router)
 app.include_router(characters_router)
+app.include_router(territories_router)

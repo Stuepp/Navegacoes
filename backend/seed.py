@@ -9,12 +9,14 @@ import vessels.models  # noqa: F401
 import characters.models  # noqa: F401
 import patrons.models  # noqa: F401
 import expeditions.models  # noqa: F401
+import territories.models  # noqa: F401
 
 from stops.models import Stop
 from vessels.models import VesselClass, Vessel
 from characters.models import Character
 from patrons.models import Patron
 from expeditions.models import Expedition, ExpeditionCharacter, ExpeditionStopMedia
+from territories.models import HistoricalTerritory
 
 SEED_DATA_PATH = Path(__file__).resolve().parent.parent / "shared" / "seed-data.json"
 
@@ -30,7 +32,7 @@ def _sync_postgres_sequences(db) -> None:
     if not bind or bind.dialect.name != "postgresql":
         return
 
-    tables = ["Stops", "VesselClasses", "Vessels", "Patrons", "Characters", "Expeditions", "ExpeditionStopMedia"]
+    tables = ["Stops", "VesselClasses", "Vessels", "Patrons", "Characters", "Expeditions", "ExpeditionStopMedia", "HistoricalTerritories"]
     for table_name in tables:
         db.execute(
             text(
@@ -317,6 +319,39 @@ def seed():
                         )
                     )
             db.commit()
+
+        # 7. Historical Territories (upsert idempotently by id)
+        for territory_data in data.get("territories", []):
+            territory = db.query(HistoricalTerritory).filter(HistoricalTerritory.id == territory_data["id"]).first()
+            if not territory:
+                db.add(
+                    HistoricalTerritory(
+                        id=territory_data["id"],
+                        name=territory_data["name"],
+                        territory_type=territory_data.get("territory_type", "official_border"),
+                        valid_from_year=territory_data["valid_from_year"],
+                        valid_to_year=territory_data["valid_to_year"],
+                        color=territory_data.get("color", "#d97706"),
+                        description=territory_data.get("description"),
+                        geojson=territory_data["geojson"],
+                        references=territory_data.get("references"),
+                        source_locale=territory_data.get("source_locale", "pt-BR"),
+                        translations=territory_data.get("translations"),
+                    )
+                )
+            else:
+                territory.name = territory_data["name"]
+                territory.territory_type = territory_data.get("territory_type", "official_border")
+                territory.valid_from_year = territory_data["valid_from_year"]
+                territory.valid_to_year = territory_data["valid_to_year"]
+                territory.color = territory_data.get("color", "#d97706")
+                territory.description = territory_data.get("description")
+                territory.geojson = territory_data["geojson"]
+                territory.references = territory_data.get("references")
+                territory.source_locale = territory_data.get("source_locale", territory.source_locale or "pt-BR")
+                if territory_data.get("translations"):
+                    territory.translations = territory_data.get("translations")
+        db.commit()
 
         _sync_postgres_sequences(db)
         print("Database seeded idempotently from shared/seed-data.json!")

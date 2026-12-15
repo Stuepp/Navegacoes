@@ -15,6 +15,8 @@ import {
   VesselClassCreate,
   Expedition,
   ExpeditionCreate,
+  HistoricalTerritory,
+  HistoricalTerritoryCreate,
 } from '@/types/api';
 import * as api from '@/services/api';
 
@@ -23,6 +25,7 @@ import CharactersManager from '@/components/admin/CharactersManager';
 import PatronsManager from '@/components/admin/PatronsManager';
 import VesselsManager from '@/components/admin/VesselsManager';
 import ExpeditionsManager from '@/components/admin/ExpeditionsManager';
+import TerritoriesManager from '@/components/admin/TerritoriesManager';
 import {
   INITIAL_STOPS,
   INITIAL_CLASSES,
@@ -30,6 +33,7 @@ import {
   INITIAL_CHARACTERS,
   INITIAL_PATRONS,
   INITIAL_EXPEDITIONS,
+  INITIAL_TERRITORIES,
 } from '@/lib/mockData';
 import {
   enqueueAdminOutbox,
@@ -38,7 +42,7 @@ import {
   type OutboxItem,
 } from '@/lib/adminOutbox';
 
-type TabType = 'expeditions' | 'characters' | 'patrons' | 'vessels' | 'stops';
+type TabType = 'expeditions' | 'characters' | 'patrons' | 'vessels' | 'stops' | 'territories';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<TabType>('expeditions');
@@ -50,6 +54,7 @@ export default function AdminPage() {
   const [vesselClasses, setVesselClasses] = useState<VesselClass[]>(INITIAL_CLASSES);
   const [vessels, setVessels] = useState<Vessel[]>(INITIAL_VESSELS);
   const [expeditions, setExpeditions] = useState<Expedition[]>(INITIAL_EXPEDITIONS);
+  const [territories, setTerritories] = useState<HistoricalTerritory[]>(INITIAL_TERRITORIES);
 
   const [isLoading, setIsLoading] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connected' | 'offline' | 'idle'>('idle');
@@ -87,13 +92,14 @@ export default function AdminPage() {
 
     try {
       setIsLoading(true);
-      const [stopsData, charsData, patronsData, classesData, vesselsData, expsData] = await Promise.all([
+      const [stopsData, charsData, patronsData, classesData, vesselsData, expsData, territoriesData] = await Promise.all([
         api.fetchStops(),
         api.fetchCharacters(),
         api.fetchPatrons(),
         api.fetchVesselClasses(),
         api.fetchVessels(),
         api.fetchExpeditions(),
+        api.fetchTerritories(),
       ]);
 
       // If backend returns lists, update state; otherwise keep fallback
@@ -102,6 +108,7 @@ export default function AdminPage() {
       setPatrons(patronsData.length > 0 ? patronsData : INITIAL_PATRONS);
       setVesselClasses(classesData.length > 0 ? classesData : INITIAL_CLASSES);
       setVessels(vesselsData.length > 0 ? vesselsData : INITIAL_VESSELS);
+      setTerritories(territoriesData.length > 0 ? territoriesData : INITIAL_TERRITORIES);
       if (expsData.length > 0) {
         setExpeditions(expsData);
         try {
@@ -425,6 +432,46 @@ export default function AdminPage() {
         enqueueAdminOutbox({ kind: 'create_vessel_class', payload: classData }).length
       );
       showToast(`Vessel Class created locally & queued for sync.`);
+    }
+  };
+
+  // ==========================================
+  // HISTORICAL TERRITORIES HANDLERS
+  // ==========================================
+  const handleAddTerritory = async (territoryData: HistoricalTerritoryCreate) => {
+    try {
+      const created = await api.createTerritory(territoryData);
+      setTerritories((prev) => [...prev, created]);
+      showToast(`Território "${created.name}" criado!`);
+    } catch (err: unknown) {
+      console.error('Error creating territory:', err);
+      const fallback: HistoricalTerritory = { id: Date.now(), ...territoryData };
+      setTerritories((prev) => [...prev, fallback]);
+      showToast(`Território "${territoryData.name}" salvo localmente (offline).`);
+    }
+  };
+
+  const handleUpdateTerritory = async (id: number, territoryData: HistoricalTerritoryCreate) => {
+    try {
+      const updated = await api.updateTerritory(id, territoryData);
+      setTerritories((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      showToast(`Território "${updated.name}" atualizado!`);
+    } catch (err: unknown) {
+      console.error('Error updating territory:', err);
+      setTerritories((prev) => prev.map((t) => (t.id === id ? { id, ...territoryData } : t)));
+      showToast(`Território #${id} atualizado localmente (offline).`);
+    }
+  };
+
+  const handleDeleteTerritory = async (id: number) => {
+    try {
+      await api.deleteTerritory(id);
+      setTerritories((prev) => prev.filter((t) => t.id !== id));
+      showToast(`Território #${id} excluído.`);
+    } catch (err: unknown) {
+      console.error('Error deleting territory:', err);
+      setTerritories((prev) => prev.filter((t) => t.id !== id));
+      showToast(`Território #${id} removido localmente (offline).`);
     }
   };
 
@@ -936,6 +983,21 @@ export default function AdminPage() {
               {stops.length}
             </span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('territories')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              activeTab === 'territories'
+                ? 'bg-amber-600 text-white shadow'
+                : 'bg-slate-800/80 text-gray-400 hover:text-white hover:bg-slate-800'
+            }`}
+          >
+            <span>🗺️</span>
+            <span>Territórios Históricos</span>
+            <span className="text-xs bg-slate-900/60 px-2 py-0.5 rounded-full">
+              {territories.length}
+            </span>
+          </button>
         </div>
 
         {/* Tab View Panels */}
@@ -993,6 +1055,15 @@ export default function AdminPage() {
               onAddStop={handleAddStop}
               onUpdateStop={handleUpdateStop}
               onDeleteStop={handleDeleteStop}
+            />
+          )}
+
+          {activeTab === 'territories' && (
+            <TerritoriesManager
+              territories={territories}
+              onAddTerritory={handleAddTerritory}
+              onUpdateTerritory={handleUpdateTerritory}
+              onDeleteTerritory={handleDeleteTerritory}
             />
           )}
         </div>

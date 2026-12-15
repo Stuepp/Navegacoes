@@ -20,6 +20,8 @@ import {
   VesselClassCreate,
   Expedition,
   ExpeditionCreate,
+  HistoricalTerritory,
+  HistoricalTerritoryCreate,
 } from '@/types/api';
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -389,4 +391,56 @@ export async function deletePatron(id: number): Promise<void> {
   });
   handleUnauthorized(res);
   if (!res.ok) throw new Error(`Failed to delete patron #${id}`);
+}
+
+// ==========================================
+// 7. HISTORICAL TERRITORIES CRUD
+// Endpoints: /territories/
+// ==========================================
+
+export async function fetchTerritories(year?: number): Promise<HistoricalTerritory[]> {
+  const url = year !== undefined ? `${API_BASE_URL}/territories/?year=${year}` : `${API_BASE_URL}/territories/`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Failed to fetch historical territories');
+  return res.json();
+}
+
+export async function createTerritory(payload: HistoricalTerritoryCreate): Promise<HistoricalTerritory> {
+  const res = await fetch(`${API_BASE_URL}/territories/`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'Failed to create historical territory');
+  }
+  return res.json();
+}
+
+export async function updateTerritory(
+  id: number,
+  payload: HistoricalTerritoryCreate
+): Promise<HistoricalTerritory> {
+  const res = await fetch(`${API_BASE_URL}/territories/${id}`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Failed to update historical territory #${id}`);
+  }
+  return res.json();
+}
+
+export async function deleteTerritory(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/territories/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  handleUnauthorized(res);
+  if (!res.ok) throw new Error(`Failed to delete historical territory #${id}`);
 }
