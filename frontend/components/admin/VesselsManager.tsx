@@ -4,8 +4,13 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Vessel, VesselCreate, VesselClass, VesselClassCreate } from '@/types/api';
 import ModelViewer3D from './ModelViewer3D';
 import FleetViewer3D from '@/components/FleetViewer3D';
-import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
+import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
+import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 import { resolveVesselModelUrl } from '@/lib/vesselModels';
+
+const VESSEL_CLASS_TRANSLATABLE_FIELDS = ['name', 'description'] as const;
+const VESSEL_CLASS_REQUIRED_FIELDS = ['name'] as const;
 
 interface VesselsManagerProps {
   vessels: Vessel[];
@@ -62,14 +67,16 @@ export default function VesselsManager({
     vessel_class_id: vesselClasses[0]?.id || 1,
   });
 
-  // Form for Vessel Class
-  const [classForm, setClassForm] = useState<VesselClassCreate>({
-    name: '',
+  // Form for Vessel Class (non-translatable shared fields)
+  const [classForm, setClassForm] = useState({
     size: DEFAULT_SIZE_OPTIONS[1],
-    description: '',
     model_3d: '/models/berrio.glb',
-    source_locale: 'pt-BR',
-    translations: {},
+  });
+  const [classFormError, setClassFormError] = useState<string | null>(null);
+
+  const classLangTabs = useUnifiedLanguageTabs({
+    fields: VESSEL_CLASS_TRANSLATABLE_FIELDS,
+    requiredFields: VESSEL_CLASS_REQUIRED_FIELDS,
   });
 
   const handleOpenAddVessel = () => {
@@ -81,14 +88,12 @@ export default function VesselsManager({
   };
 
   const handleOpenAddClass = () => {
+    setClassFormError(null);
     setClassForm({
-      name: '',
       size: sizeOptions[1] || sizeOptions[0] || 'Medium (50–100 tons)',
-      description: '',
       model_3d: '/models/berrio.glb',
-      source_locale: 'pt-BR',
-      translations: {},
     });
+    classLangTabs.resetFromEntity(null, 'pt-BR');
     setUploadedPreviewUrl(null);
     setIsAddingCustomSize(false);
     setCustomSizeInput('');
@@ -102,11 +107,33 @@ export default function VesselsManager({
     setIsVesselModalOpen(false);
   };
 
+  const executeClassSave = async () => {
+    const ml = classLangTabs.buildPayload();
+    const payload: VesselClassCreate = {
+      name: ml.name,
+      description: ml.description,
+      size: classForm.size,
+      model_3d: classForm.model_3d,
+      source_locale: ml.source_locale,
+      translations: ml.translations,
+    };
+    await onAddVesselClass(payload);
+    classLangTabs.setShowIncompleteModal(false);
+    setIsClassModalOpen(false);
+  };
+
   const handleClassSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!classForm.name) return;
-    await onAddVesselClass(classForm);
-    setIsClassModalOpen(false);
+    setClassFormError(null);
+    if (classLangTabs.filledLocales.length === 0) {
+      setClassFormError('Preencha o Nome da Classe em pelo menos um idioma.');
+      return;
+    }
+    if (classLangTabs.missingLocales.length > 0) {
+      classLangTabs.setShowIncompleteModal(true);
+      return;
+    }
+    await executeClassSave();
   };
 
   // Custom Size addition
@@ -388,27 +415,6 @@ export default function VesselsManager({
                 )}
               </div>
 
-              <TranslationFieldsPanel
-                entityType="vessel_class"
-                sourceLocale={classForm.source_locale ?? 'pt-BR'}
-                onSourceLocaleChange={(loc) =>
-                  setClassForm({ ...classForm, source_locale: loc })
-                }
-                translations={classForm.translations ?? {}}
-                onTranslationsChange={(next) =>
-                  setClassForm({ ...classForm, translations: next })
-                }
-                fields={[
-                  { key: 'name', label: 'Class Name', sourceValue: classForm.name },
-                  {
-                    key: 'description',
-                    label: 'Description',
-                    multiline: true,
-                    sourceValue: classForm.description,
-                  },
-                ]}
-              />
-
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
                   type="button"
@@ -445,15 +451,32 @@ export default function VesselsManager({
             </div>
 
             <form onSubmit={handleClassSubmit} className="space-y-4">
+              <LanguageTabsBar
+                activeLocale={classLangTabs.activeLocale}
+                onSelectLocale={classLangTabs.setActiveLocale}
+                valuesByLocale={classLangTabs.valuesByLocale}
+                requiredFields={VESSEL_CLASS_REQUIRED_FIELDS}
+                allFields={VESSEL_CLASS_TRANSLATABLE_FIELDS}
+                highlightAttention={classLangTabs.highlightAttention}
+                containerRef={classLangTabs.languageBarRef}
+              />
+
+              {classFormError && (
+                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {classFormError}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Class Name *</label>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Class Name ({classLangTabs.activeLocale.toUpperCase()}) *
+                  </label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. Caravel, Nau, Galleon"
-                    value={classForm.name}
-                    onChange={(e) => setClassForm({ ...classForm, name: e.target.value })}
+                    value={classLangTabs.activeValues.name ?? ''}
+                    onChange={(e) => classLangTabs.updateField('name', e.target.value)}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -600,36 +623,17 @@ export default function VesselsManager({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Description</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  Description ({classLangTabs.activeLocale.toUpperCase()})
+                </label>
                 <textarea
                   rows={2}
                   placeholder="Naval characteristics, rigging, historical context..."
-                  value={classForm.description}
-                  onChange={(e) => setClassForm({ ...classForm, description: e.target.value })}
+                  value={classLangTabs.activeValues.description ?? ''}
+                  onChange={(e) => classLangTabs.updateField('description', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
-
-              <TranslationFieldsPanel
-                entityType="vessel_class"
-                sourceLocale={classForm.source_locale ?? 'pt-BR'}
-                onSourceLocaleChange={(loc) =>
-                  setClassForm({ ...classForm, source_locale: loc })
-                }
-                translations={classForm.translations ?? {}}
-                onTranslationsChange={(next) =>
-                  setClassForm({ ...classForm, translations: next })
-                }
-                fields={[
-                  { key: 'name', label: 'Class Name', sourceValue: classForm.name },
-                  {
-                    key: 'description',
-                    label: 'Description',
-                    multiline: true,
-                    sourceValue: classForm.description,
-                  },
-                ]}
-              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
@@ -728,6 +732,15 @@ export default function VesselsManager({
           </div>
         </div>
       )}
+
+      <IncompleteTranslationsModal
+        isOpen={classLangTabs.showIncompleteModal}
+        filledLocales={classLangTabs.filledLocales}
+        missingLocales={classLangTabs.missingLocales}
+        onConfirmSave={executeClassSave}
+        onAddMoreLanguages={classLangTabs.triggerAttentionHighlight}
+        onCancel={() => classLangTabs.setShowIncompleteModal(false)}
+      />
     </div>
   );
 }

@@ -6,7 +6,12 @@ import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Stop, StopCreate } from '@/types/api';
 import ImageUploader from '@/components/admin/ImageUploader';
-import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
+import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
+import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
+
+const STOP_TRANSLATABLE_FIELDS = ['location', 'description', 'indigenous_local_perspective'] as const;
+const STOP_REQUIRED_FIELDS = ['location'] as const;
 
 interface StopsManagerProps {
   stops: Stop[];
@@ -30,18 +35,19 @@ export default function StopsManager({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStop, setEditingStop] = useState<Stop | null>(null);
   const [search, setSearch] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
-  // Form State
-  const [formData, setFormData] = useState<StopCreate>({
-    location: '',
+  const langTabs = useUnifiedLanguageTabs({
+    fields: STOP_TRANSLATABLE_FIELDS,
+    requiredFields: STOP_REQUIRED_FIELDS,
+  });
+
+  // Shared non-translatable form state
+  const [sharedData, setSharedData] = useState({
     data: '',
-    description: '',
     latitude: 38.7223,
     longitude: -9.1393,
-    indigenous_local_perspective: '',
     image_url: '',
-    source_locale: 'pt-BR',
-    translations: {},
   });
 
   // Geocoding Search State
@@ -53,17 +59,14 @@ export default function StopsManager({
 
   const handleOpenAdd = () => {
     setEditingStop(null);
-    setFormData({
-      location: '',
+    setFormError(null);
+    setSharedData({
       data: '',
-      description: '',
       latitude: 38.7223,
       longitude: -9.1393,
-      indigenous_local_perspective: '',
       image_url: '',
-      source_locale: 'pt-BR',
-      translations: {},
     });
+    langTabs.resetFromEntity(null, 'pt-BR');
     setGeoQuery('');
     setGeoSuggestions([]);
     setIsModalOpen(true);
@@ -71,17 +74,14 @@ export default function StopsManager({
 
   const handleOpenEdit = (stop: Stop) => {
     setEditingStop(stop);
-    setFormData({
-      location: stop.location,
+    setFormError(null);
+    setSharedData({
       data: stop.data,
-      description: stop.description,
       latitude: stop.latitude ?? 38.7223,
       longitude: stop.longitude ?? -9.1393,
-      indigenous_local_perspective: stop.indigenous_local_perspective ?? '',
       image_url: stop.image_url ?? '',
-      source_locale: stop.source_locale ?? 'pt-BR',
-      translations: stop.translations ?? {},
     });
+    langTabs.resetFromEntity(stop, 'pt-BR');
     setGeoQuery(stop.location);
     setGeoSuggestions([]);
     setIsModalOpen(true);
@@ -120,12 +120,12 @@ export default function StopsManager({
 
   const handleSelectSuggestion = (feature: GeocodeFeature) => {
     const [lng, lat] = feature.center;
-    setFormData((prev) => ({
+    setSharedData((prev) => ({
       ...prev,
-      location: feature.place_name,
       longitude: parseFloat(lng.toFixed(5)),
       latitude: parseFloat(lat.toFixed(5)),
     }));
+    langTabs.updateField('location', feature.place_name);
     setGeoSuggestions([]);
     setGeoQuery(feature.place_name);
 
@@ -137,23 +137,48 @@ export default function StopsManager({
   const handleMapClick = (e: { lngLat: { lng: number; lat: number } }) => {
     const lng = parseFloat(e.lngLat.lng.toFixed(5));
     const lat = parseFloat(e.lngLat.lat.toFixed(5));
-    setFormData((prev) => ({
+    setSharedData((prev) => ({
       ...prev,
       longitude: lng,
       latitude: lat,
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.location || !formData.data) return;
+  const executeSave = async () => {
+    const ml = langTabs.buildPayload();
+    const payload: StopCreate = {
+      location: ml.location,
+      description: ml.description,
+      indigenous_local_perspective: ml.indigenous_local_perspective || undefined,
+      data: sharedData.data,
+      latitude: sharedData.latitude,
+      longitude: sharedData.longitude,
+      image_url: sharedData.image_url || undefined,
+      source_locale: ml.source_locale,
+      translations: ml.translations,
+    };
 
     if (editingStop) {
-      await onUpdateStop(editingStop.id, formData);
+      await onUpdateStop(editingStop.id, payload);
     } else {
-      await onAddStop(formData);
+      await onAddStop(payload);
     }
+    langTabs.setShowIncompleteModal(false);
     setIsModalOpen(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (!sharedData.data.trim() || langTabs.filledLocales.length === 0) {
+      setFormError('Preencha a Data e o Nome do Local em pelo menos um idioma.');
+      return;
+    }
+    if (langTabs.missingLocales.length > 0) {
+      langTabs.setShowIncompleteModal(true);
+      return;
+    }
+    await executeSave();
   };
 
   const filteredStops = stops.filter(
@@ -272,6 +297,22 @@ export default function StopsManager({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <LanguageTabsBar
+                activeLocale={langTabs.activeLocale}
+                onSelectLocale={langTabs.setActiveLocale}
+                valuesByLocale={langTabs.valuesByLocale}
+                requiredFields={STOP_REQUIRED_FIELDS}
+                allFields={STOP_TRANSLATABLE_FIELDS}
+                highlightAttention={langTabs.highlightAttention}
+                containerRef={langTabs.languageBarRef}
+              />
+
+              {formError && (
+                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {formError}
+                </div>
+              )}
+
               {/* Way A: Search City or Place */}
               <div className="relative">
                 <label className="block text-xs font-medium text-amber-400 mb-1 flex items-center justify-between">
@@ -325,8 +366,8 @@ export default function StopsManager({
                   <Map
                     ref={miniMapRef}
                     initialViewState={{
-                      longitude: formData.longitude || -9.1393,
-                      latitude: formData.latitude || 38.7223,
+                      longitude: sharedData.longitude || -9.1393,
+                      latitude: sharedData.latitude || 38.7223,
                       zoom: 3,
                     }}
                     style={{ width: '100%', height: '100%' }}
@@ -334,14 +375,14 @@ export default function StopsManager({
                     onClick={handleMapClick}
                   >
                     <NavigationControl position="top-right" />
-                    {formData.latitude !== undefined && formData.longitude !== undefined && (
+                    {sharedData.latitude !== undefined && sharedData.longitude !== undefined && (
                       <Marker
-                        longitude={formData.longitude}
-                        latitude={formData.latitude}
+                        longitude={sharedData.longitude}
+                        latitude={sharedData.latitude}
                         anchor="bottom"
                         draggable
                         onDragEnd={(e) => {
-                          setFormData((prev) => ({
+                          setSharedData((prev) => ({
                             ...prev,
                             longitude: parseFloat(e.lngLat.lng.toFixed(5)),
                             latitude: parseFloat(e.lngLat.lat.toFixed(5)),
@@ -367,9 +408,9 @@ export default function StopsManager({
                     type="number"
                     step="any"
                     required
-                    value={formData.latitude}
+                    value={sharedData.latitude}
                     onChange={(e) =>
-                      setFormData({ ...formData, latitude: parseFloat(e.target.value) || 0 })
+                      setSharedData({ ...sharedData, latitude: parseFloat(e.target.value) || 0 })
                     }
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
                   />
@@ -383,9 +424,9 @@ export default function StopsManager({
                     type="number"
                     step="any"
                     required
-                    value={formData.longitude}
+                    value={sharedData.longitude}
                     onChange={(e) =>
-                      setFormData({ ...formData, longitude: parseFloat(e.target.value) || 0 })
+                      setSharedData({ ...sharedData, longitude: parseFloat(e.target.value) || 0 })
                     }
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
                   />
@@ -399,8 +440,8 @@ export default function StopsManager({
                     type="text"
                     required
                     placeholder="e.g. 1497-07-08"
-                    value={formData.data}
-                    onChange={(e) => setFormData({ ...formData, data: e.target.value })}
+                    value={sharedData.data}
+                    onChange={(e) => setSharedData({ ...sharedData, data: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -408,44 +449,40 @@ export default function StopsManager({
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Location Display Name *
+                  Location Display Name ({langTabs.activeLocale.toUpperCase()}) *
                 </label>
                 <input
                   type="text"
-                  required
                   placeholder="e.g. Lisbon, Portugal"
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  value={langTabs.activeValues.location ?? ''}
+                  onChange={(e) => langTabs.updateField('location', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Historical Context / Description
+                  Historical Context / Description ({langTabs.activeLocale.toUpperCase()})
                 </label>
                 <textarea
                   rows={2}
                   placeholder="Significance of this stop or port in the voyage..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  value={langTabs.activeValues.description ?? ''}
+                  onChange={(e) => langTabs.updateField('description', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Indigenous / Local Perspective
+                  Indigenous / Local Perspective ({langTabs.activeLocale.toUpperCase()})
                 </label>
                 <textarea
                   rows={2}
                   placeholder="Local society, indigenous context or impact at this port..."
-                  value={formData.indigenous_local_perspective ?? ''}
+                  value={langTabs.activeValues.indigenous_local_perspective ?? ''}
                   onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      indigenous_local_perspective: e.target.value,
-                    })
+                    langTabs.updateField('indigenous_local_perspective', e.target.value)
                   }
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
@@ -453,36 +490,8 @@ export default function StopsManager({
 
               <ImageUploader
                 label="Waypoint / Port Image"
-                value={formData.image_url}
-                onChange={(url) => setFormData({ ...formData, image_url: url })}
-              />
-
-              <TranslationFieldsPanel
-                entityType="stop"
-                entityId={editingStop?.id}
-                sourceLocale={formData.source_locale ?? 'pt-BR'}
-                onSourceLocaleChange={(loc) =>
-                  setFormData({ ...formData, source_locale: loc })
-                }
-                translations={formData.translations ?? {}}
-                onTranslationsChange={(next) =>
-                  setFormData({ ...formData, translations: next })
-                }
-                fields={[
-                  { key: 'location', label: 'Location', sourceValue: formData.location },
-                  {
-                    key: 'description',
-                    label: 'Description',
-                    multiline: true,
-                    sourceValue: formData.description,
-                  },
-                  {
-                    key: 'indigenous_local_perspective',
-                    label: 'Indigenous / Local Perspective',
-                    multiline: true,
-                    sourceValue: formData.indigenous_local_perspective ?? '',
-                  },
-                ]}
+                value={sharedData.image_url}
+                onChange={(url) => setSharedData({ ...sharedData, image_url: url })}
               />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
@@ -504,6 +513,15 @@ export default function StopsManager({
           </div>
         </div>
       )}
+
+      <IncompleteTranslationsModal
+        isOpen={langTabs.showIncompleteModal}
+        filledLocales={langTabs.filledLocales}
+        missingLocales={langTabs.missingLocales}
+        onConfirmSave={executeSave}
+        onAddMoreLanguages={langTabs.triggerAttentionHighlight}
+        onCancel={() => langTabs.setShowIncompleteModal(false)}
+      />
     </div>
   );
 }

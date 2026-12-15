@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { Character, CharacterCreate, Patron } from '@/types/api';
 import { resolveMediaUrl } from '@/services/api';
 import ImageUploader from '@/components/admin/ImageUploader';
-import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
+import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
+import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
+
+const CHAR_TRANSLATABLE_FIELDS = ['name', 'char_class', 'patron', 'description'] as const;
+const CHAR_REQUIRED_FIELDS = ['name', 'char_class'] as const;
 
 interface CharactersManagerProps {
   characters: Character[];
@@ -24,64 +29,82 @@ export default function CharactersManager({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCharacter, setEditingCharacter] = useState<Character | null>(null);
   const [search, setSearch] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState<CharacterCreate>({
-    name: '',
+  const langTabs = useUnifiedLanguageTabs({
+    fields: CHAR_TRANSLATABLE_FIELDS,
+    requiredFields: CHAR_REQUIRED_FIELDS,
+  });
+
+  const [sharedData, setSharedData] = useState({
     age: 35,
     gender: 'Male',
-    patron: '',
-    patron_id: null,
-    char_class: 'Navigator',
-    description: '',
+    patron_id: null as number | null,
     image_url: '',
-    source_locale: 'pt-BR',
-    translations: {},
   });
 
   const handleOpenAdd = () => {
     setEditingCharacter(null);
-    setFormData({
-      name: '',
+    setFormError(null);
+    setSharedData({
       age: 35,
       gender: 'Male',
-      patron: '',
       patron_id: null,
-      char_class: 'Navigator',
-      description: '',
       image_url: '',
-      source_locale: 'pt-BR',
-      translations: {},
     });
+    langTabs.resetFromEntity(null, 'pt-BR');
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (c: Character) => {
     setEditingCharacter(c);
-    setFormData({
-      name: c.name,
+    setFormError(null);
+    setSharedData({
       age: c.age,
       gender: c.gender,
-      patron: c.patron,
       patron_id: c.patron_id ?? c.patron_entity?.id ?? null,
-      char_class: c.char_class,
-      description: c.description,
       image_url: c.image_url ?? '',
-      source_locale: c.source_locale ?? 'pt-BR',
-      translations: c.translations ?? {},
     });
+    langTabs.resetFromEntity(c, 'pt-BR');
     setIsModalOpen(true);
+  };
+
+  const executeSave = async () => {
+    const ml = langTabs.buildPayload();
+    const payload: CharacterCreate = {
+      name: ml.name,
+      char_class: ml.char_class,
+      patron: ml.patron,
+      description: ml.description,
+      age: sharedData.age,
+      gender: sharedData.gender,
+      patron_id: sharedData.patron_id,
+      image_url: sharedData.image_url,
+      source_locale: ml.source_locale,
+      translations: ml.translations,
+    };
+
+    if (editingCharacter) {
+      await onUpdateCharacter(editingCharacter.id, payload);
+    } else {
+      await onAddCharacter(payload);
+    }
+    langTabs.setShowIncompleteModal(false);
+    setIsModalOpen(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name) return;
-
-    if (editingCharacter) {
-      await onUpdateCharacter(editingCharacter.id, formData);
-    } else {
-      await onAddCharacter(formData);
+    setFormError(null);
+    if (langTabs.filledLocales.length === 0) {
+      setFormError('Preencha Nome e Classe/Papel em pelo menos um idioma.');
+      return;
     }
-    setIsModalOpen(false);
+    if (langTabs.missingLocales.length > 0) {
+      langTabs.setShowIncompleteModal(true);
+      return;
+    }
+    await executeSave();
   };
 
   const filteredCharacters = characters.filter(
@@ -209,22 +232,37 @@ export default function CharactersManager({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <LanguageTabsBar
+                activeLocale={langTabs.activeLocale}
+                onSelectLocale={langTabs.setActiveLocale}
+                valuesByLocale={langTabs.valuesByLocale}
+                requiredFields={CHAR_REQUIRED_FIELDS}
+                allFields={CHAR_TRANSLATABLE_FIELDS}
+                highlightAttention={langTabs.highlightAttention}
+                containerRef={langTabs.languageBarRef}
+              />
+
+              {formError && (
+                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {formError}
+                </div>
+              )}
+
               <ImageUploader
                 label="Character Portrait"
-                value={formData.image_url}
-                onChange={(url) => setFormData({ ...formData, image_url: url })}
+                value={sharedData.image_url}
+                onChange={(url) => setSharedData({ ...sharedData, image_url: url })}
               />
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Full Name *
+                  Full Name ({langTabs.activeLocale.toUpperCase()}) *
                 </label>
                 <input
                   type="text"
-                  required
                   placeholder="e.g. Vasco da Gama"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  value={langTabs.activeValues.name ?? ''}
+                  onChange={(e) => langTabs.updateField('name', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
@@ -235,10 +273,10 @@ export default function CharactersManager({
                   <input
                     type="number"
                     min="0"
-                    value={formData.age}
+                    value={sharedData.age}
                     onChange={(e) => {
                       const val = parseInt(e.target.value);
-                      setFormData({ ...formData, age: isNaN(val) ? 0 : Math.max(0, val) });
+                      setSharedData({ ...sharedData, age: isNaN(val) ? 0 : Math.max(0, val) });
                     }}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
@@ -247,8 +285,8 @@ export default function CharactersManager({
                   <label className="block text-xs font-medium text-gray-300 mb-1">Gender</label>
                   <input
                     type="text"
-                    value={formData.gender}
-                    onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                    value={sharedData.gender}
+                    onChange={(e) => setSharedData({ ...sharedData, gender: e.target.value })}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -256,28 +294,31 @@ export default function CharactersManager({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Class / Role *</label>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Class / Role ({langTabs.activeLocale.toUpperCase()}) *
+                  </label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. Navigator, Noble, Captain"
-                    value={formData.char_class}
-                    onChange={(e) => setFormData({ ...formData, char_class: e.target.value })}
+                    value={langTabs.activeValues.char_class ?? ''}
+                    onChange={(e) => langTabs.updateField('char_class', e.target.value)}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">Patron / Sponsor</label>
                   <select
-                    value={formData.patron_id ?? ''}
+                    value={sharedData.patron_id ?? ''}
                     onChange={(e) => {
                       const val = e.target.value ? Number(e.target.value) : null;
                       const selected = patrons.find((p) => p.id === val);
-                      setFormData({
-                        ...formData,
+                      setSharedData({
+                        ...sharedData,
                         patron_id: val,
-                        patron: selected ? selected.name : formData.patron,
                       });
+                      if (selected) {
+                        langTabs.updateField('patron', selected.name);
+                      }
                     }}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   >
@@ -293,42 +334,30 @@ export default function CharactersManager({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Biography / Description</label>
-                <textarea
-                  rows={3}
-                  placeholder="Historical biography and notable exploits..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  Patron Label ({langTabs.activeLocale.toUpperCase()})
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Coroa Portuguesa / D. Manuel I"
+                  value={langTabs.activeValues.patron ?? ''}
+                  onChange={(e) => langTabs.updateField('patron', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
-              <TranslationFieldsPanel
-                entityType="character"
-                entityId={editingCharacter?.id}
-                sourceLocale={formData.source_locale ?? 'pt-BR'}
-                onSourceLocaleChange={(loc) =>
-                  setFormData({ ...formData, source_locale: loc })
-                }
-                translations={formData.translations ?? {}}
-                onTranslationsChange={(next) =>
-                  setFormData({ ...formData, translations: next })
-                }
-                fields={[
-                  { key: 'name', label: 'Name', sourceValue: formData.name },
-                  {
-                    key: 'char_class',
-                    label: 'Role / Class',
-                    sourceValue: formData.char_class,
-                  },
-                  {
-                    key: 'description',
-                    label: 'Biography / Description',
-                    multiline: true,
-                    sourceValue: formData.description,
-                  },
-                ]}
-              />
+              <div>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  Biography / Description ({langTabs.activeLocale.toUpperCase()})
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Historical biography and notable exploits..."
+                  value={langTabs.activeValues.description ?? ''}
+                  onChange={(e) => langTabs.updateField('description', e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
@@ -349,6 +378,15 @@ export default function CharactersManager({
           </div>
         </div>
       )}
+
+      <IncompleteTranslationsModal
+        isOpen={langTabs.showIncompleteModal}
+        filledLocales={langTabs.filledLocales}
+        missingLocales={langTabs.missingLocales}
+        onConfirmSave={executeSave}
+        onAddMoreLanguages={langTabs.triggerAttentionHighlight}
+        onCancel={() => langTabs.setShowIncompleteModal(false)}
+      />
     </div>
   );
 }

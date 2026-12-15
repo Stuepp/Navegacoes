@@ -575,8 +575,9 @@ export default function ExpeditionInspector({
                         className="rounded bg-slate-800 hover:bg-amber-500/20 hover:text-amber-200 px-2 py-0.5 text-[10px] text-slate-300 transition cursor-pointer shrink-0"
                       >
                         👑{" "}
-                        {link.character.patron_entity?.name ||
-                          link.character.patron}
+                        {link.character.patron_entity
+                          ? getLocalizedText(link.character.patron_entity, "name", locale)
+                          : getLocalizedText(link.character, "patron", locale)}
                       </button>
                     )}
                   </div>
