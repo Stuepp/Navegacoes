@@ -15,6 +15,9 @@ import CrossLinkDrawer, {
   type CrossLinkQuery,
 } from "@/components/explorer/CrossLinkDrawer";
 import CompareModal from "@/components/explorer/CompareModal";
+import EntityDetailModal, {
+  type DetailEntity,
+} from "@/components/explorer/EntityDetailModal";
 import { useExpeditions } from "@/hooks/useExpeditions";
 import { useLocale } from "@/hooks/useLocale";
 import { useStudyNotes } from "@/hooks/useStudyNotes";
@@ -49,6 +52,7 @@ export default function Home() {
   const [crossLinkQuery, setCrossLinkQuery] = useState<CrossLinkQuery | null>(
     null
   );
+  const [detailEntity, setDetailEntity] = useState<DetailEntity | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareIds, setCompareIds] = useState<[number | null, number | null]>([
     null,
@@ -298,6 +302,7 @@ export default function Home() {
             requestedTab={inspectorTab}
             highlightedStopId={highlightedStopId}
             onCrossLink={setCrossLinkQuery}
+            onOpenDetail={setDetailEntity}
             isFavorite={
               selectedExpedition ? isFavorite(selectedExpedition.id) : false
             }
@@ -312,7 +317,19 @@ export default function Home() {
             query={crossLinkQuery}
             expeditions={expeditions}
             onSelectExpedition={handleSelectExpedition}
+            onOpenDetail={setDetailEntity}
             onClose={() => setCrossLinkQuery(null)}
+          />
+
+          <EntityDetailModal
+            detail={detailEntity}
+            allExpeditions={expeditions}
+            locale={locale}
+            onClose={() => setDetailEntity(null)}
+            onSelectExpedition={(exp) => handleSelectExpedition(exp.id)}
+            onSwitchToPatron={(patron) =>
+              setDetailEntity({ kind: "patron", entity: patron })
+            }
           />
 
           <CompareModal

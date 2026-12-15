@@ -42,6 +42,7 @@ class Expedition(Base):
   patron_id = Column(Integer, ForeignKey("Patrons.id", ondelete="SET NULL"), nullable=True)
   source_locale = Column(String, nullable=True, default="pt-BR")
   translations = Column(JSON, nullable=True)
+  references = Column(JSON, nullable=True)
   
   start = relationship("Stop", foreign_keys=[start_stop_id])
   stops = relationship("Stop", secondary=expedition_stops_association)

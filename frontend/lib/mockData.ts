@@ -1,9 +1,10 @@
 import seedData from '../../shared/seed-data.json';
-import { Stop, VesselClass, Vessel, Character, Expedition, Patron, EntityTranslations } from '@/types/api';
+import { Stop, VesselClass, Vessel, Character, Expedition, Patron, EntityTranslations, ReferenceItem } from '@/types/api';
 
 export const INITIAL_STOPS: Stop[] = seedData.stops.map((s) => ({
   ...s,
   translations: (s.translations ?? null) as EntityTranslations | null,
+  references: ((s as { references?: ReferenceItem[] | null }).references ?? null),
 }));
 
 export const INITIAL_PATRONS: Patron[] = ((seedData as { patrons?: Patron[] }).patrons ?? []).map((p) => ({
@@ -16,6 +17,7 @@ const patronById = new Map<number, Patron>(INITIAL_PATRONS.map((p) => [p.id, p])
 export const INITIAL_CLASSES: VesselClass[] = seedData.vessel_classes.map((vc) => ({
   ...vc,
   translations: (vc.translations ?? null) as EntityTranslations | null,
+  references: ((vc as { references?: ReferenceItem[] | null }).references ?? null),
 }));
 
 const classById = new Map<number, VesselClass>(
@@ -25,11 +27,13 @@ const classById = new Map<number, VesselClass>(
 export const INITIAL_VESSELS: Vessel[] = seedData.vessels.map((v) => ({
   ...v,
   vessel_class: classById.get(v.vessel_class_id),
+  references: ((v as { references?: ReferenceItem[] | null }).references ?? null),
 }));
 
 export const INITIAL_CHARACTERS: Character[] = seedData.characters.map((ch) => ({
   ...ch,
   translations: (ch.translations ?? null) as EntityTranslations | null,
+  references: ((ch as { references?: ReferenceItem[] | null }).references ?? null),
   patron_entity: ch.patron_id ? patronById.get(ch.patron_id) ?? null : null,
 }));
 
@@ -56,6 +60,7 @@ export const INITIAL_EXPEDITIONS: Expedition[] = seedData.expeditions.map((exp) 
   patron: exp.patron_id ? patronById.get(exp.patron_id) ?? null : null,
   source_locale: exp.source_locale ?? 'en',
   translations: (exp.translations ?? null) as EntityTranslations | null,
+  references: ((exp as { references?: ReferenceItem[] | null }).references ?? null),
   quiz: exp.quiz ?? null,
   start: stopById.get(exp.start_stop_id) ?? INITIAL_STOPS[0],
   end: stopById.get(exp.end_stop_id) ?? INITIAL_STOPS[INITIAL_STOPS.length - 1],

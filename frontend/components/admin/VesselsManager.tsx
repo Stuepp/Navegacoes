@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
-import { Vessel, VesselCreate, VesselClass, VesselClassCreate } from '@/types/api';
+import { Vessel, VesselCreate, VesselClass, VesselClassCreate, ReferenceItem } from '@/types/api';
 import ModelViewer3D from './ModelViewer3D';
 import FleetViewer3D from '@/components/FleetViewer3D';
 import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
 import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import ReferencesEditor, { sanitizeReferences } from '@/components/admin/ReferencesEditor';
 import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
 import { resolveVesselModelUrl } from '@/lib/vesselModels';
 
@@ -65,6 +66,7 @@ export default function VesselsManager({
   const [vesselForm, setVesselForm] = useState<VesselCreate>({
     name: '',
     vessel_class_id: vesselClasses[0]?.id || 1,
+    references: [],
   });
 
   // Form for Vessel Class (non-translatable shared fields)
@@ -72,6 +74,7 @@ export default function VesselsManager({
     size: DEFAULT_SIZE_OPTIONS[1],
     model_3d: '/models/berrio.glb',
   });
+  const [classReferences, setClassReferences] = useState<ReferenceItem[]>([]);
   const [classFormError, setClassFormError] = useState<string | null>(null);
 
   const classLangTabs = useUnifiedLanguageTabs({
@@ -83,6 +86,7 @@ export default function VesselsManager({
     setVesselForm({
       name: '',
       vessel_class_id: vesselClasses[0]?.id || 1,
+      references: [],
     });
     setIsVesselModalOpen(true);
   };
@@ -93,6 +97,7 @@ export default function VesselsManager({
       size: sizeOptions[1] || sizeOptions[0] || 'Medium (50–100 tons)',
       model_3d: '/models/berrio.glb',
     });
+    setClassReferences([]);
     classLangTabs.resetFromEntity(null, 'pt-BR');
     setUploadedPreviewUrl(null);
     setIsAddingCustomSize(false);
@@ -103,7 +108,10 @@ export default function VesselsManager({
   const handleVesselSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vesselForm.name) return;
-    await onAddVessel(vesselForm);
+    await onAddVessel({
+      ...vesselForm,
+      references: sanitizeReferences(vesselForm.references ?? []),
+    });
     setIsVesselModalOpen(false);
   };
 
@@ -116,6 +124,7 @@ export default function VesselsManager({
       model_3d: classForm.model_3d,
       source_locale: ml.source_locale,
       translations: ml.translations,
+      references: sanitizeReferences(classReferences),
     };
     await onAddVesselClass(payload);
     classLangTabs.setShowIncompleteModal(false);
@@ -415,6 +424,11 @@ export default function VesselsManager({
                 )}
               </div>
 
+              <ReferencesEditor
+                references={vesselForm.references ?? []}
+                onChange={(refs) => setVesselForm({ ...vesselForm, references: refs })}
+              />
+
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
                   type="button"
@@ -634,6 +648,11 @@ export default function VesselsManager({
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
+
+              <ReferencesEditor
+                references={classReferences}
+                onChange={setClassReferences}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button

@@ -15,5 +15,6 @@ class Character(Base):
     image_url = Column(String, nullable=True)
     source_locale = Column(String, nullable=True, default="pt-BR")
     translations = Column(JSON, nullable=True)
+    references = Column(JSON, nullable=True)
 
     patron_entity = relationship("Patron")

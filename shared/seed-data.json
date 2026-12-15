@@ -8,6 +8,13 @@
       "latitude": 38.6956,
       "longitude": -9.2057,
       "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Praia do Restelo & Belém — Maritime Departures",
+          "url": "https://en.wikipedia.org/wiki/Bel%C3%A9m,_Lisbon"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -268,6 +275,13 @@
       "latitude": 38.6956,
       "longitude": -9.2057,
       "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Praia do Restelo & Belém — Maritime Departures",
+          "url": "https://en.wikipedia.org/wiki/Bel%C3%A9m,_Lisbon"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -292,6 +306,13 @@
       "latitude": 38.6956,
       "longitude": -9.2057,
       "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Praia do Restelo & Belém — Maritime Departures",
+          "url": "https://en.wikipedia.org/wiki/Bel%C3%A9m,_Lisbon"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -568,6 +589,13 @@
       "latitude": 38.6956,
       "longitude": -9.2057,
       "image_url": "https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=800&q=80",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Praia do Restelo & Belém — Maritime Departures",
+          "url": "https://en.wikipedia.org/wiki/Bel%C3%A9m,_Lisbon"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -592,6 +620,13 @@
       "size": "Large (100–250 tons)",
       "description": "Sturdy oceanic flagship and cargo vessels with square-rigged sails designed for long-range spice voyages.",
       "model_3d": "/models/nau.glb",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Carrack (Nau) — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Carrack"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -642,6 +677,13 @@
       "size": "Heavy Support (150–200 tons)",
       "description": "Auxiliary supply vessel carrying extra water, biscuit, rigging, and provisions for deep-ocean crossings before planned dismantling.",
       "model_3d": "/models/nau.glb",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Carrack (Nau) — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Carrack"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -681,6 +723,18 @@
       "era": "1495–1521",
       "description": "Known as 'The Fortunate', King Manuel I financed and commissioned both Vasco da Gama's 1497 voyage to India and Pedro Álvares Cabral's 1500 armada, transforming Lisbon into Europe's maritime spice metropolis.",
       "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png/480px-D._Manuel_I_%28c._1515%29_-_Crist%C3%B3v%C3%A3o_de_Figueiredo_%28attr.%29.png",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Manuel I of Portugal — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Manuel_I_of_Portugal"
+        },
+        {
+          "type": "book",
+          "title": "A. H. de Oliveira Marques, História de Portugal",
+          "url": "https://www.bnportugal.gov.pt/"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -718,6 +772,18 @@
       "char_class": "Armada Commander & Navigator",
       "description": "Commander of the 1497–1499 expedition that opened the direct Cape Route between Europe and India, later named Admiral of the Indian Seas.",
       "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Vasco_da_Gama_-_1838.png/480px-Vasco_da_Gama_-_1838.png",
+      "references": [
+        {
+          "type": "wikipedia",
+          "title": "Vasco da Gama — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Vasco_da_Gama"
+        },
+        {
+          "type": "book",
+          "title": "Sanjay Subrahmanyam, The Career and Legend of Vasco da Gama (Cambridge Univ. Press, 1997)",
+          "url": "https://www.cambridge.org/"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -996,6 +1062,29 @@
           "url": "https://www.cambridge.org/"
         }
       ],
+      "references": [
+        {
+          "type": "book",
+          "title": "Álvaro Velho, Roteiro da Primeira Viagem de Vasco da Gama (1497–1499)",
+          "url": "https://purl.pt/index/geral/PT/index.html",
+          "quote": "And that night we cast anchor two leagues below the city of Calecut, and this was on Sunday, the twentieth day of May, in the year 1498."
+        },
+        {
+          "type": "article",
+          "title": "UNESCO Memory of the World — Roteiro da Primeira Viagem de Vasco da Gama",
+          "url": "https://www.unesco.org/en/memory-world"
+        },
+        {
+          "type": "book",
+          "title": "Sanjay Subrahmanyam, The Career and Legend of Vasco da Gama (Cambridge Univ. Press, 1997)",
+          "url": "https://www.cambridge.org/"
+        },
+        {
+          "type": "wikipedia",
+          "title": "Vasco da Gama's first voyage to India — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Vasco_da_Gama#First_voyage"
+        }
+      ],
       "source_locale": "en",
       "translations": {
         "pt-BR": {
@@ -1120,6 +1209,29 @@
         {
           "title": "A. J. R. Russell-Wood, The Portuguese Empire, 1415–1808 (Johns Hopkins Univ. Press, 1998)",
           "url": "https://www.press.jhu.edu/"
+        }
+      ],
+      "references": [
+        {
+          "type": "article",
+          "title": "Carta de Pero Vaz de Caminha — Arquivo Nacional da Torre do Tombo",
+          "url": "https://digitarq.arquivos.pt/",
+          "quote": "And on this day, at the hour of vespers, we sighted land! That is, first a great mountain, very high and round..."
+        },
+        {
+          "type": "book",
+          "title": "Jaime Cortesão, A Carta de Pero Vaz de Caminha (Biblioteca Nacional)",
+          "url": "https://www.bnportugal.gov.pt/"
+        },
+        {
+          "type": "book",
+          "title": "A. J. R. Russell-Wood, The Portuguese Empire, 1415–1808 (Johns Hopkins Univ. Press, 1998)",
+          "url": "https://www.press.jhu.edu/"
+        },
+        {
+          "type": "wikipedia",
+          "title": "2nd Portuguese India Armada (Cabral, 1500) — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/2nd_Portuguese_India_Armada_(Cabral,_1500)"
         }
       ],
       "source_locale": "en",

@@ -62,6 +62,7 @@ def seed():
                         image_url=s_data.get("image_url"),
                         source_locale=s_data.get("source_locale", "en"),
                         translations=s_data.get("translations"),
+                        references=s_data.get("references"),
                     )
                 )
             else:
@@ -76,6 +77,8 @@ def seed():
                 existing.source_locale = s_data.get("source_locale", existing.source_locale or "en")
                 if s_data.get("translations"):
                     existing.translations = s_data.get("translations")
+                if s_data.get("references") is not None:
+                    existing.references = s_data.get("references")
         db.commit()
 
         # 2. Vessel Classes (idempotent upsert by ID)
@@ -91,6 +94,7 @@ def seed():
                         model_3d=vc_data["model_3d"],
                         source_locale=vc_data.get("source_locale", "en"),
                         translations=vc_data.get("translations"),
+                        references=vc_data.get("references"),
                     )
                 )
             else:
@@ -101,6 +105,8 @@ def seed():
                 existing_vc.source_locale = vc_data.get("source_locale", existing_vc.source_locale or "en")
                 if vc_data.get("translations"):
                     existing_vc.translations = vc_data.get("translations")
+                if vc_data.get("references") is not None:
+                    existing_vc.references = vc_data.get("references")
         db.commit()
 
         # 3. Vessels (idempotent upsert by ID)
@@ -112,11 +118,14 @@ def seed():
                         id=v_data["id"],
                         name=v_data["name"],
                         vessel_class_id=v_data["vessel_class_id"],
+                        references=v_data.get("references"),
                     )
                 )
             else:
                 existing_v.name = v_data["name"]
                 existing_v.vessel_class_id = v_data["vessel_class_id"]
+                if v_data.get("references") is not None:
+                    existing_v.references = v_data.get("references")
         db.commit()
 
         # 4. Patrons (idempotent upsert by ID)
@@ -134,6 +143,7 @@ def seed():
                         image_url=p_data.get("image_url"),
                         source_locale=p_data.get("source_locale", "en"),
                         translations=p_data.get("translations"),
+                        references=p_data.get("references"),
                     )
                 )
             else:
@@ -147,6 +157,8 @@ def seed():
                 existing_p.source_locale = p_data.get("source_locale", existing_p.source_locale or "en")
                 if p_data.get("translations"):
                     existing_p.translations = p_data.get("translations")
+                if p_data.get("references") is not None:
+                    existing_p.references = p_data.get("references")
         db.commit()
 
         # 5. Characters (idempotent upsert by ID)
@@ -166,6 +178,7 @@ def seed():
                         image_url=ch_data.get("image_url"),
                         source_locale=ch_data.get("source_locale", "en"),
                         translations=ch_data.get("translations"),
+                        references=ch_data.get("references"),
                     )
                 )
             else:
@@ -181,6 +194,8 @@ def seed():
                 existing_ch.source_locale = ch_data.get("source_locale", existing_ch.source_locale or "en")
                 if ch_data.get("translations"):
                     existing_ch.translations = ch_data.get("translations")
+                if ch_data.get("references") is not None:
+                    existing_ch.references = ch_data.get("references")
         db.commit()
 
         # 6. Expeditions (idempotent upsert by ID)
@@ -203,6 +218,7 @@ def seed():
                     patron_id=exp_data.get("patron_id"),
                     source_locale=exp_data.get("source_locale", "en"),
                     translations=exp_data.get("translations"),
+                    references=exp_data.get("references"),
                 )
                 db.add(exp)
                 db.flush()
@@ -222,6 +238,8 @@ def seed():
                 exp.source_locale = exp_data.get("source_locale", exp.source_locale or "en")
                 if exp_data.get("translations"):
                     exp.translations = exp_data.get("translations")
+                if exp_data.get("references") is not None:
+                    exp.references = exp_data.get("references")
 
             # Sync intermediate stops idempotently
             desired_stops = [

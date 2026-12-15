@@ -15,6 +15,9 @@ import ModelViewer3D from "@/components/admin/ModelViewer3D";
 import Fleet3DModal, { type FleetModalMode } from "@/components/explorer/Fleet3DModal";
 import QuizPanel from "@/components/explorer/QuizPanel";
 import type { CrossLinkQuery } from "@/components/explorer/CrossLinkDrawer";
+import ReferencesList from "@/components/explorer/ReferencesList";
+import type { DetailEntity } from "@/components/explorer/EntityDetailModal";
+import type { ReferenceItem } from "@/types/api";
 
 export type InspectorTab =
   | "overview"
@@ -33,6 +36,7 @@ interface ExpeditionInspectorProps {
   requestedTab?: InspectorTab;
   highlightedStopId?: number | null;
   onCrossLink?: (query: CrossLinkQuery) => void;
+  onOpenDetail?: (detail: DetailEntity) => void;
   isFavorite?: boolean;
   onToggleFavorite?: (expeditionId: number) => void;
   studyNote?: string;
@@ -49,6 +53,7 @@ export default function ExpeditionInspector({
   requestedTab,
   highlightedStopId = null,
   onCrossLink,
+  onOpenDetail,
   isFavorite = false,
   onToggleFavorite,
   studyNote = "",
@@ -302,12 +307,16 @@ export default function ExpeditionInspector({
                   </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      onCrossLink?.({
-                        kind: "patron",
-                        label: expedition.patron!.name,
-                      })
-                    }
+                    onClick={() => {
+                      if (onOpenDetail && expedition.patron) {
+                        onOpenDetail({ kind: "patron", entity: expedition.patron });
+                      } else {
+                        onCrossLink?.({
+                          kind: "patron",
+                          label: expedition.patron!.name,
+                        });
+                      }
+                    }}
                     className="text-left font-serif text-sm font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
                   >
                     {getLocalizedText(expedition.patron, "name", locale)}
@@ -421,6 +430,11 @@ export default function ExpeditionInspector({
                   <div className="font-mono text-[10px] text-slate-500">
                     {stop.latitude.toFixed(3)}°, {stop.longitude.toFixed(3)}°
                   </div>
+                  {stop.references && stop.references.length > 0 && (
+                    <div className="pt-1">
+                      <ReferencesList references={stop.references} compact />
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -508,6 +522,16 @@ export default function ExpeditionInspector({
                           {getLocalizedText(vessel.vessel_class, "description", locale)}
                         </p>
                       )}
+                      {((vessel.references?.length ?? 0) > 0 ||
+                        (vessel.vessel_class?.references?.length ?? 0) > 0) && (
+                        <ReferencesList
+                          references={[
+                            ...(vessel.references ?? []),
+                            ...(vessel.vessel_class?.references ?? []),
+                          ]}
+                          compact
+                        />
+                      )}
                     </div>
                   );
                 })}
@@ -544,12 +568,20 @@ export default function ExpeditionInspector({
                       <div className="min-w-0">
                         <button
                           type="button"
-                          onClick={() =>
-                            onCrossLink?.({
-                              kind: "character",
-                              label: link.character.name,
-                            })
-                          }
+                          onClick={() => {
+                            if (onOpenDetail) {
+                              onOpenDetail({
+                                kind: "character",
+                                entity: link.character,
+                                role: link.role,
+                              });
+                            } else {
+                              onCrossLink?.({
+                                kind: "character",
+                                label: link.character.name,
+                              });
+                            }
+                          }}
                           title={t.crossLink.clickToFilter}
                           className="text-left font-serif text-base font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-500/30 underline-offset-2 transition cursor-pointer"
                         >
@@ -563,14 +595,21 @@ export default function ExpeditionInspector({
                     {(link.character.patron_entity?.name || link.character.patron) && (
                       <button
                         type="button"
-                        onClick={() =>
-                          onCrossLink?.({
-                            kind: "patron",
-                            label:
-                              link.character.patron_entity?.name ||
-                              link.character.patron,
-                          })
-                        }
+                        onClick={() => {
+                          if (onOpenDetail && link.character.patron_entity) {
+                            onOpenDetail({
+                              kind: "patron",
+                              entity: link.character.patron_entity,
+                            });
+                          } else {
+                            onCrossLink?.({
+                              kind: "patron",
+                              label:
+                                link.character.patron_entity?.name ||
+                                link.character.patron,
+                            });
+                          }
+                        }}
                         title={t.crossLink.clickToFilter}
                         className="rounded bg-slate-800 hover:bg-amber-500/20 hover:text-amber-200 px-2 py-0.5 text-[10px] text-slate-300 transition cursor-pointer shrink-0"
                       >
@@ -592,84 +631,81 @@ export default function ExpeditionInspector({
           </div>
         )}
 
-        {activeTab === "sources" && (
-          <div className="space-y-4">
-            {!expedition.historical_context &&
-            !expedition.primary_source_quote &&
-            !expedition.indigenous_local_perspective &&
-            (!expedition.bibliography_links ||
-              expedition.bibliography_links.length === 0) ? (
-              <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
-                {t.inspector.emptySources}
-              </div>
-            ) : (
-              <>
-                {expedition.historical_context && (
-                  <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 space-y-1.5">
-                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                      {t.inspector.contextHeading}
-                    </h4>
-                    <p className="text-xs text-amber-50/90 leading-relaxed">
-                      {getLocalizedText(expedition, "historical_context", locale)}
-                    </p>
-                  </div>
-                )}
+        {activeTab === "sources" && (() => {
+          const unifiedRefs: ReferenceItem[] =
+            expedition.references && expedition.references.length > 0
+              ? expedition.references
+              : (expedition.bibliography_links ?? []).map((link) => ({
+                  type: "article" as const,
+                  url: link.url,
+                  title: link.title,
+                }));
 
-                {expedition.primary_source_quote && (
-                  <blockquote className="rounded-xl bg-gradient-to-br from-amber-950/50 to-stone-900/80 border border-amber-400/30 p-4 space-y-2 shadow-inner">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                      📜 {t.inspector.primarySourceHeading}
+          const hasAnySources =
+            Boolean(expedition.historical_context) ||
+            Boolean(expedition.primary_source_quote) ||
+            Boolean(expedition.indigenous_local_perspective) ||
+            unifiedRefs.length > 0;
+
+          return (
+            <div className="space-y-4">
+              {!hasAnySources ? (
+                <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 text-xs text-amber-100/80 leading-relaxed">
+                  {t.inspector.emptySources}
+                </div>
+              ) : (
+                <>
+                  {expedition.historical_context && (
+                    <div className="rounded-xl bg-amber-950/20 border border-amber-500/20 p-4 space-y-1.5">
+                      <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                        {t.inspector.contextHeading}
+                      </h4>
+                      <p className="text-xs text-amber-50/90 leading-relaxed">
+                        {getLocalizedText(expedition, "historical_context", locale)}
+                      </p>
                     </div>
-                    <p className="font-serif italic text-sm text-amber-100 leading-relaxed">
-                      “{getLocalizedText(expedition, "primary_source_quote", locale)}”
-                    </p>
-                    {expedition.primary_source_ref && (
-                      <footer className="text-[11px] text-amber-300/80 font-medium pt-1 border-t border-amber-500/15">
-                        — {getLocalizedText(expedition, "primary_source_ref", locale)}
-                      </footer>
-                    )}
-                  </blockquote>
-                )}
+                  )}
 
-                {expedition.indigenous_local_perspective && (
-                  <div className="rounded-xl bg-emerald-950/25 border border-emerald-500/25 p-4 space-y-1.5">
-                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-                      🌿 Perspectiva Indígena &amp; Local
-                    </h4>
-                    <p className="text-xs text-emerald-50/90 leading-relaxed">
-                      {getLocalizedText(expedition, "indigenous_local_perspective", locale)}
-                    </p>
-                  </div>
-                )}
+                  {expedition.primary_source_quote && (
+                    <blockquote className="rounded-xl bg-gradient-to-br from-amber-950/50 to-stone-900/80 border border-amber-400/30 p-4 space-y-2 shadow-inner">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                        📜 {t.inspector.primarySourceHeading}
+                      </div>
+                      <p className="font-serif italic text-sm text-amber-100 leading-relaxed">
+                        “{getLocalizedText(expedition, "primary_source_quote", locale)}”
+                      </p>
+                      {expedition.primary_source_ref && (
+                        <footer className="text-[11px] text-amber-300/80 font-medium pt-1 border-t border-amber-500/15">
+                          — {getLocalizedText(expedition, "primary_source_ref", locale)}
+                        </footer>
+                      )}
+                    </blockquote>
+                  )}
 
-                {expedition.bibliography_links &&
-                  expedition.bibliography_links.length > 0 && (
+                  {expedition.indigenous_local_perspective && (
+                    <div className="rounded-xl bg-emerald-950/25 border border-emerald-500/25 p-4 space-y-1.5">
+                      <h4 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                        🌿 Perspectiva Indígena &amp; Local
+                      </h4>
+                      <p className="text-xs text-emerald-50/90 leading-relaxed">
+                        {getLocalizedText(expedition, "indigenous_local_perspective", locale)}
+                      </p>
+                    </div>
+                  )}
+
+                  {unifiedRefs.length > 0 && (
                     <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
                       <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                         {t.inspector.bibliographyHeading}
                       </h4>
-                      <ul className="space-y-1.5">
-                        {expedition.bibliography_links.map((link, idx) => (
-                          <li key={`${link.url}-${idx}`}>
-                            <a
-                              href={link.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs text-amber-200 hover:text-amber-100 underline decoration-amber-500/40 underline-offset-2"
-                            >
-                              <span>↗</span>
-                              <span>{link.title || link.url}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                      <ReferencesList references={unifiedRefs} />
                     </div>
                   )}
-              </>
-            )}
-
-          </div>
-        )}
+                </>
+              )}
+            </div>
+          );
+        })()}
 
         {activeTab === "quiz" && (
           <QuizPanel
