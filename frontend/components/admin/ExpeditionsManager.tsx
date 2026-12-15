@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
+import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
+import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
+
+const EXPEDITION_TRANSLATABLE_FIELDS = [
+  'name',
+  'description',
+  'historical_context',
+  'primary_source_quote',
+  'primary_source_ref',
+  'indigenous_local_perspective',
+] as const;
+const EXPEDITION_REQUIRED_FIELDS = ['name'] as const;
 import '@/lib/maplibre';
 import Map, { NavigationControl, Source, Layer, Marker } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -69,22 +81,25 @@ export default function ExpeditionsManager({
   });
 
   const [editorTab, setEditorTab] = useState<'editor' | 'coords'>('editor');
+  const [formError, setFormError] = useState<string | null>(null);
 
-  // Form base state
-  const [formData, setFormData] = useState<ExpeditionCreate>({
-    name: '',
-    description: '',
+  const langTabs = useUnifiedLanguageTabs({
+    fields: EXPEDITION_TRANSLATABLE_FIELDS,
+    requiredFields: EXPEDITION_REQUIRED_FIELDS,
+  });
+
+  // Form shared non-translatable state
+  const [formData, setFormData] = useState<
+    Pick<
+      ExpeditionCreate,
+      'start_stop_id' | 'end_stop_id' | 'crew_size' | 'bibliography_links' | 'patron_id'
+    >
+  >({
     start_stop_id: stops[0]?.id || 1,
     end_stop_id: stops[1]?.id || stops[0]?.id || 1,
     crew_size: 170,
-    historical_context: '',
-    primary_source_quote: '',
-    primary_source_ref: '',
-    indigenous_local_perspective: '',
     bibliography_links: [],
     patron_id: null,
-    source_locale: 'pt-BR',
-    translations: {},
   });
 
   // Intermediate stops selected for this expedition
@@ -101,20 +116,15 @@ export default function ExpeditionsManager({
 
   const handleOpenCreate = () => {
     setEditingExpedition(null);
+    setFormError(null);
     setFormData({
-      name: '',
-      description: '',
       start_stop_id: stops[0]?.id || 1,
       end_stop_id: stops[1]?.id || stops[0]?.id || 1,
       crew_size: 170,
-      historical_context: '',
-      primary_source_quote: '',
-      primary_source_ref: '',
       bibliography_links: [],
       patron_id: null,
-      source_locale: 'pt-BR',
-      translations: {},
     });
+    langTabs.resetFromEntity(null, 'pt-BR');
     setIntermediateStopIds([]);
     setSelectedIntermediateCandidate(stops[0]?.id || 0);
     setIsCreateModalOpen(true);
@@ -124,21 +134,15 @@ export default function ExpeditionsManager({
 
   const handleOpenEdit = (exp: Expedition) => {
     setEditingExpedition(exp);
+    setFormError(null);
     setFormData({
-      name: exp.name,
-      description: exp.description,
       start_stop_id: exp.start_stop_id,
       end_stop_id: exp.end_stop_id,
       crew_size: exp.crew_size ?? 0,
-      historical_context: exp.historical_context ?? '',
-      primary_source_quote: exp.primary_source_quote ?? '',
-      primary_source_ref: exp.primary_source_ref ?? '',
-      indigenous_local_perspective: exp.indigenous_local_perspective ?? '',
       bibliography_links: exp.bibliography_links ?? [],
       patron_id: exp.patron_id ?? exp.patron?.id ?? null,
-      source_locale: exp.source_locale ?? 'pt-BR',
-      translations: exp.translations ?? {},
     });
+    langTabs.resetFromEntity(exp, 'pt-BR');
     // Extract stops that are neither start nor end
     const betweenStops = (exp.stops || [])
       .map((s) => s.id)
@@ -169,22 +173,27 @@ export default function ExpeditionsManager({
     setIntermediateStopIds(newArr);
   };
 
-  const handleSaveExpedition = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name) return;
-
+  const executeSaveExpedition = async () => {
+    const ml = langTabs.buildPayload();
     const cleanedLinks = (formData.bibliography_links || []).filter(
       (link) => link.title.trim() || link.url.trim()
     );
     const payload: ExpeditionCreate = {
-      ...formData,
-      historical_context: formData.historical_context?.trim() || null,
-      primary_source_quote: formData.primary_source_quote?.trim() || null,
-      primary_source_ref: formData.primary_source_ref?.trim() || null,
-      indigenous_local_perspective: formData.indigenous_local_perspective?.trim() || null,
+      name: ml.name,
+      description: ml.description,
+      start_stop_id: formData.start_stop_id,
+      end_stop_id: formData.end_stop_id,
+      crew_size: formData.crew_size,
+      patron_id: formData.patron_id,
+      historical_context: ml.historical_context || null,
+      primary_source_quote: ml.primary_source_quote || null,
+      primary_source_ref: ml.primary_source_ref || null,
+      indigenous_local_perspective: ml.indigenous_local_perspective || null,
       bibliography_links: cleanedLinks,
       route_geometry: routeGeometry,
       intermediate_stop_ids: intermediateStopIds,
+      source_locale: ml.source_locale,
+      translations: ml.translations,
     };
 
     if (editingExpedition) {
@@ -192,7 +201,22 @@ export default function ExpeditionsManager({
     } else {
       await onAddExpedition(payload, intermediateStopIds);
     }
+    langTabs.setShowIncompleteModal(false);
     setIsCreateModalOpen(false);
+  };
+
+  const handleSaveExpedition = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (langTabs.filledLocales.length === 0) {
+      setFormError('Preencha o Título da Expedição em pelo menos um idioma.');
+      return;
+    }
+    if (langTabs.missingLocales.length > 0) {
+      langTabs.setShowIncompleteModal(true);
+      return;
+    }
+    await executeSaveExpedition();
   };
 
   const filteredExpeditions = expeditions.filter(
@@ -233,11 +257,12 @@ export default function ExpeditionsManager({
   const handleExportRouteGeoJson = () => {
     if (routeGeometry.length === 0) return;
     try {
+      const activeName = (langTabs.activeValues.name ?? '').trim();
       const geojson = serializeRouteToGeoJson(
         routeGeometry,
-        formData.name.trim() || 'Expedition Route'
+        activeName || 'Expedition Route'
       );
-      const slug = (formData.name.trim() || 'expedition-route')
+      const slug = (activeName || 'expedition-route')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-');
       downloadTextFile(`${slug}.geojson`, geojson, 'application/geo+json');
@@ -552,25 +577,44 @@ export default function ExpeditionsManager({
             </div>
 
             <form onSubmit={handleSaveExpedition} className="space-y-4">
+              <LanguageTabsBar
+                activeLocale={langTabs.activeLocale}
+                onSelectLocale={langTabs.setActiveLocale}
+                valuesByLocale={langTabs.valuesByLocale}
+                requiredFields={EXPEDITION_REQUIRED_FIELDS}
+                allFields={EXPEDITION_TRANSLATABLE_FIELDS}
+                highlightAttention={langTabs.highlightAttention}
+                containerRef={langTabs.languageBarRef}
+              />
+
+              {formError && (
+                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {formError}
+                </div>
+              )}
+
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Expedition Title *</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  Expedition Title ({langTabs.activeLocale.toUpperCase()}) *
+                </label>
                 <input
                   type="text"
-                  required
                   placeholder="e.g. Primeira Viagem à Índia"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  value={langTabs.activeValues.name ?? ''}
+                  onChange={(e) => langTabs.updateField('name', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Historical Description</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  Historical Description ({langTabs.activeLocale.toUpperCase()})
+                </label>
                 <textarea
                   rows={2}
                   placeholder="Historical scope, mission, significance..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  value={langTabs.activeValues.description ?? ''}
+                  onChange={(e) => langTabs.updateField('description', e.target.value)}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
@@ -792,61 +836,52 @@ export default function ExpeditionsManager({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">
-                    Historical Context
+                    Historical Context ({langTabs.activeLocale.toUpperCase()})
                   </label>
                   <textarea
                     rows={2}
                     placeholder="Geopolitical background, trade routes, royal patronage..."
-                    value={formData.historical_context ?? ''}
-                    onChange={(e) =>
-                      setFormData({ ...formData, historical_context: e.target.value })
-                    }
+                    value={langTabs.activeValues.historical_context ?? ''}
+                    onChange={(e) => langTabs.updateField('historical_context', e.target.value)}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-300 mb-1">
-                      Primary Source Quote
+                      Primary Source Quote ({langTabs.activeLocale.toUpperCase()})
                     </label>
                     <textarea
                       rows={2}
                       placeholder="Excerpt from chronicler or logbook..."
-                      value={formData.primary_source_quote ?? ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, primary_source_quote: e.target.value })
-                      }
+                      value={langTabs.activeValues.primary_source_quote ?? ''}
+                      onChange={(e) => langTabs.updateField('primary_source_quote', e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-300 mb-1">
-                      Source Reference
+                      Source Reference ({langTabs.activeLocale.toUpperCase()})
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. Álvaro Velho, Roteiro (1498)"
-                      value={formData.primary_source_ref ?? ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, primary_source_ref: e.target.value })
-                      }
+                      value={langTabs.activeValues.primary_source_ref ?? ''}
+                      onChange={(e) => langTabs.updateField('primary_source_ref', e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                     />
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">
-                    Indigenous / Local Perspective
+                    Indigenous / Local Perspective ({langTabs.activeLocale.toUpperCase()})
                   </label>
                   <textarea
                     rows={2}
                     placeholder="Local societies, indigenous accounts, non-European context..."
-                    value={formData.indigenous_local_perspective ?? ''}
+                    value={langTabs.activeValues.indigenous_local_perspective ?? ''}
                     onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        indigenous_local_perspective: e.target.value,
-                      })
+                      langTabs.updateField('indigenous_local_perspective', e.target.value)
                     }
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
@@ -1138,51 +1173,6 @@ export default function ExpeditionsManager({
                 </div>
               </div>
 
-              <TranslationFieldsPanel
-                entityType="expedition"
-                entityId={editingExpedition?.id}
-                sourceLocale={formData.source_locale ?? 'pt-BR'}
-                onSourceLocaleChange={(loc) =>
-                  setFormData({ ...formData, source_locale: loc })
-                }
-                translations={formData.translations ?? {}}
-                onTranslationsChange={(next) =>
-                  setFormData({ ...formData, translations: next })
-                }
-                fields={[
-                  { key: 'name', label: 'Expedition Name', sourceValue: formData.name },
-                  {
-                    key: 'description',
-                    label: 'Description',
-                    multiline: true,
-                    sourceValue: formData.description,
-                  },
-                  {
-                    key: 'historical_context',
-                    label: 'Historical Context',
-                    multiline: true,
-                    sourceValue: formData.historical_context ?? '',
-                  },
-                  {
-                    key: 'primary_source_quote',
-                    label: 'Primary Source Quote',
-                    multiline: true,
-                    sourceValue: formData.primary_source_quote ?? '',
-                  },
-                  {
-                    key: 'primary_source_ref',
-                    label: 'Primary Source Ref',
-                    sourceValue: formData.primary_source_ref ?? '',
-                  },
-                  {
-                    key: 'indigenous_local_perspective',
-                    label: 'Indigenous / Local Perspective',
-                    multiline: true,
-                    sourceValue: formData.indigenous_local_perspective ?? '',
-                  },
-                ]}
-              />
-
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
                   type="button"
@@ -1385,6 +1375,15 @@ export default function ExpeditionsManager({
           </div>
         </div>
       )}
+
+      <IncompleteTranslationsModal
+        isOpen={langTabs.showIncompleteModal}
+        filledLocales={langTabs.filledLocales}
+        missingLocales={langTabs.missingLocales}
+        onConfirmSave={executeSaveExpedition}
+        onAddMoreLanguages={langTabs.triggerAttentionHighlight}
+        onCancel={() => langTabs.setShowIncompleteModal(false)}
+      />
     </div>
   );
 }

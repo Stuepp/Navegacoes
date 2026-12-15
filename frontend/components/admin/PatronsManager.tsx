@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { Patron, PatronCreate } from '@/types/api';
 import { resolveMediaUrl } from '@/services/api';
 import ImageUploader from '@/components/admin/ImageUploader';
-import TranslationFieldsPanel from '@/components/admin/TranslationFieldsPanel';
+import LanguageTabsBar from '@/components/admin/LanguageTabsBar';
+import IncompleteTranslationsModal from '@/components/admin/IncompleteTranslationsModal';
+import { useUnifiedLanguageTabs } from '@/components/admin/useUnifiedLanguageTabs';
+
+const PATRON_TRANSLATABLE_FIELDS = ['name', 'title', 'kingdom_or_institution', 'description'] as const;
+const PATRON_REQUIRED_FIELDS = ['name'] as const;
 
 interface PatronsManagerProps {
   patrons: Patron[];
@@ -12,17 +17,6 @@ interface PatronsManagerProps {
   onUpdatePatron: (id: number, patron: PatronCreate) => Promise<void> | void;
   onDeletePatron: (id: number) => Promise<void> | void;
 }
-
-const EMPTY_FORM: PatronCreate = {
-  name: '',
-  title: '',
-  kingdom_or_institution: '',
-  era: '',
-  description: '',
-  image_url: '',
-  source_locale: 'pt-BR',
-  translations: {},
-};
 
 export default function PatronsManager({
   patrons,
@@ -33,46 +27,66 @@ export default function PatronsManager({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPatron, setEditingPatron] = useState<Patron | null>(null);
   const [search, setSearch] = useState('');
-  const [formData, setFormData] = useState<PatronCreate>(EMPTY_FORM);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [sharedData, setSharedData] = useState({ era: '', image_url: '' });
+
+  const langTabs = useUnifiedLanguageTabs({
+    fields: PATRON_TRANSLATABLE_FIELDS,
+    requiredFields: PATRON_REQUIRED_FIELDS,
+  });
 
   const handleOpenAdd = () => {
     setEditingPatron(null);
-    setFormData(EMPTY_FORM);
+    setFormError(null);
+    setSharedData({ era: '', image_url: '' });
+    langTabs.resetFromEntity(null, 'pt-BR');
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (p: Patron) => {
     setEditingPatron(p);
-    setFormData({
-      name: p.name,
-      title: p.title ?? '',
-      kingdom_or_institution: p.kingdom_or_institution ?? '',
+    setFormError(null);
+    setSharedData({
       era: p.era ?? '',
-      description: p.description ?? '',
       image_url: p.image_url ?? '',
-      source_locale: p.source_locale ?? 'pt-BR',
-      translations: p.translations ?? {},
     });
+    langTabs.resetFromEntity(p, 'pt-BR');
     setIsModalOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim()) return;
+  const executeSave = async () => {
+    const ml = langTabs.buildPayload();
     const payload: PatronCreate = {
-      ...formData,
-      title: formData.title || null,
-      kingdom_or_institution: formData.kingdom_or_institution || null,
-      era: formData.era || null,
-      description: formData.description || null,
-      image_url: formData.image_url || null,
+      name: ml.name,
+      title: ml.title || null,
+      kingdom_or_institution: ml.kingdom_or_institution || null,
+      era: sharedData.era || null,
+      description: ml.description || null,
+      image_url: sharedData.image_url || null,
+      source_locale: ml.source_locale,
+      translations: ml.translations,
     };
     if (editingPatron) {
       await onUpdatePatron(editingPatron.id, payload);
     } else {
       await onAddPatron(payload);
     }
+    langTabs.setShowIncompleteModal(false);
     setIsModalOpen(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (langTabs.filledLocales.length === 0) {
+      setFormError('Preencha o Nome em pelo menos um idioma.');
+      return;
+    }
+    if (langTabs.missingLocales.length > 0) {
+      langTabs.setShowIncompleteModal(true);
+      return;
+    }
+    await executeSave();
   };
 
   const filtered = patrons.filter(
@@ -194,21 +208,36 @@ export default function PatronsManager({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <LanguageTabsBar
+                activeLocale={langTabs.activeLocale}
+                onSelectLocale={langTabs.setActiveLocale}
+                valuesByLocale={langTabs.valuesByLocale}
+                requiredFields={PATRON_REQUIRED_FIELDS}
+                allFields={PATRON_TRANSLATABLE_FIELDS}
+                highlightAttention={langTabs.highlightAttention}
+                containerRef={langTabs.languageBarRef}
+              />
+
+              {formError && (
+                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {formError}
+                </div>
+              )}
+
               <ImageUploader
                 label="Patron Portrait / Coat of Arms"
-                value={formData.image_url}
-                onChange={(url) => setFormData({ ...formData, image_url: url })}
+                value={sharedData.image_url}
+                onChange={(url) => setSharedData({ ...sharedData, image_url: url })}
               />
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Name *
+                  Name ({langTabs.activeLocale.toUpperCase()}) *
                 </label>
                 <input
                   type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  value={langTabs.activeValues.name ?? ''}
+                  onChange={(e) => langTabs.updateField('name', e.target.value)}
                   placeholder="e.g. D. Manuel I"
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
@@ -217,12 +246,12 @@ export default function PatronsManager({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">
-                    Title / Role
+                    Title / Role ({langTabs.activeLocale.toUpperCase()})
                   </label>
                   <input
                     type="text"
-                    value={formData.title ?? ''}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    value={langTabs.activeValues.title ?? ''}
+                    onChange={(e) => langTabs.updateField('title', e.target.value)}
                     placeholder="e.g. King of Portugal"
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
@@ -233,8 +262,8 @@ export default function PatronsManager({
                   </label>
                   <input
                     type="text"
-                    value={formData.era ?? ''}
-                    onChange={(e) => setFormData({ ...formData, era: e.target.value })}
+                    value={sharedData.era}
+                    onChange={(e) => setSharedData({ ...sharedData, era: e.target.value })}
                     placeholder="e.g. 1495–1521"
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                   />
@@ -243,14 +272,12 @@ export default function PatronsManager({
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Kingdom / Institution
+                  Kingdom / Institution ({langTabs.activeLocale.toUpperCase()})
                 </label>
                 <input
                   type="text"
-                  value={formData.kingdom_or_institution ?? ''}
-                  onChange={(e) =>
-                    setFormData({ ...formData, kingdom_or_institution: e.target.value })
-                  }
+                  value={langTabs.activeValues.kingdom_or_institution ?? ''}
+                  onChange={(e) => langTabs.updateField('kingdom_or_institution', e.target.value)}
                   placeholder="e.g. Kingdom of Portugal / Casa da Índia"
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
@@ -258,44 +285,16 @@ export default function PatronsManager({
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Historical Biography / Sponsorship Notes
+                  Historical Biography / Sponsorship Notes ({langTabs.activeLocale.toUpperCase()})
                 </label>
                 <textarea
                   rows={3}
-                  value={formData.description ?? ''}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  value={langTabs.activeValues.description ?? ''}
+                  onChange={(e) => langTabs.updateField('description', e.target.value)}
                   placeholder="Describe how this patron financed or commissioned expeditions..."
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 resize-none"
                 />
               </div>
-
-              <TranslationFieldsPanel
-                entityType="patron"
-                entityId={editingPatron?.id}
-                sourceLocale={formData.source_locale ?? 'pt-BR'}
-                onSourceLocaleChange={(loc) =>
-                  setFormData({ ...formData, source_locale: loc })
-                }
-                translations={formData.translations ?? {}}
-                onTranslationsChange={(next) =>
-                  setFormData({ ...formData, translations: next })
-                }
-                fields={[
-                  { key: 'name', label: 'Name', sourceValue: formData.name },
-                  { key: 'title', label: 'Title', sourceValue: formData.title ?? '' },
-                  {
-                    key: 'kingdom_or_institution',
-                    label: 'Kingdom / Institution',
-                    sourceValue: formData.kingdom_or_institution ?? '',
-                  },
-                  {
-                    key: 'description',
-                    label: 'Description',
-                    multiline: true,
-                    sourceValue: formData.description ?? '',
-                  },
-                ]}
-              />
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
                 <button
@@ -316,6 +315,15 @@ export default function PatronsManager({
           </div>
         </div>
       )}
+
+      <IncompleteTranslationsModal
+        isOpen={langTabs.showIncompleteModal}
+        filledLocales={langTabs.filledLocales}
+        missingLocales={langTabs.missingLocales}
+        onConfirmSave={executeSave}
+        onAddMoreLanguages={langTabs.triggerAttentionHighlight}
+        onCancel={() => langTabs.setShowIncompleteModal(false)}
+      />
     </div>
   );
 }
