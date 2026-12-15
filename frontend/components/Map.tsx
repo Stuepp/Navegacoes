@@ -34,6 +34,7 @@ interface ExpeditionMapProps {
   locale?: Locale;
   territories?: HistoricalTerritory[];
   activeYear?: number;
+  classroomFocusedStop?: Stop | null;
 }
 
 interface ActiveStopItem {
@@ -80,9 +81,11 @@ export default function ExpeditionMap({
   locale = 'pt-BR',
   territories = [],
   activeYear = 1500,
+  classroomFocusedStop = null,
 }: ExpeditionMapProps) {
   const mapRef = useRef<MapRef | null>(null);
-  const ml = getTranslations(locale).mapLayers;
+  const t = getTranslations(locale);
+  const ml = t.mapLayers;
 
   const [selectedStop, setSelectedStop] = useState<{
     stop: Stop;
@@ -430,10 +433,10 @@ export default function ExpeditionMap({
                 ? 'bg-amber-600 text-white shadow'
                 : 'text-gray-300 hover:text-white hover:bg-slate-800'
             }`}
-            title="Switch to 3D Globe View"
+            title={t.topBar.globeView}
           >
             <span>🌍</span>
-            <span>3D Globe</span>
+            <span>{t.topBar.globeView}</span>
           </button>
           <button
             type="button"
@@ -443,19 +446,19 @@ export default function ExpeditionMap({
                 ? 'bg-amber-600 text-white shadow'
                 : 'text-gray-300 hover:text-white hover:bg-slate-800'
             }`}
-            title="Switch to Flat 2D Map View"
+            title={t.topBar.flatView}
           >
             <span>🗺️</span>
-            <span>Flat Map</span>
+            <span>{t.topBar.flatView}</span>
           </button>
           <button
             type="button"
             onClick={handleRecenter}
             className="px-2.5 py-1.5 rounded-md text-xs font-semibold text-gray-300 hover:text-white hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 border-l border-slate-700 ml-0.5"
-            title="Center Globe in Viewport"
+            title={ml.centerView}
           >
             <span>🎯</span>
-            <span className="hidden sm:inline">Center</span>
+            <span className="hidden sm:inline">{ml.centerView}</span>
           </button>
         </div>
 
@@ -863,8 +866,39 @@ export default function ExpeditionMap({
           </Marker>
         )}
 
+        {/* Classroom Mode Focused Waypoint Tooltip */}
+        {classroomFocusedStop && (
+          <Popup
+            longitude={classroomFocusedStop.longitude}
+            latitude={classroomFocusedStop.latitude}
+            anchor="bottom"
+            offset={20}
+            closeButton={false}
+            closeOnClick={false}
+            className="z-40"
+          >
+            <div className="px-2.5 py-1.5 rounded-lg bg-slate-950/95 border border-amber-400/60 text-amber-100 shadow-xl max-w-60">
+              <p className="font-serif text-xs font-bold leading-snug text-amber-200">
+                {getLocalizedText(classroomFocusedStop, 'location', locale)}
+              </p>
+              {classroomFocusedStop.data && (
+                <p className="text-[10px] font-mono text-amber-400/90 mt-0.5">
+                  {classroomFocusedStop.data}
+                </p>
+              )}
+            </div>
+          </Popup>
+        )}
+
         {/* Interactive Popup on Marker Click */}
-        {selectedStop && (
+        {selectedStop && (() => {
+          const matchedExp = expeditions.find((e) => e.id === selectedStop.expId) || null;
+          const localizedExpName = matchedExp
+            ? getLocalizedText(matchedExp, 'name', locale)
+            : selectedStop.expeditionName;
+          const localizedStopLocation = getLocalizedText(selectedStop.stop, 'location', locale);
+          const localizedStopDesc = getLocalizedText(selectedStop.stop, 'description', locale);
+          return (
           <Popup
             longitude={selectedStop.stop.longitude}
             latitude={selectedStop.stop.latitude}
@@ -878,7 +912,7 @@ export default function ExpeditionMap({
               <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2 pr-2">
                 <div>
                   <h4 className="font-bold text-sm text-slate-900 leading-snug">
-                    {selectedStop.stop.location}
+                    {localizedStopLocation}
                   </h4>
                   <span className="inline-block mt-1 text-[11px] font-mono bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-medium">
                     {selectedStop.stop.data}
@@ -888,22 +922,22 @@ export default function ExpeditionMap({
                   type="button"
                   onClick={() => setSelectedStop(null)}
                   className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 font-bold text-base transition cursor-pointer shadow-xs shrink-0"
-                  title="Close popup"
+                  title={ml.closePopup}
                 >
                   ✕
                 </button>
               </div>
-              {selectedStop.expeditionName && (
+              {localizedExpName && (
                 <p className="text-xs font-semibold text-amber-700">
-                  Voyage: {selectedStop.expeditionName}
+                  {ml.voyagePrefix} {localizedExpName}
                 </p>
               )}
               <p className="text-xs text-slate-600 leading-relaxed">
-                {selectedStop.stop.description || 'Historical waypoint along the navigation route.'}
+                {localizedStopDesc || ml.defaultWaypointDesc}
               </p>
               <WaypointContextSection
                 stop={selectedStop.stop}
-                expedition={expeditions.find((e) => e.id === selectedStop.expId) || null}
+                expedition={matchedExp}
                 allExpeditions={expeditions}
                 locale={locale}
                 onSelectExpedition={(id) => {
@@ -917,7 +951,8 @@ export default function ExpeditionMap({
               </div>
             </div>
           </Popup>
-        )}
+          );
+        })()}
 
         {/* Interactive Popup on Historical Territory Click */}
         {selectedTerritory && (

@@ -1173,13 +1173,13 @@
       "stop_media": [
         {
           "stop_id": 1,
-          "outbound_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Partida_de_Vasco_da_Gama_para_a_%C3%8Dndia_em_1497_-_Roque_Gameiro.jpg/640px-Partida_de_Vasco_da_Gama_para_a_%C3%8Dndia_em_1497_-_Roque_Gameiro.jpg",
-          "return_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg/640px-Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg"
+          "outbound_image_url": "/images/waypoints/lisbon-1572.jpg",
+          "return_image_url": "/images/waypoints/lisbon-1572.jpg"
         },
         {
           "stop_id": 9,
-          "outbound_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Vasco_da_Gama_before_the_Zamorin_of_Calicut.jpg/640px-Vasco_da_Gama_before_the_Zamorin_of_Calicut.jpg",
-          "return_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Kappad_beach_monument.jpg/640px-Kappad_beach_monument.jpg"
+          "outbound_image_url": "/images/waypoints/calicut-1572.jpg",
+          "return_image_url": "/images/waypoints/calicut-1572.jpg"
         }
       ],
       "vessel_ids": [
@@ -1445,8 +1445,8 @@
       "stop_media": [
         {
           "stop_id": 1,
-          "outbound_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Partida_da_armada_de_Pedro_%C3%81lvares_Cabral_%28Livro_das_Armadas%29.jpg/640px-Partida_da_armada_de_Pedro_%C3%81lvares_Cabral_%28Livro_das_Armadas%29.jpg",
-          "return_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg/640px-Torre_de_Bel%C3%A9m_-_Lisboa_%28Portugal%29.jpg"
+          "outbound_image_url": "/images/waypoints/lisbon-1572.jpg",
+          "return_image_url": "/images/waypoints/lisbon-1572.jpg"
         }
       ],
       "vessel_ids": [

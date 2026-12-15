@@ -37,6 +37,15 @@ export interface TranslationDict {
     hideAllRoutes: string;
     visibleOnMap: string;
     toggleRouteVisibility: string;
+    stopPlaceholder: string;
+    vesselPlaceholder: string;
+    roles: {
+      Navigator: string;
+      Explorer: string;
+      Admiral: string;
+      Monarch: string;
+      Cartographer: string;
+    };
   };
   inspector: {
     close: string;
@@ -168,6 +177,10 @@ export interface TranslationDict {
       indigenous_tribe: string;
       decentralized_nation: string;
     };
+    centerView: string;
+    voyagePrefix: string;
+    defaultWaypointDesc: string;
+    closePopup: string;
   };
 }
 
@@ -207,6 +220,15 @@ export const translations: Record<Locale, TranslationDict> = {
       hideAllRoutes: "Ocultar todas",
       visibleOnMap: "no mapa",
       toggleRouteVisibility: "Alternar visibilidade da rota no mapa",
+      stopPlaceholder: "Porto / Escala",
+      vesselPlaceholder: "Navio / Frota",
+      roles: {
+        Navigator: "Navegador",
+        Explorer: "Explorador",
+        Admiral: "Almirante",
+        Monarch: "Monarca",
+        Cartographer: "Cartógrafo",
+      },
     },
     inspector: {
       close: "Fechar inspetor",
@@ -355,6 +377,10 @@ export const translations: Record<Locale, TranslationDict> = {
         indigenous_tribe: "Território Indígena / Tribal",
         decentralized_nation: "Nação Descentralizada",
       },
+      centerView: "Centralizar",
+      voyagePrefix: "Viagem:",
+      defaultWaypointDesc: "Escala histórica ao longo da rota de navegação.",
+      closePopup: "Fechar",
     },
   },
   en: {
@@ -392,6 +418,15 @@ export const translations: Record<Locale, TranslationDict> = {
       hideAllRoutes: "Hide all",
       visibleOnMap: "on map",
       toggleRouteVisibility: "Toggle route visibility on map",
+      stopPlaceholder: "Port / Waypoint",
+      vesselPlaceholder: "Vessel / Fleet",
+      roles: {
+        Navigator: "Navigator",
+        Explorer: "Explorer",
+        Admiral: "Admiral",
+        Monarch: "Monarch",
+        Cartographer: "Cartographer",
+      },
     },
     inspector: {
       close: "Close inspector",
@@ -540,6 +575,10 @@ export const translations: Record<Locale, TranslationDict> = {
         indigenous_tribe: "Indigenous / Tribal Territory",
         decentralized_nation: "Decentralized Nation",
       },
+      centerView: "Center",
+      voyagePrefix: "Voyage:",
+      defaultWaypointDesc: "Historical waypoint along the navigation route.",
+      closePopup: "Close",
     },
   },
   es: {
@@ -577,6 +616,15 @@ export const translations: Record<Locale, TranslationDict> = {
       hideAllRoutes: "Ocultar todas",
       visibleOnMap: "en el mapa",
       toggleRouteVisibility: "Alternar visibilidad de ruta en el mapa",
+      stopPlaceholder: "Puerto / Escala",
+      vesselPlaceholder: "Barco / Flota",
+      roles: {
+        Navigator: "Navegante",
+        Explorer: "Explorador",
+        Admiral: "Almirante",
+        Monarch: "Monarca",
+        Cartographer: "Cartógrafo",
+      },
     },
     inspector: {
       close: "Cerrar inspector",
@@ -725,6 +773,10 @@ export const translations: Record<Locale, TranslationDict> = {
         indigenous_tribe: "Territorio Indígena / Tribal",
         decentralized_nation: "Nación Descentralizada",
       },
+      centerView: "Centrar",
+      voyagePrefix: "Viaje:",
+      defaultWaypointDesc: "Escala histórica a lo largo de la ruta de navegación.",
+      closePopup: "Cerrar",
     },
   },
 };

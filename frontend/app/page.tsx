@@ -75,6 +75,7 @@ export default function Home() {
   );
   const [projection, setProjection] = useState<"globe" | "mercator">("globe");
   const [classroomMode, setClassroomMode] = useState(false);
+  const [classroomFocusedStop, setClassroomFocusedStop] = useState<Stop | null>(null);
   const [flyToTarget, setFlyToTarget] = useState<{
     longitude: number;
     latitude: number;
@@ -302,6 +303,7 @@ export default function Home() {
           locale={locale}
           territories={territories}
           activeYear={activeYear}
+          classroomFocusedStop={classroomMode ? classroomFocusedStop : null}
         />
       </div>
 
@@ -322,7 +324,12 @@ export default function Home() {
           setProjection((p) => (p === "globe" ? "mercator" : "globe"))
         }
         classroomMode={classroomMode}
-        onToggleClassroomMode={() => setClassroomMode((prev) => !prev)}
+        onToggleClassroomMode={() =>
+          setClassroomMode((prev) => {
+            if (prev) setClassroomFocusedStop(null);
+            return !prev;
+          })
+        }
         compareMode={compareOpen}
         onToggleCompare={() => {
           setCompareOpen((prev) => {
@@ -442,18 +449,23 @@ export default function Home() {
       {classroomMode && (
         <PresentationOverlay
           t={t}
+          locale={locale}
           expeditions={filteredExpeditions}
           selectedExpedition={selectedExpedition}
           onSelectExpedition={handleSelectExpedition}
-          onFlyToStop={(stop) =>
+          onFlyToStop={(stop) => {
+            setClassroomFocusedStop(stop);
             setFlyToTarget({
               longitude: stop.longitude,
               latitude: stop.latitude,
               zoom: 4.5,
               key: Date.now(),
-            })
-          }
-          onExitClassroomMode={() => setClassroomMode(false)}
+            });
+          }}
+          onExitClassroomMode={() => {
+            setClassroomMode(false);
+            setClassroomFocusedStop(null);
+          }}
         />
       )}
     </main>

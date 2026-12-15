@@ -71,7 +71,7 @@ export default function ExplorerDrawer({
   return (
     <aside
       aria-label={t.drawer.title}
-      className="fixed left-3 right-3 bottom-16 top-28 sm:top-20 sm:right-auto sm:w-88 max-h-[calc(100vh-9rem)] z-20 flex flex-col rounded-2xl bg-slate-950/80 backdrop-blur-md border border-amber-500/20 shadow-2xl overflow-hidden"
+      className="fixed left-3 right-3 top-28 sm:top-20 sm:right-auto sm:w-88 max-h-[calc(100vh-14.5rem)] sm:max-h-[calc(100vh-13.5rem)] z-20 flex flex-col rounded-2xl bg-slate-950/80 backdrop-blur-md border border-amber-500/20 shadow-2xl overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-amber-500/15 px-4 py-3">
@@ -118,7 +118,7 @@ export default function ExplorerDrawer({
             type="text"
             value={activeFilters.stop}
             onChange={(e) => updateFilter("stop", e.target.value)}
-            placeholder="Porto / Escala"
+            placeholder={t.drawer.stopPlaceholder}
             className="w-full rounded-lg bg-slate-900/80 border border-slate-700/80 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
           />
         </div>
@@ -131,18 +131,18 @@ export default function ExplorerDrawer({
             className="w-full rounded-lg bg-slate-900/80 border border-slate-700/80 px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500/50"
           >
             <option value="">{t.drawer.allPeople}</option>
-            <option value="Navigator">Navigator</option>
-            <option value="Explorer">Explorer</option>
-            <option value="Admiral">Admiral</option>
-            <option value="Monarch">Monarch</option>
-            <option value="Cartographer">Cartographer</option>
+            <option value="Navigator">{t.drawer.roles.Navigator}</option>
+            <option value="Explorer">{t.drawer.roles.Explorer}</option>
+            <option value="Admiral">{t.drawer.roles.Admiral}</option>
+            <option value="Monarch">{t.drawer.roles.Monarch}</option>
+            <option value="Cartographer">{t.drawer.roles.Cartographer}</option>
           </select>
 
           <input
             type="text"
             value={activeFilters.vessel}
             onChange={(e) => updateFilter("vessel", e.target.value)}
-            placeholder="Navio / Frota"
+            placeholder={t.drawer.vesselPlaceholder}
             className="w-full rounded-lg bg-slate-900/80 border border-slate-700/80 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
           />
         </div>
@@ -224,7 +224,7 @@ export default function ExplorerDrawer({
       )}
 
       {/* Expedition List */}
-      <div className="flex-1 overflow-y-auto atlas-scrollbar p-3 space-y-2">
+      <div className="flex-1 min-h-0 overflow-y-auto atlas-scrollbar p-3 space-y-2">
         {expeditions.length === 0 ? (
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-400">
             {t.drawer.noResults}

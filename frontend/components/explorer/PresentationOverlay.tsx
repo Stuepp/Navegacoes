@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Expedition, Stop } from "@/types/api";
-import type { TranslationDict } from "@/lib/i18n";
+import type { Locale, TranslationDict } from "@/lib/i18n";
+import { getLocalizedText } from "@/lib/localizeEntity";
 import { resolveMediaUrl } from "@/services/api";
 
 interface PresentationOverlayProps {
   t: TranslationDict;
+  locale?: Locale;
   expeditions: Expedition[];
   selectedExpedition: Expedition | null;
   onSelectExpedition: (id: number) => void;
@@ -31,6 +33,7 @@ function getOrderedStops(expedition: Expedition | null): Stop[] {
 
 export default function PresentationOverlay({
   t,
+  locale = "pt-BR",
   expeditions,
   selectedExpedition,
   onSelectExpedition,
@@ -104,7 +107,7 @@ export default function PresentationOverlay({
                     : "bg-slate-900 text-slate-200 hover:bg-slate-800 border border-slate-700"
                 }`}
               >
-                {exp.name}
+                {getLocalizedText(exp, "name", locale)}
               </button>
             );
           })}
@@ -129,12 +132,12 @@ export default function PresentationOverlay({
                   {currentStop.data}
                 </span>
                 <span className="text-xs sm:text-sm font-semibold text-slate-400">
-                  {selectedExpedition.name} · {stepIndex + 1} {t.classroom.stopOf}{" "}
-                  {orderedStops.length}
+                  {getLocalizedText(selectedExpedition, "name", locale)} · {stepIndex + 1}{" "}
+                  {t.classroom.stopOf} {orderedStops.length}
                 </span>
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-amber-100 leading-tight">
-                {currentStop.location}
+                {getLocalizedText(currentStop, "location", locale)}
               </h2>
             </div>
 
@@ -165,13 +168,14 @@ export default function PresentationOverlay({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={resolveMediaUrl(currentStop.image_url)}
-                  alt={currentStop.location}
+                  alt={getLocalizedText(currentStop, "location", locale)}
                   className="w-full h-full object-cover"
                 />
               </div>
             )}
             <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
-              {currentStop.description || selectedExpedition.description}
+              {getLocalizedText(currentStop, "description", locale) ||
+                getLocalizedText(selectedExpedition, "description", locale)}
             </p>
           </div>
 
