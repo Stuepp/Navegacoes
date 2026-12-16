@@ -1,5 +1,7 @@
 # Navegações
 
+[![CI](https://github.com/Stuepp/Navegacoes/actions/workflows/ci.yml/badge.svg)](https://github.com/Stuepp/Navegacoes/actions/workflows/ci.yml)
+
 **Navegações** is an open-source interactive historical maritime atlas and educational platform for exploring Age of Discovery voyages, historical territories, 3D fleets, and primary sources. Designed for history teachers, students, and self-learners, it combines an interactive 3D globe, animated oceanic routes, 3D ship inspection, and a curator admin portal in a full-stack monorepo.
 
 ---
