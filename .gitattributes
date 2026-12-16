@@ -1,0 +1,3 @@
+﻿# Mark vendored third-party MapLibre worker bundles so GitHub Linguist reflects the app stack
+frontend/public/*.mjs linguist-vendored
+*.ps1 linguist-detectable=false
